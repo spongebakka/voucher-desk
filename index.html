@@ -177,7 +177,9 @@ button:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:2px solid var
 .vrow{display:grid;grid-template-columns:minmax(0,1fr) 80px 312px auto;grid-template-areas:"main amt steps del";align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line)}
 .vrow:last-child{border-bottom:0}
 .vmain{grid-area:main;min-width:0}
-.vcode{font:600 15px var(--mono);letter-spacing:.6px;overflow-wrap:anywhere}
+.vcode{font:600 15px var(--mono);letter-spacing:.6px;overflow-wrap:anywhere;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.vtable{font:700 14px var(--sans);letter-spacing:0;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.vtable.none{background:var(--surface-2);color:var(--ink-3);font-weight:600}
 .vmeta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:3px;font-size:13px;color:var(--ink-2)}
 .vmeta span{min-width:0;overflow-wrap:anywhere}
 .vmeta .pinv{font:600 13px var(--mono);color:var(--ink);letter-spacing:.5px}
@@ -662,6 +664,7 @@ td.c,th.c{text-align:center}
             <tr><td>"Expired"</td><td>The voucher is out of date. Press <span class="ui red">itison rejected it</span>.</td></tr>
             <tr><td>"Hasn't heard from itison"</td><td>Something got stuck. Finish on the itison tab yourself (press its green <span class="ui green">Redeem</span>), then come back and press <span class="ui">Accepted, log it</span>. If itison refused it, press <span class="ui red">itison rejected it</span> instead.</td></tr>
           </tbody></table>
+          <div class="g-box tip"><b>Checking a table has used its voucher?</b> Look at tonight's list on the <span class="ui">Tonight</span> tab. The newest vouchers are at the top, and each one shows its <b>table number</b> in blue next to the code.</div>
           <div class="g-box tip">While you type a code, Voucher Desk may warn you straight away that it's <b>already been redeemed</b> here before. If you see that, stop and check before going any further.</div>
         </div></section>
 
@@ -991,8 +994,8 @@ function rowHTML(v){
   const rej = v.status === 'rejected';
   return `<div class="vrow ${rej?'rejected':isDone(v)?'done':''} ${v.id===flashId?'flash':''}">
     <div class="vmain">
-      <div class="vcode">${esc(v.code)}</div>
-      <div class="vmeta">${older}${v.pin ? `<span>PIN&nbsp;<b class="pinv">${esc(v.pin)}</b></span>` : ''}<span>Table&nbsp;${esc(v.table||'–')}</span><span>${esc(v.staff||'No name')}</span><span>${timeOf(v.at)}</span>${v.deal ? `<span>${esc(v.deal)}</span>` : ''}${v.note ? `<span>${esc(v.note)}</span>` : ''}</div>
+      <div class="vcode">${v.table ? `<span class="vtable">Table ${esc(v.table)}</span>` : '<span class="vtable none">No table</span>'}${esc(v.code)}</div>
+      <div class="vmeta">${older}${v.pin ? `<span>PIN&nbsp;<b class="pinv">${esc(v.pin)}</b></span>` : ''}<span>${esc(v.staff||'No name')}</span><span>${timeOf(v.at)}</span>${v.deal ? `<span>${esc(v.deal)}</span>` : ''}${v.note ? `<span>${esc(v.note)}</span>` : ''}</div>
     </div>
     <div class="vamt">${money(v.value)}</div>
     ${rej ? `<div class="vreject"><span class="pill bad">${icon('x')}Rejected by itison</span></div>` : `<div class="vsteps" role="group" aria-label="Steps for ${esc(v.code)}">${steps}</div>`}
@@ -1055,7 +1058,7 @@ function render(){
   const n = tonight();
   $('nightLabel').textContent = 'Night of ' + niceNight(n);
   const t = live().filter(v => v.night === n);
-  const open = live().filter(v => !isDone(v)).sort((a,b) => a.at - b.at);
+  const open = live().filter(v => !isDone(v)).sort((a,b) => b.at - a.at);   // newest at the top
   const done = t.filter(isDone).sort((a,b) => b.at - a.at);
   $('kCount').textContent = t.length;
   $('kTotal').textContent = money(t.reduce((s,v) => s + v.value, 0));
