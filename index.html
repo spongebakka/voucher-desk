@@ -342,6 +342,22 @@ td.c,th.c{text-align:center}
   .guide{display:block}
   .guide-body section.panel{box-shadow:none;break-inside:avoid-page;margin-bottom:16px}
 }
+/* ---------- gift vouchers ---------- */
+.pay-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.issued{text-align:center;padding:24px 20px}
+.issued .lbl{font-size:13px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.issued .bigcode{font:700 44px var(--mono);letter-spacing:2px;margin:6px 0 2px;color:var(--ink)}
+.issued .bigamt{font-size:24px;font-weight:600;margin-bottom:16px}
+.issued .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.gcheck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.gres{margin-top:14px}
+.gres .big{font-size:22px;font-weight:600;margin:2px 0}
+.guse{display:grid;grid-template-columns:140px 100px minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:12px}
+.ghist{margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--ink-2)}
+.ghist li{padding:6px 0;border-top:1px solid var(--line)}
+.ghist li:first-child{border-top:0}
+.gtools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;padding:16px 20px;border-bottom:1px solid var(--line)}
+@media (max-width:760px){.guse{grid-template-columns:1fr 1fr}.guse .btn{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -368,6 +384,7 @@ td.c,th.c{text-align:center}
       <button class="tab" role="tab" data-tab="tonight" aria-selected="true">Tonight<span class="count" id="tabCount" hidden></span></button>
       <button class="tab" role="tab" data-tab="close" aria-selected="false">End of shift</button>
       <button class="tab" role="tab" data-tab="history" aria-selected="false">History</button>
+      <button class="tab" role="tab" data-tab="gifts" aria-selected="false">Gift vouchers</button>
       <button class="tab" role="tab" data-tab="settings" aria-selected="false">Settings</button>
       <button class="tab" role="tab" data-tab="help" aria-selected="false">How to</button>
     </nav>
@@ -614,6 +631,17 @@ td.c,th.c{text-align:center}
           </div>
         </div>
         <div class="panel">
+          <div class="panel-head"><h2>Gift vouchers</h2></div>
+          <div class="panel-body">
+            <div class="f">
+              <label for="giftNext">Next gift voucher code</label>
+              <input class="input num" id="giftNext" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 1001">
+              <p class="help">The number the next gift voucher gets. Each one after counts up from it. A code that's been given out is never used again, even if you change this.</p>
+              <p class="help" id="giftNextNote"></p>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
           <div class="panel-head"><h2>Backup</h2></div>
           <div class="panel-body">
             <p class="muted-text" id="backupInfo"></p>
@@ -623,6 +651,82 @@ td.c,th.c{text-align:center}
               <input type="file" id="restoreFile" accept=".json" class="sr">
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GIFT VOUCHERS ================= -->
+  <section id="tab-gifts" hidden>
+    <div class="page-head"><div><h1>Gift vouchers</h1><p>Our own vouchers, sold at the desk. Every code is given out once, and the balance is kept as it's spent.</p></div></div>
+    <div id="gBackupNote" class="banner" hidden><svg class="ic"><use href="#i-alert"/></svg><span></span><button type="button" class="btn sm" data-goto="settings">Open Settings</button></div>
+    <div class="layout">
+      <div class="stack">
+        <div class="panel" id="gSellPanel">
+          <div class="panel-head"><h2>Sell a gift voucher</h2><span class="sub num" id="gNext"></span></div>
+          <div class="panel-body">
+            <div class="fields">
+              <div class="f">
+                <label for="gAmount">Amount</label>
+                <div class="money"><input class="input num" id="gAmount" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></div>
+              </div>
+              <div class="f">
+                <label for="gSeller">Sold by</label>
+                <select class="select" id="gSeller"></select>
+              </div>
+              <div class="f full">
+                <label for="gNote">Note <span style="color:var(--ink-3);font-weight:400">optional</span></label>
+                <input class="input" id="gNote" placeholder="e.g. customer's name">
+              </div>
+            </div>
+            <p class="help" style="margin-top:14px">Take the payment first, then press how they paid. You'll get the code to write on the voucher.</p>
+            <div class="pay-btns">
+              <button type="button" class="btn primary lg" data-pay="Card">Card</button>
+              <button type="button" class="btn primary lg" data-pay="Cash">Cash</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel" id="gIssued" hidden>
+          <div class="issued">
+            <div class="lbl">Write this on the voucher</div>
+            <div class="bigcode" id="gIssuedCode"></div>
+            <div class="bigamt" id="gIssuedAmt"></div>
+            <p class="help" id="gIssuedInfo" style="margin-bottom:14px"></p>
+            <div class="row">
+              <button type="button" class="btn primary" id="gIssuedDone">Done</button>
+              <button type="button" class="btn" id="gIssuedCancel">Cancel this voucher</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack right">
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-label">Sold tonight</div><div class="kpi-val num" id="gkSold">£0</div></div>
+          <div class="kpi"><div class="kpi-label">Card tonight</div><div class="kpi-val num" id="gkCard">£0</div></div>
+          <div class="kpi"><div class="kpi-label">Cash tonight</div><div class="kpi-val num" id="gkCash">£0</div></div>
+          <div class="kpi"><div class="kpi-label">Left on all vouchers</div><div class="kpi-val num" id="gkOut">£0</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Check or spend a voucher</h2></div>
+          <div class="panel-body">
+            <form class="gcheck" id="gCheckForm" autocomplete="off">
+              <input class="input code" id="gCode" placeholder="Type the code on the voucher" inputmode="numeric" spellcheck="false" aria-label="Gift voucher code">
+              <button type="submit" class="btn primary">Check</button>
+            </form>
+            <div class="gres" id="gResult"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>All gift vouchers</h2><span class="sub num" id="gListSub"></span></div>
+          <div class="gtools">
+            <div class="f"><label for="gSearch">Search</label><input class="input" id="gSearch" placeholder="Code, name, note or amount"></div>
+            <button class="btn" id="gCsv" type="button"><svg class="ic"><use href="#i-download"/></svg>Download CSV</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Code</th><th>Sold</th><th class="r">Amount</th><th class="r">Left</th><th>Paid by</th><th>Sold by</th><th>Status</th></tr></thead>
+            <tbody id="gBody"></tbody>
+          </table></div>
         </div>
       </div>
     </div>
@@ -639,6 +743,7 @@ td.c,th.c{text-align:center}
         <a href="#g-till">The till</a>
         <a href="#g-end">End of the night</a>
         <a href="#g-history">Checking past days</a>
+        <a href="#g-gifts">Gift vouchers</a>
         <a href="#g-settings">Settings</a>
         <a href="#g-help">Quick fixes</a>
         <button type="button" class="btn sm" id="printGuide">Print this guide</button>
@@ -735,6 +840,27 @@ td.c,th.c{text-align:center}
           <div class="g-box tip">Vouchers from <span class="sister-name">the sister restaurant</span> that were used here are shown on their own line, so you can see that money separately. To save everything to Excel, press <span class="ui">Download CSV</span>.</div>
         </div></section>
 
+        <section class="panel" id="g-gifts"><div class="panel-body">
+          <h2>Gift vouchers (our own)</h2>
+          <p class="lead">These are our own paper gift vouchers, not itison ones. Voucher Desk gives each one a code that's never been used, and keeps track of how much is left on it.</p>
+          <h3>Selling one</h3>
+          <ol class="g-steps">
+            <li><div>Ask the customer how much they want on it, and whether they're paying by card or cash. Take the payment.</div></li>
+            <li><div>Click the <span class="ui">Gift vouchers</span> tab. Type the <b>Amount</b> and choose your name under <b>Sold by</b>.</div></li>
+            <li><div>Press <span class="ui blue">Card</span> or <span class="ui blue">Cash</span>, whichever they paid with.</div></li>
+            <li><div>A big <b>code</b> and the <b>amount</b> appear. Write both on the paper voucher.</div></li>
+            <li><div>Put the sale through Maitre'D as usual, give the customer the voucher, and press <span class="ui blue">Done</span>.</div></li>
+          </ol>
+          <div class="g-box tip">If the payment didn't go through, press <span class="ui">Cancel this voucher</span> (twice) instead of Done. That code won't be used again, so start a new one.</div>
+          <h3>When a customer pays with one</h3>
+          <ol class="g-steps">
+            <li><div>On the <span class="ui">Gift vouchers</span> tab, type the code from their voucher into <b>Check or spend a voucher</b> and press <span class="ui blue">Check</span>.</div></li>
+            <li><div>Green means it's good, and it shows how much is left. Red means don't accept it.</div></li>
+            <li><div>Type how much of it they're spending (it starts with everything that's left), the table, and your name. Then press <span class="ui blue">Spend</span>.<small>If they don't use it all, the rest stays on the voucher for next time. Let them keep the voucher.</small></div></li>
+          </ol>
+          <div class="g-box tip">Made a mistake with a spend? Check the code again and press <span class="ui">Undo the last spend</span> (twice).</div>
+        </div></section>
+
         <section class="panel" id="g-settings"><div class="panel-body">
           <h2>Settings (for the person in charge)</h2>
           <p class="lead">You only need this when something changes, like a new deal or a new member of staff.</p>
@@ -744,6 +870,8 @@ td.c,th.c{text-align:center}
             <li><div>Type its name (what you call it on the till) and its <b>till amount</b>.</div></li>
             <li><div>On the itison website, open the new deal, right-click its download button and choose <b>Copy link address</b>. Paste it into <b>itison download links</b> on its own line.<small>Deals sold by <span class="sister-name">the sister restaurant</span> go in the <b>Sister restaurant's download links</b> box instead.</small></div></li>
           </ol>
+          <h3>Gift voucher codes</h3>
+          <p>Before selling the first gift voucher, set <b>Next gift voucher code</b> under <b>Gift vouchers</b> to the number to start from. After that, it counts up by itself.</p>
           <h3>Adding a member of staff</h3>
           <p>Under <b>Team</b>, type their name and press <span class="ui">Add</span>.</p>
           <h3>Backups</h3>
@@ -794,9 +922,11 @@ const STEPS = [['itison','itison','Redeemed on itison'],['till','Till','Put thro
 let storageOK = true;
 let state = load() || { vouchers: [], checks: [], settings: { deals: [{name:'Example deal (edit in Settings)', value:30}], staff: [], hubUrl: '' }, lastBackup: null };
 if (!state.checks) state.checks = [];
+if (!state.gifts) state.gifts = [];   // our own gift vouchers: { id, code, amount, at, night, by, pay, note, uses: [{ id, at, amount, by, table }], cancelled?: { at, by } }
 if (!state.settings.itisonDeals) state.settings.itisonDeals = {};                   // itison's deal text → the deal name picked for it
 if (!state.settings.itisonExports) state.settings.itisonExports = [];               // each deal's itison download link (guestlists.csv)
 if (!state.settings.itisonSisterExports) state.settings.itisonSisterExports = [];   // the sister restaurant's deal lists (their vouchers can be used here)
+if (state.settings.giftNext == null) state.settings.giftNext = '';            // the number to start gift voucher codes from
 if (state.settings.sisterName == null) state.settings.sisterName = '';              // the sister restaurant's name, for labels
 
 function load(){ try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch(e){ storageOK = false; return null; } }
@@ -831,7 +961,7 @@ function toast(text, kind='ok'){
 }
 
 /* ---------- tabs (hash so a tab can be bookmarked) ---------- */
-const TABS = ['tonight','close','history','settings','help'];
+const TABS = ['tonight','close','history','gifts','settings','help'];
 function showTab(t){
   if (!TABS.includes(t)) t = 'tonight';
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
@@ -839,6 +969,7 @@ function showTab(t){
   if (t === 'history') renderHistory();
   if (t === 'settings') renderSettings();
   if (t === 'close') renderItisonSource();
+  if (t === 'gifts') renderGifts();
   if (t === 'help') document.querySelectorAll('.sister-name').forEach(e => e.textContent = sisterName());
   window.scrollTo(0,0);
 }
@@ -849,7 +980,7 @@ window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 /* ---------- selects ---------- */
 function fillSelects(){
   const staff = state.settings.staff, last = pref('lastStaff');
-  for (const id of ['staff','closer']) {
+  for (const id of ['staff','closer','gSeller']) {
     $(id).innerHTML = staff.length ? staff.map(s => `<option>${esc(s)}</option>`).join('') : '<option value="">Add names in Settings</option>';
     if (last && staff.includes(last)) $(id).value = last;
   }
@@ -1493,6 +1624,8 @@ function renderSettings(){
   $('staffChips').innerHTML = state.settings.staff.map((s,i) => `<span class="chip">${esc(s)}<button type="button" data-staff-del="${i}" aria-label="Remove ${esc(s)}">${icon('x')}</button></span>`).join('') || '<span class="help">No names yet.</span>';
   $('hubUrl').value = state.settings.hubUrl || '';
   if (document.activeElement !== $('exportLinks')) $('exportLinks').value = state.settings.itisonExports.join('\n');
+  if (document.activeElement !== $('giftNext')) $('giftNext').value = state.settings.giftNext;
+  $('giftNextNote').textContent = state.gifts.length || state.settings.giftNext ? `The next gift voucher will be ${nextGiftCode()}.` : 'Set this before selling the first one.';
   if (document.activeElement !== $('sisterName')) $('sisterName').value = state.settings.sisterName;
   if (document.activeElement !== $('sisterLinks')) $('sisterLinks').value = state.settings.itisonSisterExports.join('\n');
   renderLinksNote();
@@ -1534,6 +1667,7 @@ $('tab-settings').addEventListener('input', e => {
   else if (t.dataset.dealVal) { state.settings.deals[t.dataset.dealVal].value = parseFloat(t.value) || 0; renderMatches(); }
   else if (t.id === 'hubUrl') state.settings.hubUrl = t.value.trim();
   else if (t.id === 'exportLinks') { state.settings.itisonExports = t.value.split(/\s+/).map(x => x.trim()).filter(Boolean); renderLinksNote(); }
+  else if (t.id === 'giftNext') { state.settings.giftNext = t.value.replace(/\D/g, ''); $('giftNextNote').textContent = `The next gift voucher will be ${nextGiftCode()}.`; }
   else if (t.id === 'sisterName') state.settings.sisterName = t.value;
   else if (t.id === 'sisterLinks') { state.settings.itisonSisterExports = t.value.split(/\s+/).map(x => x.trim()).filter(Boolean); renderLinksNote(); }
   else return;
@@ -1565,8 +1699,15 @@ $('restoreFile').addEventListener('change', async e => {
     const added = data.vouchers.filter(v => !have.has(v.id));
     state.vouchers.push(...added);
     for (const c of data.checks||[]) if (!state.checks.some(x => x.night===c.night)) state.checks.push(c);
-    save(); render(); renderSettings();
-    toast(`Restored ${added.length} ${plural(added.length,'voucher')}.`);
+    // Gift vouchers: add missing ones; for one already here, keep whichever copy has more uses recorded.
+    let giftsAdded = 0;
+    for (const g of data.gifts||[]) {
+      const i = state.gifts.findIndex(x => x.id === g.id);
+      if (i < 0) { state.gifts.push(g); giftsAdded++; }
+      else if ((g.uses||[]).length > (state.gifts[i].uses||[]).length || (g.cancelled && !state.gifts[i].cancelled)) state.gifts[i] = g;
+    }
+    save(); render(); renderSettings(); renderGifts();
+    toast(`Restored ${added.length} ${plural(added.length,'voucher')}` + (giftsAdded ? ` and ${giftsAdded} gift ${plural(giftsAdded,'voucher')}.` : '.'));
   } catch(err){ toast("That file isn't a Voucher Desk backup.", 'bad'); }
   e.target.value = '';
 });
@@ -1578,6 +1719,131 @@ $('restoreFile').addEventListener('change', async e => {
     v.steps.till = v.steps.till || v.at; v.steps.receipt = v.steps.receipt || v.at; n++;
   }
   if (n) save(); }
+
+/* ---------- gift vouchers (our own) ---------- */
+const cents = n => Math.round((+n || 0) * 100) / 100;
+const giftLeft = g => g.cancelled ? 0 : cents(g.amount - (g.uses || []).reduce((s,u) => s + u.amount, 0));
+const giftFind = code => { const c = String(code).replace(/\s/g, '').toUpperCase(); return c ? state.gifts.find(g => g.code.toUpperCase() === c) : null; };
+// The next code: the number set in Settings, but always after the highest code already given out.
+function nextGiftCode(){
+  const highest = state.gifts.reduce((m,g) => Math.max(m, parseInt(g.code, 10) || 0), 0);
+  return Math.max(parseInt(state.settings.giftNext, 10) || 1, highest + 1);
+}
+const whenText = ts => `${niceNight(nightOf(ts))} ${timeOf(ts)}`;
+function armedClick(btn, label, fn){   // press twice to confirm
+  if (!btn.dataset.armed) {
+    btn.dataset.armed = '1'; btn.textContent = 'Press again to confirm';
+    setTimeout(() => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; } }, 4000);
+    return;
+  }
+  delete btn.dataset.armed; btn.textContent = label; fn();
+}
+
+let lastIssued = null;
+document.querySelectorAll('[data-pay]').forEach(b => b.addEventListener('click', () => {
+  const amount = cents($('gAmount').value);
+  if (!(amount > 0)) { toast('Enter the amount first.', 'bad'); $('gAmount').focus(); return; }
+  if (!state.settings.giftNext && !state.gifts.length) { toast('Set the first gift voucher code in Settings first.', 'bad'); return; }
+  const now = Date.now(), code = String(nextGiftCode());
+  const g = { id: uid(), code, amount, at: now, night: nightOf(now), by: $('gSeller').value, pay: b.dataset.pay, note: $('gNote').value.trim(), uses: [] };
+  state.gifts.push(g);
+  state.settings.giftNext = String(+code + 1);
+  save();
+  lastIssued = g;
+  $('gIssuedCode').textContent = code;
+  $('gIssuedAmt').textContent = money(amount);
+  $('gIssuedInfo').textContent = `Paid by ${g.pay.toLowerCase()}${g.by ? ' · sold by ' + g.by : ''}. Now put it through Maitre'D, then give the customer the voucher.`;
+  $('gIssued').hidden = false; $('gSellPanel').hidden = true;
+  $('gAmount').value = ''; $('gNote').value = '';
+  renderGifts();
+}));
+$('gIssuedDone').addEventListener('click', () => { $('gIssued').hidden = true; $('gSellPanel').hidden = false; lastIssued = null; $('gAmount').focus(); });
+$('gIssuedCancel').addEventListener('click', e => armedClick(e.currentTarget, 'Cancel this voucher', () => {
+  if (!lastIssued) return;
+  lastIssued.cancelled = { at: Date.now(), by: $('gSeller').value };
+  save(); toast(`Gift voucher ${lastIssued.code} cancelled. Its code won't be used again.`, 'warn');
+  lastIssued = null; $('gIssued').hidden = true; $('gSellPanel').hidden = false; renderGifts();
+}));
+
+/* check or spend */
+let checking = null;
+$('gCheckForm').addEventListener('submit', e => { e.preventDefault(); checking = giftFind($('gCode').value); renderGiftCheck(); });
+function renderGiftCheck(){
+  const code = $('gCode').value.trim(), g = checking, box = $('gResult');
+  if (!code) { box.innerHTML = ''; return; }
+  if (!g) {
+    const itison = /^\d{4}-?[A-Z]{6}$/i.test(code);
+    box.innerHTML = resultHTML('bad', `No gift voucher ${esc(code)}`, itison ? "That looks like an itison code. Use the Tonight tab for itison vouchers." : "We haven't given out a gift voucher with that code. Check the code. If it's right, don't accept it.");
+    return;
+  }
+  const left = giftLeft(g), used = (g.uses || []);
+  const hist = `<ul class="ghist"><li>Sold ${whenText(g.at)} · ${money(g.amount)} · ${esc(g.pay)}${g.by ? ' · by ' + esc(g.by) : ''}${g.note ? ' · ' + esc(g.note) : ''}</li>${used.map(u => `<li>Spent ${money(u.amount)} · ${whenText(u.at)}${u.table ? ' · table ' + esc(u.table) : ''}${u.by ? ' · by ' + esc(u.by) : ''}</li>`).join('')}${g.cancelled ? `<li>Cancelled ${whenText(g.cancelled.at)}${g.cancelled.by ? ' · by ' + esc(g.cancelled.by) : ''}</li>` : ''}</ul>`;
+  const undo = used.length ? `<button type="button" class="btn sm" id="gUndo" style="margin-top:10px">Undo the last spend</button>` : '';
+  if (g.cancelled) { box.innerHTML = resultHTML('bad', `Gift voucher ${esc(g.code)} was cancelled`, "Don't accept it.") + hist; return; }
+  if (left <= 0) { box.innerHTML = resultHTML('warn', `Gift voucher ${esc(g.code)} is fully used`, `All ${money(g.amount)} has been spent. Don't accept it.`) + hist + undo; return; }
+  const staff = state.settings.staff, me = $('gSeller').value;
+  box.innerHTML = resultHTML('ok', `Gift voucher ${esc(g.code)}: ${money(left)} left`, left < g.amount ? `${money(g.amount - left)} of ${money(g.amount)} already spent.` : `The full ${money(g.amount)} is still on it.`)
+    + `<div class="guse">
+        <div class="f"><label for="gSpend">Amount to spend</label><div class="money"><input class="input num" id="gSpend" type="number" step="0.01" min="0" max="${left}" value="${left.toFixed(2)}" inputmode="decimal"></div></div>
+        <div class="f"><label for="gTable">Table</label><input class="input" id="gTable" inputmode="numeric" placeholder="12"></div>
+        <div class="f"><label for="gUser">Taken by</label><select class="select" id="gUser">${staff.map(x => `<option ${x===me?'selected':''}>${esc(x)}</option>`).join('') || '<option value="">Add names in Settings</option>'}</select></div>
+        <button type="button" class="btn primary" id="gSpendBtn">Spend</button>
+      </div><p class="help" style="margin-top:6px">If the bill is less than what's left, change the amount. The rest stays on the voucher.</p>` + hist + undo;
+}
+$('gResult').addEventListener('click', e => {
+  const g = checking; if (!g) return;
+  if (e.target.id === 'gSpendBtn') {
+    const amt = cents($('gSpend').value), left = giftLeft(g);
+    if (!(amt > 0)) { toast('Enter how much to spend.', 'bad'); $('gSpend').focus(); return; }
+    if (amt > left) { toast(`Only ${money(left)} is left on this voucher.`, 'bad'); $('gSpend').value = left; return; }
+    g.uses = g.uses || [];
+    g.uses.push({ id: uid(), at: Date.now(), amount: amt, by: $('gUser').value, table: $('gTable').value.trim() });
+    save(); renderGiftCheck(); renderGifts();
+    toast(`${money(amt)} spent from ${g.code}. ${money(giftLeft(g))} left.`);
+  }
+  if (e.target.id === 'gUndo') armedClick(e.target, 'Undo the last spend', () => {
+    const u = g.uses.pop(); save(); renderGiftCheck(); renderGifts();
+    toast(`Undid the ${money(u.amount)} spend on ${g.code}.`, 'warn');
+  });
+});
+
+/* the list and tonight's figures */
+$('gSearch').addEventListener('input', () => renderGifts());
+function renderGifts(){
+  // Gift vouchers are money we owe customers, and they only live on this laptop: nudge for a backup every week.
+  const days = state.lastBackup ? Math.floor((Date.now() - state.lastBackup) / 864e5) : null;
+  const due = state.gifts.length && (days == null || days >= 7);
+  $('gBackupNote').hidden = !due;
+  if (due) $('gBackupNote').querySelector('span').textContent = (days == null ? "Voucher Desk hasn't been backed up yet." : `The last backup was ${days} days ago.`) + ' Gift vouchers only live on this laptop, so download a backup in Settings and keep it safe.';
+  $('gNext').textContent = state.gifts.length || state.settings.giftNext ? `Next code ${nextGiftCode()}` : 'Set the first code in Settings';
+  const n = tonight(), sold = state.gifts.filter(g => g.night === n && !g.cancelled);
+  const sum = list => money(list.reduce((s,g) => s + g.amount, 0));
+  $('gkSold').textContent = sum(sold);
+  $('gkCard').textContent = sum(sold.filter(g => g.pay === 'Card'));
+  $('gkCash').textContent = sum(sold.filter(g => g.pay === 'Cash'));
+  $('gkOut').textContent = money(state.gifts.reduce((s,g) => s + giftLeft(g), 0));
+  const q = $('gSearch').value.trim().toLowerCase();
+  const rows = [...state.gifts].sort((a,b) => b.at - a.at)
+    .filter(g => !q || [g.code, g.by, g.note, g.pay, g.amount, giftLeft(g)].join(' ').toLowerCase().includes(q));
+  const status = g => g.cancelled ? '<span class="pill bad">Cancelled</span>' : giftLeft(g) <= 0 ? '<span class="pill mute">Used up</span>' : (g.uses||[]).length ? '<span class="pill ok">Part used</span>' : '<span class="pill ok">Not used yet</span>';
+  $('gListSub').textContent = `${state.gifts.length} ${plural(state.gifts.length,'voucher')}`;
+  $('gBody').innerHTML = rows.map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td class="mono">${esc(g.code)}</td><td>${whenText(g.at)}</td><td class="r num">${money(g.amount)}</td><td class="r num">${money(giftLeft(g))}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td>${status(g)}</td></tr>`).join('')
+    || `<tr><td colspan="7"><div class="empty"><strong>${q ? 'Nothing matches' : 'No gift vouchers yet'}</strong><p>${q ? 'Try a different search.' : 'Sell one on the left and it shows up here.'}</p></div></td></tr>`;
+}
+$('gBody').addEventListener('click', e => {   // click a row to open it in "Check or spend"
+  const r = e.target.closest('[data-gift]'); if (!r) return;
+  $('gCode').value = r.dataset.gift; checking = giftFind(r.dataset.gift); renderGiftCheck();
+  $('gCode').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('gCsv').addEventListener('click', () => {
+  const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`, t = ts => ts ? new Date(ts).toLocaleString('en-GB') : '';
+  const lines = [['Code','Sold on','Amount','Left','Paid by','Sold by','Note','Status','Spends'].map(q).join(',')];
+  [...state.gifts].sort((a,b) => a.at - b.at).forEach(g => lines.push([g.code, t(g.at), g.amount.toFixed(2), giftLeft(g).toFixed(2), g.pay, g.by, g.note,
+    g.cancelled ? 'Cancelled ' + t(g.cancelled.at) : giftLeft(g) <= 0 ? 'Used up' : (g.uses||[]).length ? 'Part used' : 'Not used yet',
+    (g.uses||[]).map(u => `${u.amount.toFixed(2)} on ${t(u.at)}${u.table ? ' table ' + u.table : ''}${u.by ? ' by ' + u.by : ''}`).join('; ')].map(q).join(',')));
+  download(`gift-vouchers-${tonight()}.csv`, lines.join('\r\n'), 'text/csv');
+  toast('Gift vouchers downloaded.');
+});
 
 $('printGuide').addEventListener('click', () => window.print());
 document.querySelector('.guide-toc').addEventListener('click', e => {   // jump within the guide without changing the tab in the address bar
