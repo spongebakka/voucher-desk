@@ -1753,7 +1753,7 @@ function giftExpiry(at, months){
   const d = new Date(at); d.setMonth(d.getMonth() + (months || state.settings.giftMonths || 12)); d.setHours(23, 59, 59, 999);
   return d.getTime();
 }
-function dateText(ts){ return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function dateText(ts){ return new Date(ts).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }); }   // dd/mm/yyyy
 const giftExpired = g => !g.cancelled && g.expires && Date.now() > g.expires;
 const cents = n => Math.round((+n || 0) * 100) / 100;
 const giftFind = code => { const c = String(code).replace(/\s/g, '').toUpperCase(); return c ? state.gifts.find(g => g.code.toUpperCase() === c) : null; };
