@@ -78,8 +78,12 @@ main{max-width:1240px;margin:0 auto;padding-top:24px;padding-bottom:calc(48px + 
 
 /* KPI strip: four equal tiles, 2×2 on phones */
 .till-total td{font-weight:600;background:var(--surface-2)}
-.till-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;border-top:1px solid var(--line)}
-.till-actions .help{font-size:13px;max-width:460px}
+.till-actions{display:flex;flex-direction:column;gap:10px;padding:14px 20px;border-top:1px solid var(--line)}
+.till-actions .help{font-size:13px}
+.till-table td small{display:block;font-size:12px;color:var(--ink-3)}
+.left-col{gap:16px}
+.till-table td{padding:9px 16px}
+.till-table th{padding:8px 16px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .stack.right{gap:16px}
@@ -377,7 +381,8 @@ td.c,th.c{text-align:center}
   <!-- ================= TONIGHT ================= -->
   <section id="tab-tonight">
     <div class="layout">
-      <form class="panel sticky" id="addForm" autocomplete="off" novalidate>
+      <div class="stack left-col">
+      <form class="panel" id="addForm" autocomplete="off" novalidate>
         <div class="panel-head"><h2>New voucher</h2><span class="stepper" id="stepper"><span class="on">1 Details</span><span>2 Redeem</span></span></div>
         <div class="panel-body" id="stageA">
           <div class="notice" id="setupNotice" hidden><span>Add your team and deals first.</span><button type="button" class="btn sm" data-goto="settings">Open settings</button></div>
@@ -436,6 +441,16 @@ td.c,th.c{text-align:center}
           </div>
         </div>
       </form>
+        <div class="panel" id="tillPanel" hidden>
+          <div class="panel-head"><h2>To put through the till</h2><span class="sub num" id="tillSub"></span></div>
+          <div class="table-wrap"><table class="till-table">
+            <thead><tr><th>Deal</th><th class="r">Vouchers</th><th class="r">Total</th></tr></thead>
+            <tbody id="tillBody"></tbody>
+            <tfoot id="tillFoot"></tfoot>
+          </table></div>
+          <div class="till-actions"><p class="help">Tonight's vouchers not yet put through the till. Ring them up on one bill as itison and cash it off, then press the button.</p><button type="button" class="btn primary block" id="tillDone">Done: put through the till</button></div>
+        </div>
+      </div>
 
       <div class="stack right">
       <div class="kpis">
@@ -443,15 +458,6 @@ td.c,th.c{text-align:center}
         <div class="kpi"><div class="kpi-label">Till amount</div><div class="kpi-val num" id="kTotal">£0</div></div>
         <div class="kpi"><div class="kpi-label">Fully done</div><div class="kpi-val num" id="kDone">0</div></div>
         <div class="kpi" id="kOpenBox"><div class="kpi-label"><span class="dot"></span>Needs finishing</div><div class="kpi-val num" id="kOpen">0</div></div>
-      </div>
-      <div class="panel" id="tillPanel" hidden>
-        <div class="panel-head"><h2>To put through the till</h2><span class="sub num" id="tillSub"></span></div>
-        <div class="table-wrap"><table>
-          <thead><tr><th>Deal</th><th class="r">Vouchers</th><th class="r">Till amount each</th><th class="r">Total</th></tr></thead>
-          <tbody id="tillBody"></tbody>
-          <tfoot id="tillFoot"></tfoot>
-        </table></div>
-        <div class="till-actions"><p class="help">Tonight's vouchers not yet put through the till. Ring them up on one bill as itison and cash it off, then press the button.</p><button type="button" class="btn primary" id="tillDone">Done: put through the till</button></div>
       </div>
       <div class="panel list-panel">
         <div class="panel-head"><h2>Tonight's vouchers</h2><span class="sub num" id="listSub"></span></div>
@@ -685,7 +691,7 @@ td.c,th.c{text-align:center}
           <p>Each voucher in tonight's list shows its <b>till amount</b>, which is what we put through the till as itison revenue. You can do them all together at the end of the night, or one at a time.</p>
           <h3>All together, at the end of the night</h3>
           <ol class="g-steps">
-            <li><div>On the <span class="ui">Tonight</span> tab, look at the <b>To put through the till</b> box. It counts tonight's vouchers by deal, for example "25 × £100 Voucher", with the total at the bottom.</div></li>
+            <li><div>On the <span class="ui">Tonight</span> tab, look at the <b>To put through the till</b> box, under <b>New voucher</b>. It counts tonight's vouchers by deal, for example "25 × £100 Voucher", with the total at the bottom.</div></li>
             <li><div>Ring exactly those onto one bill on a blank table as <b>itison</b>, and cash it off.<small>Check the bill's total matches the box's total.</small></div></li>
             <li><div>Press <span class="ui blue">Done: put through the till</span>, then press it again to confirm. All of them get their Till and Receipt ticks, and the box disappears.</div></li>
           </ol>
@@ -916,6 +922,7 @@ function openItison(){
 function setStage(b){
   $('stageA').hidden = b; $('stageB').hidden = !b;
   const s = $('stepper').children; s[0].classList.toggle('on', !b); s[1].classList.toggle('on', b);
+  requestAnimationFrame(fitLeft);
 }
 $('addForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -967,6 +974,7 @@ $('redeemOk').addEventListener('click', () => finish(true));
 
 /* ---------- messages from the itison helper add-on ---------- */
 function showItison(kind, html){
+  requestAnimationFrame(fitLeft);
   const b = $('itisonStatus');
   b.hidden = !kind;
   b.innerHTML = !kind ? '' : `<div class="field-alert" style="${kind==='ok' ? 'background:var(--ok-soft);color:var(--ok)' : kind==='warn' ? 'background:var(--warn-soft);color:var(--warn)' : ''}">${icon(kind==='ok' ? 'check' : 'alert')}<span>${html}</span></div>`;
@@ -1080,8 +1088,8 @@ function renderTill(t){
   const rows = Object.values(groups).sort((a,b) => b.n * b.value - a.n * a.value), total = todo.reduce((s,v) => s + v.value, 0);
   $('tillPanel').hidden = !todo.length;
   $('tillSub').textContent = `${todo.length} ${plural(todo.length,'voucher')} · ${money(total)}`;
-  $('tillBody').innerHTML = rows.map(g => `<tr><td>${esc(g.deal)}</td><td class="r num">${g.n}</td><td class="r num">${money(g.value)}</td><td class="r num">${money(g.n * g.value)}</td></tr>`).join('');
-  $('tillFoot').innerHTML = `<tr class="till-total"><td>Total</td><td class="r num">${todo.length}</td><td></td><td class="r num">${money(total)}</td></tr>`;
+  $('tillBody').innerHTML = rows.map(g => `<tr><td>${esc(g.deal)}<small>${money(g.value)} each</small></td><td class="r num">${g.n}</td><td class="r num">${money(g.n * g.value)}</td></tr>`).join('');
+  $('tillFoot').innerHTML = `<tr class="till-total"><td>Total</td><td class="r num">${todo.length}</td><td class="r num">${money(total)}</td></tr>`;
 }
 $('tillDone').addEventListener('click', () => {
   const b = $('tillDone');
@@ -1097,13 +1105,17 @@ $('tillDone').addEventListener('click', () => {
   toast(`${todo.length} ${plural(todo.length,'voucher')} ticked as put through the till.`);
 });
 
+// The left column (New voucher + till box) stays in view while the list scrolls, but only when it fits on the screen.
+function fitLeft(){ const c = document.querySelector('.left-col'); if (c) c.classList.toggle('sticky', c.offsetHeight <= innerHeight - 100); }
+addEventListener('resize', fitLeft);
+
 function render(){
   const n = tonight();
   $('nightLabel').textContent = 'Night of ' + niceNight(n);
   const t = live().filter(v => v.night === n);
   const open = live().filter(v => !isDone(v)).sort((a,b) => b.at - a.at);   // newest at the top
   const done = t.filter(isDone).sort((a,b) => b.at - a.at);
-  renderTill(t);
+  renderTill(t); requestAnimationFrame(fitLeft);
   $('kCount').textContent = t.length;
   $('kTotal').textContent = money(t.reduce((s,v) => s + v.value, 0));
   $('kDone').textContent = done.length;
