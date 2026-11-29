@@ -647,6 +647,12 @@ td.c,th.c{text-align:center}
               <input class="input num" id="giftMonths" type="number" min="1" step="1" inputmode="numeric" placeholder="12">
               <p class="help">Only changes vouchers sold from now on. Ones already sold keep the date they were given.</p>
             </div>
+            <div class="f" style="margin-top:16px" id="giftRemoveBox" hidden>
+              <label>Remove test vouchers</label>
+              <p class="help">Only for test vouchers. A deleted voucher is gone for good, and its code can be given out again. Real vouchers should be cancelled on the Gift vouchers tab instead.</p>
+              <div class="fix-list" id="giftRemoveList" style="max-height:240px;overflow-y:auto"></div>
+              <button type="button" class="btn sm" id="giftRemoveBtn" style="margin-top:8px;align-self:flex-start">Delete ticked</button>
+            </div>
           </div>
         </div>
         <div class="panel">
@@ -878,7 +884,7 @@ td.c,th.c{text-align:center}
             <li><div>On the itison website, open the new deal, right-click its download button and choose <b>Copy link address</b>. Paste it into <b>itison download links</b> on its own line.<small>Deals sold by <span class="sister-name">the sister restaurant</span> go in the <b>Sister restaurant's download links</b> box instead.</small></div></li>
           </ol>
           <h3>Gift voucher codes and expiry</h3>
-          <p>Before selling the first gift voucher, set <b>Next gift voucher code</b> under <b>Gift vouchers</b> to the number to start from. After that, it counts up by itself. <b>Gift vouchers are valid for</b> sets how many months a new voucher lasts (12 to start with).</p>
+          <p>Before selling the first gift voucher, set <b>Next gift voucher code</b> under <b>Gift vouchers</b> to the number to start from. After that, it counts up by itself. <b>Gift vouchers are valid for</b> sets how many months a new voucher lasts (12 to start with). <b>Remove test vouchers</b> is only for deleting practice ones. Cancel real ones on the Gift vouchers tab instead.</p>
           <h3>Adding a member of staff</h3>
           <p>Under <b>Team</b>, type their name and press <span class="ui">Add</span>.</p>
           <h3>Backups</h3>
@@ -1651,6 +1657,7 @@ function renderSettings(){
   if (document.activeElement !== $('exportLinks')) $('exportLinks').value = state.settings.itisonExports.join('\n');
   if (document.activeElement !== $('giftNext')) $('giftNext').value = state.settings.giftNext;
   if (document.activeElement !== $('giftMonths')) $('giftMonths').value = state.settings.giftMonths;
+  renderGiftRemove();
   $('giftNextNote').textContent = state.gifts.length || state.settings.giftNext ? `The next gift voucher will be ${nextGiftCode()}.` : 'Set this before selling the first one.';
   if (document.activeElement !== $('sisterName')) $('sisterName').value = state.settings.sisterName;
   if (document.activeElement !== $('sisterLinks')) $('sisterLinks').value = state.settings.itisonSisterExports.join('\n');
@@ -1798,6 +1805,27 @@ $('gIssuedCancel').addEventListener('click', e => armedClick(e.currentTarget, 'C
   save(); toast(`Gift voucher ${lastIssued.code} cancelled. Its code won't be used again.`, 'warn');
   lastIssued = null; $('gIssued').hidden = true; $('gSellPanel').hidden = false; renderGifts();
 }));
+
+/* Settings: delete test gift vouchers (ticked one by one, press twice). */
+function renderGiftRemove(){
+  $('giftRemoveBox').hidden = !state.gifts.length;
+  $('giftRemoveList').innerHTML = [...state.gifts].sort((a,b) => b.at - a.at).map(g => `<label class="fix-row" style="grid-template-columns:auto minmax(0,1fr);cursor:pointer">
+      <input type="checkbox" data-gift-del="${esc(g.id)}"><span class="fx"><b>${esc(g.code)}</b>${money(g.amount)} · ${esc(g.pay)} · ${whenText(g.at)}${g.by ? ' · ' + esc(g.by) : ''}${g.cancelled ? ' · cancelled' : ''}${g.note ? ' · ' + esc(g.note) : ''}</span></label>`).join('');
+}
+$('giftRemoveBtn').addEventListener('click', e => {
+  const ids = [...document.querySelectorAll('[data-gift-del]:checked')].map(c => c.dataset.giftDel);
+  if (!ids.length) { toast('Tick the test vouchers to delete first.', 'bad'); return; }
+  armedClick(e.currentTarget, 'Delete ticked', () => {
+    const gone = state.gifts.filter(g => ids.includes(g.id)).map(g => parseInt(g.code, 10)).filter(n => n > 0);
+    state.gifts = state.gifts.filter(g => !ids.includes(g.id));
+    // If the deleted ones were the latest codes, wind the next code back to the first of them (a clean slate after testing).
+    const low = Math.min(...gone), highestLeft = state.gifts.reduce((m,g) => Math.max(m, parseInt(g.code, 10) || 0), 0);
+    if (gone.length && highestLeft < low && (parseInt(state.settings.giftNext, 10) || 0) === Math.max(...gone) + 1) state.settings.giftNext = String(low);
+    save(); renderSettings(); renderGifts();
+    toast(`Deleted ${ids.length} gift ${plural(ids.length,'voucher')}. The next gift voucher will be ${nextGiftCode()}.`, 'warn');
+    $('giftNext').focus();
+  });
+});
 
 /* look up a code: was it given out by us, for how much, and is it cancelled? Spending happens in Maitre'D. */
 let checking = null;
