@@ -1,0 +1,8 @@
+{
+  "name": "voucher-desk",
+  "private": true,
+  "description": "Only for the sync function in netlify/functions. The app itself (index.html) has no dependencies or build step.",
+  "dependencies": {
+    "@netlify/blobs": "10.7.0"
+  }
+}

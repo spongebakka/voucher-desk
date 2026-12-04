@@ -1,0 +1,8 @@
+# The app is index.html, served as it is (no build step).
+# netlify/functions/sync.mjs is the small server part that keeps the work laptops in sync.
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

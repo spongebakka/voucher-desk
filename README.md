@@ -1,7 +1,7 @@
 # Voucher Desk
 
 A single page that replaces the paper checklist and the Excel sheet for itison vouchers.
-It is just `index.html`. It needs no install, no logins and no internet (the fonts fall back if it's offline).
+It is just `index.html`, with no install or build step. The optional sync between laptops is one small Netlify function (`netlify/functions/sync.mjs`).
 
 ## Putting it on the host desk laptop
 1. Open https://voucher-desk.netlify.app/ in Chrome and bookmark it. It updates about a minute after a change lands on `main`.
@@ -10,7 +10,16 @@ It is just `index.html`. It needs no install, no logins and no internet (the fon
 Offline fallback: save `index.html` somewhere permanent and open it. That copy keeps its own separate log.
 
 ## Where the data lives
-In that laptop's browser only, tied to the web address. Updating the code doesn't touch it. Clearing the browser data wipes it, so use **Settings → Download backup** weekly.
+Each laptop keeps its own full copy in its browser (so it works offline). Updating the code doesn't touch it.
+
+With **Settings → Sync laptops** connected, every work laptop shares one log, kept online in Netlify (Netlify Blobs, part of the same Netlify site), with a copy for each of the last 60 days. Without it, the log lives in that laptop's browser only, and clearing the browser data wipes it, so use **Settings → Download backup** weekly.
+
+### Setting up sync (once)
+1. In Netlify, open the voucher-desk site → **Project configuration** (called Site configuration on older screens) → **Environment variables** → **Add a variable**. Key: `VD_PASSCODE`. Value: a passcode of a few random words. Keep the default scopes and deploy contexts, and save.
+2. Go to **Deploys** → **Trigger deploy** → **Deploy project** (or **Deploy site**), so the new setting is used.
+3. On the laptop that has the log: **Settings → Sync laptops**, type the passcode, press **Connect this laptop**. Then do the same on each other laptop.
+
+Deploy previews use a separate test store, so trying a change never touches the real log.
 History → Download as spreadsheet gives managers a CSV that opens in Excel.
 
 ## How the end of shift check works
@@ -19,5 +28,5 @@ History → Download as spreadsheet gives managers a CSV that opens in Excel.
 
 ## Limits
 - itison and Waiter Mate don't offer public APIs, so nothing is pulled from them automatically. Ask the itison account manager about a CSV export or API.
-- One laptop only. A second device would have its own separate log.
+- Without sync, one laptop only: a second device would have its own separate log. With sync, gift vouchers can only be sold while the laptop is online.
 - A "night" runs from 5am to 5am, so a 1am close still counts as the night before.
