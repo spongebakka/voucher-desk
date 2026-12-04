@@ -304,6 +304,15 @@ td.c,th.c{text-align:center}
 .set-intro p{margin:2px 0 0;color:var(--ink-2);font-size:14px}
 @media (max-width:860px){.settings{grid-template-columns:minmax(0,1fr)}.set-nav{position:static;flex-direction:row;flex-wrap:wrap}}
 
+/* ---------- sync badge (app bar) ---------- */
+.sync-badge{appearance:none;border:1px solid var(--bar-line);background:none;color:var(--bar-ink-2);font:500 12px var(--sans);height:28px;padding:0 10px;border-radius:14px;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;margin-left:12px}
+.sync-badge:hover{color:var(--bar-ink)}
+.sync-badge .dot{width:8px;height:8px;border-radius:50%;background:#42cf98}
+.sync-badge.warn .dot{background:#f3b450} .sync-badge.bad .dot{background:#ff7b7b}
+.sync-badge.busy .dot{animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+@media (max-width:700px){.sync-badge #syncBadgeText{display:none}.sync-badge{padding:0 9px}}
+
 /* ---------- find a table (Itison page) ---------- */
 .find-bar{padding:12px 20px;border-bottom:1px solid var(--line)}
 .find{position:relative}
@@ -444,6 +453,7 @@ td.c,th.c{text-align:center}
       <button class="tab" role="tab" data-tab="help" aria-selected="false">How to</button>
     </nav>
     <div class="night" id="nightLabel"></div>
+    <button type="button" class="sync-badge" id="syncBadge" data-goto="settings" data-sec="sync" hidden><span class="dot"></span><span id="syncBadgeText"></span></button>
   </div>
 </header>
 
@@ -646,13 +656,14 @@ td.c,th.c{text-align:center}
 
   <!-- ================= SETTINGS ================= -->
   <section id="tab-settings" hidden>
-    <div class="page-head"><div><h1>Settings</h1><p>Saved on this device only.</p></div></div>
+    <div class="page-head"><div><h1>Settings</h1><p id="settingsSaved">Saved on this device only.</p></div></div>
     <div class="settings">
       <nav class="set-nav" aria-label="Settings sections">
         <button type="button" data-sec="deals" aria-current="true">Deals &amp; team</button>
         <button type="button" data-sec="itison">itison links</button>
         <button type="button" data-sec="gifts">Gift vouchers</button>
         <button type="button" data-sec="backup">Backup</button>
+        <button type="button" data-sec="sync">Sync laptops</button>
       </nav>
       <div class="set-body">
       <div class="set-sec" data-sec="deals">
@@ -762,6 +773,29 @@ td.c,th.c{text-align:center}
               <button class="btn" id="backupBtn" type="button"><svg class="ic"><use href="#i-download"/></svg>Download backup</button>
               <label class="btn" for="restoreFile"><svg class="ic"><use href="#i-upload"/></svg>Restore backup</label>
               <input type="file" id="restoreFile" accept=".json" class="sr">
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+      <div class="set-sec" data-sec="sync" hidden>
+        <div class="set-intro"><h2>Sync laptops</h2><p>Share one log between all the work laptops. It's also saved online, as a live backup.</p></div>
+        <div class="stack">
+        <div class="panel">
+          <div class="panel-head"><h2>This laptop</h2><span class="pill" id="syncPill"></span></div>
+          <div class="panel-body">
+            <p class="muted-text" id="syncText"></p>
+            <div id="syncOffBox">
+              <div class="f">
+                <label for="syncPass">Sync passcode</label>
+                <input class="input" id="syncPass" type="password" autocomplete="off" spellcheck="false" placeholder="The passcode set up in Netlify">
+                <p class="help">Ask the person in charge. Connect the laptop that already has the log first, then the others.</p>
+              </div>
+              <button class="btn primary" id="syncConnect" type="button" style="margin-top:12px">Connect this laptop</button>
+            </div>
+            <div id="syncOnBox" class="btn-pair" hidden>
+              <button class="btn" id="syncNowBtn" type="button">Sync now</button>
+              <button class="btn" id="syncOffBtn" type="button">Disconnect this laptop</button>
             </div>
           </div>
         </div>
@@ -991,6 +1025,15 @@ td.c,th.c{text-align:center}
           <p>Before selling the first gift voucher, set <b>Next gift voucher code</b> (Settings, <b>Gift vouchers</b> on the left) to the number to start from. After that, it counts up by itself. <b>Gift vouchers are valid for</b> sets how many months a new voucher lasts (12 to start with). <b>Import old gift vouchers</b> brings in the old Excel sheet once (save each tab as CSV first, then check the preview before pressing Import). <b>Remove test vouchers</b> is only for deleting practice ones. Cancel real ones on the Gift vouchers tab instead.</p>
           <h3>Adding a member of staff</h3>
           <p>In <b>Deals &amp; team</b>, under <b>Team</b>, type their name and press <span class="ui">Add</span>.</p>
+          <h3>Using more than one laptop</h3>
+          <p>All the work laptops can share one log. A voucher logged on one shows up on the others within about 20 seconds. Everything is also saved online, so nothing is lost if a laptop breaks.</p>
+          <ol class="g-steps">
+            <li><div>Connect the laptop that already has the log first. In <span class="ui">Settings</span>, choose <b>Sync laptops</b> on the left.</div></li>
+            <li><div>Type the <b>Sync passcode</b> and press <span class="ui blue">Connect this laptop</span>.<small>Ask the person who looks after Voucher Desk for the passcode.</small></div></li>
+            <li><div>Do the same on each other laptop. They get the log, the deals and the team from the first one.</div></li>
+            <li><div>Install the itison helper add-on on each laptop too, and sign in to itison on it.</div></li>
+          </ol>
+          <p>At the top right of every page you'll see <b>● Synced</b> in green when everything is shared. If it says <b>Offline</b>, keep working as normal: it sends everything when the internet is back. The one thing that waits is selling a gift voucher, so two laptops can't give out the same code.</p>
           <h3>Backups</h3>
           <p>In <b>Backup</b>, press <span class="ui">Download backup</span> once a week and keep the file safe. If the laptop is ever wiped, <span class="ui">Restore backup</span> brings everything back.</p>
         </div></section>
@@ -1000,6 +1043,8 @@ td.c,th.c{text-align:center}
           <table class="g-table"><tbody>
             <tr><td>"Couldn't fetch from itison"</td><td>Open the itison website in another tab and sign in, then try again.</td></tr>
             <tr><td>itison doesn't fill itself in</td><td>Refresh Voucher Desk (press <b>Cmd + R</b>) and try again. If it still doesn't, type the code and PIN on itison yourself.</td></tr>
+            <tr><td>Top right says "Offline"</td><td>The laptop can't reach the internet. Carry on: everything is saved on the laptop and sent when it's back. Gift vouchers can only be sold once it's back.</td></tr>
+            <tr><td>Top right says "Sync passcode wrong"</td><td>The passcode was changed. In <span class="ui">Settings</span> → <b>Sync laptops</b>, press <span class="ui">Disconnect this laptop</span> twice, then connect again with the new passcode.</td></tr>
             <tr><td>Something looks stuck or wrong</td><td>Press <b>Cmd + R</b> to refresh. Nothing you've recorded will be lost.</td></tr>
             <tr><td>Anything else</td><td>Write down what happened (or take a photo of the screen) and tell the person who looks after Voucher Desk.</td></tr>
           </tbody></table>
@@ -1037,6 +1082,8 @@ const DAY_START_HOUR = 5;               // a "night" runs 5am to 5am
 const STEPS = [['itison','itison','Redeemed on itison'],['till','Till','Put through the till'],['receipt','Receipt','Receipt in the till']];
 
 let storageOK = true;
+// Sync between laptops (see "sync between laptops" below). Kept in its own localStorage key, never in the backup file.
+let sync = loadSyncMeta(), syncApplying = false, syncTimer = null, syncFails = 0, syncStatus = '', syncQ = Promise.resolve(), syncInfo = '';
 let state = load() || { vouchers: [], checks: [], settings: { deals: [{name:'Example deal (edit in Settings)', value:30}], staff: [], hubUrl: '' }, lastBackup: null };
 if (!state.checks) state.checks = [];
 if (!state.gifts) state.gifts = [];   // our own gift vouchers: { id, code, amount, at, night, by, pay, note, uses: [{ id, at, amount, by, table }], cancelled?: { at, by } }
@@ -1052,7 +1099,11 @@ for (const g of state.gifts) if (g.expires == null) { g.expires = giftExpiry(g.a
 if (state.settings.sisterName == null) state.settings.sisterName = '';              // the sister restaurant's name, for labels
 
 function load(){ try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch(e){ storageOK = false; return null; } }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ storageOK = false; } $('storageBanner').hidden = storageOK; }
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ storageOK = false; }
+  $('storageBanner').hidden = storageOK;
+  if (sync && !syncApplying) { markDirty(); scheduleSync(1200); }   // send the change to the other laptops
+}
 function pref(k, v){ try { if (v === undefined) return localStorage.getItem('voucherDesk.'+k); localStorage.setItem('voucherDesk.'+k, v); } catch(e){ return null; } }
 
 const $ = id => document.getElementById(id);
@@ -1921,11 +1972,18 @@ function armedClick(btn, label, fn){   // press twice to confirm
 }
 
 let lastIssued = null;
-document.querySelectorAll('[data-pay]').forEach(b => b.addEventListener('click', () => {
+document.querySelectorAll('[data-pay]').forEach(b => b.addEventListener('click', async () => {
   const amount = cents($('gAmount').value);
   if (!(amount > 0)) { toast('Enter the amount first.', 'bad'); $('gAmount').focus(); return; }
   if (!state.settings.giftNext && !state.gifts.length) { toast('Set the first gift voucher code in Settings first.', 'bad'); return; }
-  const now = Date.now(), code = String(nextGiftCode());
+  let code;
+  if (sync) {   // with more than one laptop, the code is handed out by the shared log, so two laptops never give the same one
+    const btns = document.querySelectorAll('[data-pay]'), label = b.textContent;
+    btns.forEach(x => x.disabled = true); b.textContent = 'Getting a code…';
+    try { code = await syncGiftCode(); } finally { btns.forEach(x => x.disabled = false); b.textContent = label; }
+    if (!code) { toast("Couldn't get a code: this laptop can't reach the shared log. Check the internet and try again.", 'bad'); return; }
+  } else code = String(nextGiftCode());
+  const now = Date.now();
   const g = { id: uid(), code, amount, at: now, night: nightOf(now), by: $('gSeller').value, pay: b.dataset.pay, note: $('gNote').value.trim(), uses: [], expires: giftExpiry(now) };
   state.gifts.push(g);
   state.settings.giftNext = String(+code + 1);
@@ -1948,6 +2006,7 @@ $('gIssuedCancel').addEventListener('click', e => armedClick(e.currentTarget, 'C
   state.gifts = state.gifts.filter(x => x.id !== g.id);
   const highestLeft = state.gifts.reduce((m,x) => Math.max(m, parseInt(x.code, 10) || 0), 0);
   if (code > highestLeft && (parseInt(state.settings.giftNext, 10) || 0) === code + 1) state.settings.giftNext = String(code);
+  if (sync) sync.release = [...(sync.release || []), code];   // tell the shared log the code is free again
   save(); toast(`Not sold. Code ${g.code} will be used for the next gift voucher.`, 'warn');
   $('gAmount').value = g.amount; $('gNote').value = g.note || '';   // ready to try again
   lastIssued = null; $('gIssued').hidden = true; $('gSellPanel').hidden = false; renderGifts();
@@ -2122,7 +2181,7 @@ $('gSearch').addEventListener('input', () => renderGifts());
 function renderGifts(){
   // Gift vouchers are money we owe customers, and they only live on this laptop: nudge for a backup every week.
   const days = state.lastBackup ? Math.floor((Date.now() - state.lastBackup) / 864e5) : null;
-  const due = state.gifts.length && (days == null || days >= 7);
+  const due = state.gifts.length && (days == null || days >= 7) && !syncedRecently();
   $('gBackupNote').hidden = !due;
   if (due) $('gBackupNote').querySelector('span').textContent = (days == null ? "Voucher Desk hasn't been backed up yet." : `The last backup was ${days} days ago.`) + ' Gift vouchers only live on this laptop, so download a backup in Settings and keep it safe.';
   $('gNext').textContent = state.gifts.length || state.settings.giftNext ? `Next code ${nextGiftCode()}` : 'Set the first code in Settings';
@@ -2218,6 +2277,183 @@ $('codeSuggest').addEventListener('mousedown', e => {   // mousedown, so it runs
   const b = e.target.closest('[data-sg]'); if (!b) return;
   e.preventDefault(); pickSuggest(+b.dataset.sg);
 });
+
+/* ---------- sync between laptops ----------
+   Each laptop keeps its own copy of the log (localStorage, as before) and, once connected, sends its changes to the
+   shared log (netlify/functions/sync.mjs) and picks up the other laptops' changes: right after every change, every
+   20 seconds while Voucher Desk is open, and when the window comes back into view. Records are vouchers ("v:id"),
+   gift vouchers ("g:id"), end of shift checks ("c:night") and settings ("s:name"). The newest change to each wins.
+   `shadow` holds a fingerprint of each record as this laptop last had it, to spot what changed; `pending` the changes
+   not yet accepted by the shared log. The passcode is kept on this laptop only (never in the backup file). */
+function loadSyncMeta(){ try { return JSON.parse(localStorage.getItem('voucherDesk.sync')) || null; } catch(e){ return null; } }
+function saveSyncMeta(){ try { if (sync) localStorage.setItem('voucherDesk.sync', JSON.stringify(sync)); else localStorage.removeItem('voucherDesk.sync'); } catch(e){} }
+function fingerprint(v){
+  const str = JSON.stringify(v) ?? 'null';
+  let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36);
+}
+function syncRecords(){
+  const m = new Map();
+  for (const v of state.vouchers) if (v.id) m.set('v:' + v.id, v);
+  for (const g of state.gifts) if (g.id) m.set('g:' + g.id, g);
+  for (const c of state.checks) if (c.night) m.set('c:' + c.night, c);
+  for (const [k, v] of Object.entries(state.settings)) if (v !== undefined) m.set('s:' + k, v);
+  return m;
+}
+// Compare the log with how this laptop last had it, and queue whatever changed. t = 1 marks a laptop's first upload,
+// which never beats what the shared log already has (so a new laptop's empty settings can't wipe the real ones).
+function markDirty(t){
+  if (!sync) return;
+  const at = t ?? Date.now(), seen = new Set();
+  for (const [k, v] of syncRecords()) {
+    seen.add(k);
+    const f = fingerprint(v);
+    if (sync.shadow[k] !== f) { sync.shadow[k] = f; sync.pending[k] = { t: at, seq: ++sync.seq }; }
+  }
+  for (const k of Object.keys(sync.shadow)) if (!seen.has(k)) { delete sync.shadow[k]; sync.pending[k] = { t: at, seq: ++sync.seq }; }
+  saveSyncMeta();
+}
+// Put another laptop's change into this laptop's log. Objects are updated in place, so an open edit keeps working.
+function applyRemote(k, v, del){
+  const type = k[0], id = k.slice(2);
+  const put = (arr, i) => { if (del) { if (i >= 0) arr.splice(i, 1); } else if (i >= 0) { const o = arr[i]; for (const x of Object.keys(o)) delete o[x]; Object.assign(o, v); } else arr.push(v); };
+  if (type === 'v') put(state.vouchers, state.vouchers.findIndex(x => x.id === id));
+  else if (type === 'g') put(state.gifts, state.gifts.findIndex(x => x.id === id));
+  else if (type === 'c') put(state.checks, state.checks.findIndex(x => x.night === id));
+  else if (type === 's' && !del) state.settings[id] = v;
+  if (del) delete sync.shadow[k]; else sync.shadow[k] = fingerprint(v);
+}
+function scheduleSync(ms){
+  if (!sync || !sync.pass) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => runSync(), ms);
+}
+function runSync(opts = {}){ const p = syncQ.then(() => doSync(opts)); syncQ = p.catch(() => {}); return p; }
+async function doSync(opts){
+  if (!sync || !sync.pass) return null;
+  clearTimeout(syncTimer);
+  let code = null, settingsChanged = false, changed = false;
+  setSyncStatus('busy');
+  try {
+    for (let round = 0; round < 200; round++) {
+      const cur = syncRecords(), keys = Object.keys(sync.pending).slice(0, 500), sent = {};
+      const changes = keys.map(k => { const p = sync.pending[k]; sent[k] = p.seq; const v = cur.get(k); return v === undefined ? { k, t: p.t, d: 1 } : { k, t: p.t, v }; });
+      const body = { since: sync.rev || 0, now: Date.now(), changes };
+      if (round === 0 && opts.alloc) body.alloc = true;
+      if (round === 0 && sync.release?.length) body.release = sync.release;
+      const res = await fetch('/api/sync', { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', 'x-vd-passcode': sync.pass }, body: JSON.stringify(body) });
+      if (res.status === 401) { setSyncStatus('badpass'); return null; }
+      if (res.status === 503 && (await res.clone().json().catch(() => ({}))).error === 'not-set-up') { setSyncStatus('notsetup'); return null; }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const r = await res.json();
+      if (r.reset) { sync.rev = 0; sync.shadow = {}; sync.pending = {}; markDirty(1); continue; }   // the shared log was emptied: upload again
+      if (round === 0) { if (body.release) sync.release = []; if (r.giftCode) code = r.giftCode; }
+      for (const k of keys) if (sync.pending[k] && sync.pending[k].seq === sent[k]) delete sync.pending[k];
+      syncApplying = true;
+      try {
+        const local = (r.recs || []).length ? syncRecords() : null;
+        for (const x of r.recs || []) {
+          if (sync.pending[x.k]) continue;                         // changed again here meanwhile: ours goes next
+          const here = local.get(x.k);
+          if (x.d ? here === undefined : (here !== undefined && fingerprint(here) === fingerprint(x.v))) { if (!x.d) sync.shadow[x.k] = fingerprint(x.v); continue; }
+          if (x.d && x.k[0] === 's') continue;
+          applyRemote(x.k, x.v, x.d); changed = true;
+          if (x.d) local.delete(x.k); else if (here === undefined) local.set(x.k, x.v);
+          if (x.k[0] === 's') settingsChanged = true;
+        }
+        if (changed) save();
+      } finally { syncApplying = false; }
+      sync.rev = r.rev; sync.lastOk = Date.now(); syncFails = 0; saveSyncMeta();
+      if (!r.more && !Object.keys(sync.pending).length) break;
+    }
+    setSyncStatus('ok');
+  } catch (e) {
+    syncFails++; setSyncStatus('offline');
+  } finally {
+    if (changed) afterRemoteChange(settingsChanged);
+    if (sync && sync.pass && syncStatus !== 'badpass' && syncStatus !== 'notsetup') {
+      const pending = Object.keys(sync.pending).length;
+      scheduleSync(syncFails ? Math.min(120e3, 5e3 * 2 ** (syncFails - 1)) : pending ? 1500 : document.hidden ? 120e3 : 20e3);
+    }
+  }
+  return code;
+}
+async function syncGiftCode(){ return runSync({ alloc: true }).catch(() => null); }
+const syncedRecently = () => !!(sync && sync.lastOk && Date.now() - sync.lastOk < 864e5);
+// Show another laptop's changes, without disturbing anything being typed.
+function afterRemoteChange(settingsChanged){
+  render();
+  const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (settingsChanged && !typing) fillSelects();
+  const tab = TABS.find(t => !$('tab-' + t).hidden);
+  if (tab === 'gifts') renderGifts();
+  if (tab === 'history') renderHistory();
+  if (tab === 'settings' && !(typing && $('tab-settings').contains(document.activeElement))) renderSettings();
+}
+function setSyncStatus(st){
+  if (st !== 'busy') syncStatus = st;
+  const b = $('syncBadge');
+  b.hidden = !sync;
+  if (!sync) { renderSyncSettings(); return; }
+  const waiting = Object.keys(sync.pending).length;
+  const shown = st === 'busy' ? (syncStatus || 'ok') : st;
+  const text = { ok: 'Synced', offline: waiting ? `Offline · ${waiting} to send` : 'Offline', badpass: 'Sync passcode wrong', notsetup: "Sync isn't set up" }[shown] || 'Syncing…';
+  b.className = 'sync-badge' + (shown === 'offline' ? ' warn' : shown === 'badpass' || shown === 'notsetup' ? ' bad' : '') + (st === 'busy' ? ' busy' : '');
+  $('syncBadgeText').textContent = text;
+  b.title = sync.lastOk ? `Last synced ${timeOf(sync.lastOk)}. Click for details.` : 'Click for details.';
+  if (st !== 'busy') renderSyncSettings();
+}
+function renderSyncSettings(){
+  const on = !!sync;
+  $('syncOffBox').hidden = on; $('syncOnBox').hidden = !on;
+  const st = !on ? 'off' : syncStatus;
+  $('syncPill').className = 'pill ' + (st === 'ok' ? 'ok' : st === 'off' ? 'mute' : 'bad');
+  $('syncPill').textContent = { off: 'Not connected', ok: 'Connected', offline: 'Offline', badpass: 'Wrong passcode', notsetup: 'Not set up' }[st] || 'Connecting…';
+  const waiting = on ? Object.keys(sync.pending).length : 0;
+  $('syncText').innerHTML = !on
+    ? (syncInfo || "This laptop isn't connected. Everything is saved on this laptop only. To share the log with the other work laptops, type the sync passcode and press <b>Connect this laptop</b>.")
+    : st === 'ok' ? `Connected. Vouchers, gift vouchers, end of shift checks and settings are shared with the other laptops, and saved online as a live backup. Last synced ${timeOf(sync.lastOk)}.`
+    : st === 'offline' ? `Can't reach the shared log right now (no internet?). Everything is still saved on this laptop${waiting ? `, and ${waiting} ${plural(waiting, 'change')} will be sent when it's back` : ''}. Gift vouchers can't be sold until it's back, so two laptops can't give out the same code.`
+    : st === 'badpass' ? 'The sync passcode is wrong, or it was changed in Netlify. Disconnect this laptop, then connect it again with the right passcode.'
+    : st === 'notsetup' ? "Sync isn't set up on Netlify yet: the VD_PASSCODE setting is missing. Everything is saved on this laptop until it is."
+    : 'Connecting…';
+  $('settingsSaved').textContent = on ? 'Shared with the other work laptops.' : 'Saved on this device only.';
+}
+$('syncConnect').addEventListener('click', async () => {
+  const pass = $('syncPass').value.trim();
+  if (!pass) { toast('Type the sync passcode first.', 'bad'); $('syncPass').focus(); return; }
+  const btn = $('syncConnect'); btn.disabled = true; btn.textContent = 'Connecting…';
+  try {
+    const res = await fetch('/api/sync', { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', 'x-vd-passcode': pass }, body: JSON.stringify({ probe: true, since: 0 }) });
+    const r = await res.json().catch(() => ({}));
+    if (res.status === 401) { syncInfo = '<b>That passcode is wrong.</b> Check it with the person in charge and try again.'; renderSyncSettings(); return; }
+    if (r.error === 'not-set-up') { syncInfo = "<b>Sync isn't set up on Netlify yet.</b> The VD_PASSCODE setting needs adding first (see the How to guide)."; renderSyncSettings(); return; }
+    if (!res.ok) throw new Error();
+    for (const v of state.vouchers) if (!v.id) v.id = uid();
+    for (const g of state.gifts) if (!g.id) g.id = uid();
+    sync = { pass, rev: 0, shadow: {}, pending: {}, seq: 0, lastOk: 0, release: [] };
+    markDirty(1);   // this laptop's log goes up; anything already in the shared log wins over it
+    $('syncPass').value = ''; syncInfo = '';
+    setSyncStatus('busy');
+    toast(r.records ? `Connected. Bringing in the shared log (${r.records} ${plural(r.records, 'record')})…` : 'Connected. Uploading this laptop\'s log…');
+    await runSync();
+    if (syncStatus === 'ok') toast('This laptop is now synced with the others.');
+  } catch (e) {
+    syncInfo = "<b>Couldn't reach the shared log.</b> Check the internet and try again."; renderSyncSettings();
+  } finally { btn.disabled = false; btn.textContent = 'Connect this laptop'; }
+});
+$('syncNowBtn').addEventListener('click', () => runSync());
+$('syncOffBtn').addEventListener('click', e => armedClick(e.currentTarget, 'Disconnect this laptop', () => {
+  sync = null; clearTimeout(syncTimer); saveSyncMeta(); syncStatus = ''; setSyncStatus('');
+  toast('Disconnected. This laptop keeps its own copy, but no longer shares it.', 'warn');
+}));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sync && Date.now() - (sync.lastOk || 0) > 3000) runSync(); });
+window.addEventListener('focus', () => { if (sync && Date.now() - (sync.lastOk || 0) > 3000) runSync(); });
+window.addEventListener('online', () => { if (sync) runSync(); });
+if (sync) { setSyncStatus('busy'); runSync(); } else renderSyncSettings();
 
 /* Settings sections: one at a time, picked from the menu on the left. */
 function showSettingsSec(k){
