@@ -5,6 +5,26 @@
 //   3. waits for you to press itison's green Redeem button (it never presses that itself),
 //   4. once itison says "This voucher has been redeemed", tells Voucher Desk and closes this tab.
 // If itison says the voucher was already used, it tells Voucher Desk and leaves the tab open.
+
+// On every itison Hub page, always tick "Include expired vouchers?" so expired ones show up (the restaurant
+// sometimes still accepts them). Each box is ticked once, so someone un-ticking it on purpose is left alone, and
+// if the page keeps un-ticking it (e.g. by reloading), it stops after 3 tries in 15 seconds instead of looping.
+(() => {
+  const KEY = 'vdExpiredTicks', ticked = new WeakSet();
+  const recent = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || '[]').filter(t => Date.now() - t < 15000); } catch (e) { return []; } };
+  const tick = () => {
+    const cb = [...document.querySelectorAll('input[type=checkbox]')].find(c => {
+      let el = c; for (let k = 0; k < 3 && el; k++, el = el.parentElement) if (/include expired/i.test(el.innerText || '')) return true;
+      return false;
+    });
+    if (!cb || cb.checked || ticked.has(cb)) return;
+    const r = recent(); if (r.length >= 3) return;
+    ticked.add(cb); r.push(Date.now()); try { sessionStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {}
+    cb.click();
+  };
+  tick(); setInterval(tick, 400);   // the page may draw (or redraw) the box after loading
+})();
+
 (() => {
   const params = new URLSearchParams(location.hash.slice(1));
   // If itison's search loads a new page, carry on with the same voucher for up to 2 minutes.
