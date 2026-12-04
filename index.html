@@ -356,6 +356,17 @@ td.c,th.c{text-align:center}
 .ghist li{padding:6px 0;border-top:1px solid var(--line)}
 .ghist li:first-child{border-top:0}
 .gtools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;padding:16px 20px;border-bottom:1px solid var(--line)}
+/* ---------- code suggestions (from itison's lists) ---------- */
+.suggest-wrap{position:relative}
+.suggest{position:absolute;top:100%;left:0;width:max(100%, min(380px, calc(100vw - 32px)));z-index:30;margin-top:4px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-sm);box-shadow:0 10px 30px rgba(0,0,0,.14);overflow:hidden}
+.sg{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+.sg:first-child{border-top:0}
+.sg.on,.sg:hover{background:var(--accent-soft)}
+.sg .c{font:600 14px var(--mono);letter-spacing:.5px;white-space:nowrap}
+.sg .c mark{background:none;color:var(--accent);font-weight:700}
+.sg .t{grid-column:1/-1;font-size:12px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg .pill{height:20px;font-size:11px;padding:0 8px}
+.sg-foot{padding:6px 12px;font-size:11px;color:var(--ink-3);background:var(--surface-2);border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -402,9 +413,10 @@ td.c,th.c{text-align:center}
         <div class="panel-body" id="stageA">
           <div class="notice" id="setupNotice" hidden><span>Add your team and deals first.</span><button type="button" class="btn sm" data-goto="settings">Open settings</button></div>
           <div class="fields compact">
-            <div class="f s2">
+            <div class="f s2 suggest-wrap">
               <label for="code">Voucher code</label>
-              <input class="input code" id="code" placeholder="Paste or type" spellcheck="false" autocapitalize="characters">
+              <input class="input code" id="code" placeholder="Paste or type" spellcheck="false" autocapitalize="characters" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="codeSuggest">
+              <div class="suggest" id="codeSuggest" role="listbox" hidden></div>
             </div>
             <div class="f">
               <label for="pin">PIN</label>
@@ -794,7 +806,7 @@ td.c,th.c{text-align:center}
           <ol class="g-steps">
             <li><div>Ask the customer for their <b>voucher code</b> and <b>PIN</b>.<small>Both are on their voucher. The code looks like 1234-ABCDEF. The PIN is 4 numbers, just under the code.</small></div></li>
             <li><div>Click the <span class="ui">Itison</span> tab at the top.</div></li>
-            <li><div>Type the <b>Voucher code</b>, the <b>PIN</b> and the <b>Table</b> number, and choose your name under <b>Logged by</b>.<small>You don't need to type the dash in the code: 1234ABCDEF becomes 1234-ABCDEF by itself. Typing it is fine too.</small></div></li>
+            <li><div>Start typing the <b>Voucher code</b>. After two or three characters, a list of matching codes from itison appears underneath, showing whether each one is <b>Valid</b>. Click the right one (or use the arrow keys and Enter). Then type the <b>PIN</b> and the <b>Table</b> number, and choose your name under <b>Logged by</b>.<small>You don't need to type the dash in the code: 1234ABCDEF becomes 1234-ABCDEF by itself. Typing it is fine too.</small></div></li>
             <li><div>Press the blue <span class="ui blue">Redeem on itison</span> button.<small>A new itison tab opens. It finds the voucher and fills in the PIN by itself. Give it a few seconds.</small></div></li>
             <li><div>On itison, check the PIN in the box matches the customer's PIN, then press the green <span class="ui green">Redeem</span> button.</div></li>
             <li><div>That's it. The itison tab closes by itself, you're back in Voucher Desk, and the voucher appears in tonight's list.</div></li>
@@ -2027,6 +2039,71 @@ $('gCsv').addEventListener('click', () => {
     g.cancelled ? 'Cancelled ' + t(g.cancelled.at) : giftExpired(g) ? 'Expired' : 'Sold'].map(q).join(',')));
   download(`gift-vouchers-${tonight()}.csv`, lines.join('\r\n'), 'text/csv');
   toast('Gift vouchers downloaded.');
+});
+
+/* ---------- code suggestions: as you type, matching codes from itison's lists (fetched by the helper add-on) ----------
+   Like itison's own search: each character narrows it down. The lists are kept in memory for 10 minutes, never saved. */
+let codeIndex = null, codeIndexAt = 0, codeIndexLoading = false, sgActive = 0, sgRows = [];
+async function loadCodeIndex(){
+  if (codeIndexLoading || !helperCanFetch() || !allLinks().length) return;
+  if (codeIndex && Date.now() - codeIndexAt < 10 * 60e3) return;
+  codeIndexLoading = true;
+  try {
+    const sis = new Set(sisterLinks());
+    const files = await fetchLists(allLinks());
+    const got = readItison(files.filter(f => f.ok).map(f => ({ text: f.text, sister: sis.has(f.url) })));
+    if (got.rows.length) {
+      codeIndex = got.rows.map(r => ({ code: r.code.toUpperCase(), n: norm(r.code), title: r.title, state: r.state, sister: r.sister, away: r.away }));
+      codeIndexAt = Date.now();
+      if (document.activeElement === $('code')) renderSuggest();
+    }
+  } catch (e) { /* no suggestions this time; typing works as normal */ }
+  finally { codeIndexLoading = false; }
+}
+const sgState = r => /valid/i.test(r.state) && !/not valid/i.test(r.state) ? 'Valid' : /redeemed/i.test(r.state) ? (r.away ? `Used at ${sisterName()}` : 'Redeemed') : /cancel/i.test(r.state) ? 'Cancelled' : r.state;
+function renderSuggest(){
+  const box = $('codeSuggest'), q = norm($('code').value);
+  sgRows = [];
+  if (codeIndex && q.length >= 2) {
+    const hits = codeIndex.filter(r => r.n.startsWith(q));
+    hits.sort((a, b) => (sgState(b) === 'Valid') - (sgState(a) === 'Valid') || a.n.localeCompare(b.n));
+    sgRows = hits.slice(0, 8);
+    // Typed the whole code already: nothing to suggest.
+    if (sgRows.length === 1 && sgRows[0].n === q) sgRows = [];
+    sgActive = 0;
+    const more = hits.length - sgRows.length;
+    box.innerHTML = sgRows.map((r, i) => {
+      const st = sgState(r), pill = st === 'Valid' ? 'ok' : 'bad';
+      let k = 0, marked = '';   // highlight the part already typed
+      for (const ch of r.code) { if (k < q.length && /[A-Z0-9]/.test(ch)) { marked += `<mark>${esc(ch)}</mark>`; k++; } else marked += esc(ch); }
+      return `<button type="button" class="sg ${i === sgActive ? 'on' : ''}" role="option" data-sg="${i}"><span class="c">${marked}</span><span class="pill ${pill}">${esc(st)}</span><span>${r.sister && !r.away ? `<span class="pill mute">${esc(sisterName())}</span>` : ''}</span><span class="t">${esc(r.title || '')}</span></button>`;
+    }).join('') + (sgRows.length ? `<div class="sg-foot">${more > 0 ? `${more} more match. Keep typing. · ` : ''}From itison, updated ${timeOf(codeIndexAt)}</div>` : '');
+  }
+  box.hidden = !sgRows.length;
+  $('code').setAttribute('aria-expanded', String(!box.hidden));
+}
+function pickSuggest(i){
+  const r = sgRows[i]; if (!r) return;
+  $('code').value = r.code; formatCode($('code'));
+  $('codeSuggest').hidden = true; sgRows = [];
+  dupCheck(); $('pin').focus();
+}
+$('code').addEventListener('focus', () => { loadCodeIndex(); renderSuggest(); });
+$('code').addEventListener('input', renderSuggest);
+$('code').addEventListener('blur', () => setTimeout(() => { $('codeSuggest').hidden = true; }, 150));
+$('code').addEventListener('keydown', e => {
+  if ($('codeSuggest').hidden || !sgRows.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    sgActive = (sgActive + (e.key === 'ArrowDown' ? 1 : sgRows.length - 1)) % sgRows.length;
+    document.querySelectorAll('#codeSuggest .sg').forEach((b, i) => b.classList.toggle('on', i === sgActive));
+  } else if (e.key === 'Enter' || e.key === 'Tab') {
+    e.preventDefault(); pickSuggest(sgActive);   // with suggestions showing, Enter picks one instead of starting the redemption
+  } else if (e.key === 'Escape') { $('codeSuggest').hidden = true; }
+});
+$('codeSuggest').addEventListener('mousedown', e => {   // mousedown, so it runs before the box loses focus
+  const b = e.target.closest('[data-sg]'); if (!b) return;
+  e.preventDefault(); pickSuggest(+b.dataset.sg);
 });
 
 $('printGuide').addEventListener('click', () => window.print());
