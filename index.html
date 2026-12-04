@@ -810,7 +810,7 @@ td.c,th.c{text-align:center}
             <tr><td>"Didn't find this code" or "isn't a full voucher code"</td><td>The code was probably typed wrong. Check it with the customer, press <span class="ui">Back to details</span>, correct it, and try again.</td></tr>
             <tr><td>"Already used"</td><td>This voucher has been used before. Don't accept it. Tell the customer politely, and press <span class="ui red">itison rejected it</span>.</td></tr>
             <tr><td>"Expired"</td><td>The voucher is out of date and itison won't take it. Press <span class="ui red">itison rejected it</span>.</td></tr>
-            <tr><td>Orange "has expired, but it can still be redeemed"</td><td>itison will still accept it. If you're happy to extend it, check the PIN and press itison's green <span class="ui green">Redeem</span> as normal. If not, press <span class="ui">Cancel</span> on itison, then <span class="ui red">itison rejected it</span>.</td></tr>
+            <tr><td>Orange "This voucher has EXPIRED" banner on the itison page</td><td>itison will still accept it. If you're happy to extend it, check the PIN and press itison's green <span class="ui green">Redeem</span> as normal. If not, press <span class="ui">Cancel</span> on itison, then <span class="ui red">itison rejected it</span>.</td></tr>
             <tr><td>"Hasn't heard from itison"</td><td>Something got stuck. Finish on the itison tab yourself (press its green <span class="ui green">Redeem</span>), then come back and press <span class="ui">Accepted, log it</span>. If itison refused it, press <span class="ui red">itison rejected it</span> instead.</td></tr>
           </tbody></table>
           <div class="g-box tip"><b>Checking a table has used its voucher?</b> Look at tonight's list on the <span class="ui">itison</span> tab. The newest vouchers are at the top, and each one shows its <b>table number</b> in blue next to the code.</div>
@@ -1116,7 +1116,8 @@ function finish(accepted){
   const now = Date.now();
   const v = {
     id: uid(), code: pending.code, at: now, night: nightOf(now),
-    pin: pending.pin, table: pending.table, deal, value: accepted ? value : 0, staff: pending.staff, note: pending.note,
+    pin: pending.pin, table: pending.table, deal, value: accepted ? value : 0, staff: pending.staff,
+    note: accepted && pending.expired ? [pending.note, 'Expired on itison, accepted'].filter(Boolean).join(' · ') : pending.note,
     steps: { itison: accepted ? now : null, till: null, receipt: null }
   };
   if (!accepted) v.status = 'rejected';
@@ -1153,6 +1154,7 @@ window.addEventListener('message', e => {
   pending.heard = true;
   const dealText = esc(m.deal || 'the deal');
   if (m.deal) pending.itisonDeal = m.deal;
+  if (m.expired) pending.expired = true;
   const pick = dealFor(m.deal, m.face);
   if (pick.i >= 0) { $('deal').value = String(pick.i); syncDeal(); }
   if (m.status === 'already') {

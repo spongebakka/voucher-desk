@@ -37,6 +37,16 @@
 
   // A little note in the corner so you can see what the helper is doing.
   let note;
+  // An expired voucher that itison will still redeem: warn right here, before Redeem is pressed
+  // (Voucher Desk is behind this tab, so a warning there would only be seen afterwards).
+  let banner;
+  const warnExpired = () => {
+    if (banner) return;
+    banner = document.createElement('div');
+    banner.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:14px 22px;border-radius:10px;font:700 18px/1.35 system-ui,sans-serif;background:#c2410c;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.3);max-width:640px;text-align:center';
+    banner.textContent = '⚠ This voucher has EXPIRED. Only press Redeem if you\'re happy to accept it. Otherwise press Cancel, then "itison rejected it" in Voucher Desk.';
+    document.body.appendChild(banner);
+  };
   const say = (text, good) => {
     if (!note) {
       note = document.createElement('div');
@@ -102,6 +112,7 @@
       if (btn) {   // itison will still redeem it: carry on, and warn Voucher Desk it's expired
         firstStatus = 'valid'; remember(true, { valid: true });
         tell({ status: 'valid', expired: true, deal: v.deal, face: v.face });
+        remember(true, { expiredOk: true }); warnExpired();
         step = 'open';
       } else {
         const row = shortResult();
@@ -178,7 +189,8 @@
         if (pinBox) {
           if (pin && !pinBox.value) typeInto(pinBox, pin);
           pinBox.focus();
-          say(pin ? 'PIN filled in. Check it, then press Redeem.' : 'Enter the PIN, then press Redeem.');
+          if (saved.expiredOk) warnExpired();
+          say((saved.expiredOk ? 'EXPIRED voucher. ' : '') + (pin ? 'PIN filled in. Check it, then press Redeem.' : 'Enter the PIN, then press Redeem.'));
           step = 'wait'; return;
         }
         const btn = redeemBtn();

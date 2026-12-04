@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Voucher Desk itison helper",
-  "version": "2.9",
+  "version": "2.10",
   "description": "Fills in the code and PIN on the itison Hub, tells Voucher Desk when a voucher is redeemed, and fetches itison's deal lists for the end of shift check.",
   "background": {
     "service_worker": "background.js"
