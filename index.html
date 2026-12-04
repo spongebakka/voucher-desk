@@ -32,8 +32,8 @@
   --bar:#07080b; --bar-line:#1c2029; --shadow:none; color-scheme:dark}}
 
 /* The Itison page is itison pink and Gift vouchers is purple, so the two can't be mixed up */
-body[data-page="tonight"]{--accent:#e6007e; --accent-hover:#c2006a; --accent-ink:#ffffff; --accent-soft:#fde7f2; --bg:#fbf3f7}
-@media (prefers-color-scheme:dark){body[data-page="tonight"]{--accent:#e6007e; --accent-hover:#ff2a96; --accent-ink:#ffffff; --accent-soft:#3a1529; --bg:#120b10}}
+body[data-page="tonight"]{--accent:#d23f86; --accent-hover:#b93474; --accent-ink:#ffffff; --accent-soft:#fbecf3; --bg:#faf6f8}
+@media (prefers-color-scheme:dark){body[data-page="tonight"]{--accent:#d23f86; --accent-hover:#e25a9a; --accent-ink:#ffffff; --accent-soft:#33172a; --bg:#110c10}}
 body[data-page="gifts"]{--accent:#7c3aed; --accent-hover:#6d28d9; --accent-ink:#ffffff; --accent-soft:#f1eafe; --bg:#f5f2fb}
 @media (prefers-color-scheme:dark){body[data-page="gifts"]{--accent:#a78bfa; --accent-hover:#c4b5fd; --accent-ink:#0b0d11; --accent-soft:#251b3d; --bg:#0e0b15}}
 
@@ -55,8 +55,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tabs{display:flex;gap:2px;height:100%}
 body[data-page="tonight"] .bar,body[data-page="gifts"] .bar{box-shadow:inset 0 -3px 0 var(--accent)}
 .tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
-.tab .dot.itison{background:#e6007e} .tab .dot.gift{background:#7c3aed}
-@media (prefers-color-scheme:dark){.tab .dot.itison{background:#ff5cad} .tab .dot.gift{background:#a78bfa}}
+.tab .dot.itison{background:#d23f86} .tab .dot.gift{background:#7c3aed}
+@media (prefers-color-scheme:dark){.tab .dot.itison{background:#e25a9a} .tab .dot.gift{background:#a78bfa}}
 .page-head h1.titled{display:flex;align-items:center;gap:12px}
 .ptile{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
 .ptile .ic{width:20px;height:20px}
@@ -381,7 +381,7 @@ td.c,th.c{text-align:center}
 .g-steps small{display:block;font-size:14px;color:var(--ink-2);margin-top:2px}
 .ui{display:inline-block;font-size:14px;font-weight:600;line-height:1.2;padding:3px 9px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);white-space:nowrap}
 .ui.blue{background:#2d5bff;border-color:#2d5bff;color:#fff}
-.ui.pink{background:#e6007e;border-color:#e6007e;color:#fff}
+.ui.pink{background:#d23f86;border-color:#d23f86;color:#fff}
 .ui.purple{background:#7c3aed;border-color:#7c3aed;color:#fff}
 .ui.green{background:#2f9e44;border-color:#2f9e44;color:#fff}
 .ui.red{color:var(--bad);border-color:var(--bad-soft);background:var(--bad-soft)}
