@@ -6,25 +6,6 @@
 //   4. once itison says "This voucher has been redeemed", tells Voucher Desk and closes this tab.
 // If itison says the voucher was already used, it tells Voucher Desk and leaves the tab open.
 
-// On every itison Hub page, always tick "Include expired vouchers?" so expired ones show up (the restaurant
-// sometimes still accepts them). Each box is ticked once, so someone un-ticking it on purpose is left alone, and
-// if the page keeps un-ticking it (e.g. by reloading), it stops after 3 tries in 15 seconds instead of looping.
-(() => {
-  const KEY = 'vdExpiredTicks', ticked = new WeakSet();
-  const recent = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || '[]').filter(t => Date.now() - t < 15000); } catch (e) { return []; } };
-  const tick = () => {
-    const cb = [...document.querySelectorAll('input[type=checkbox]')].find(c => {
-      let el = c; for (let k = 0; k < 3 && el; k++, el = el.parentElement) if (/include expired/i.test(el.innerText || '')) return true;
-      return false;
-    });
-    if (!cb || cb.checked || ticked.has(cb)) return;
-    const r = recent(); if (r.length >= 3) return;
-    ticked.add(cb); r.push(Date.now()); try { sessionStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {}
-    cb.click();
-  };
-  tick(); setInterval(tick, 400);   // the page may draw (or redraw) the box after loading
-})();
-
 (() => {
   const params = new URLSearchParams(location.hash.slice(1));
   // If itison's search loads a new page, carry on with the same voucher for up to 2 minutes.
@@ -125,6 +106,15 @@
   const pageSays = re => re.test(document.body.innerText || '');
   const timer = setInterval(() => {
     if (++tries > 4 * 60 * 15) { stop(); return; }   // give up after 15 minutes
+    // Every redemption: tick "Include expired vouchers?" first, so an expired voucher (which the restaurant sometimes
+    // still accepts) always shows up. Once per voucher, remembered across reloads, so it can't loop.
+    if (step === 'search' && !saved.expiredTried) {
+      const cb = expiredBox();
+      if (cb) {
+        remember(true, { expiredTried: true });
+        if (!cb.checked) { cb.click(); searchedAt = 0; say('including expired vouchers…'); return; }
+      }
+    }
     const v = readVoucher();
 
     if (step === 'search' && v && v.status === 'expired') {
@@ -157,12 +147,6 @@
       else {
         const box = textInputs().find(i => /1234|voucher|code/i.test([i.placeholder, i.name, i.id, i.getAttribute('aria-label')].join(' ')));
         if (!box) return;                                      // page still loading
-        const cb = expiredBox();
-        if (cb && !cb.checked && !saved.expiredTried) {         // nothing shown yet: include expired vouchers, then search again
-          remember(true, { expiredTried: true });
-          cb.click();
-          searchedAt = 0; say('including expired vouchers…'); return;
-        }
         // itison searched for this code (it's in the address) but shows nothing: it doesn't know the code.
         const searched = squash(new URLSearchParams(location.search).get('redeem-code')) === squash(code);
         if (searched && searchedAt && Date.now() - searchedAt > (saved.expiredTried ? 3000 : 2000)) {
