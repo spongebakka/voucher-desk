@@ -925,7 +925,7 @@ td.c,th.c{text-align:center}
           <ol class="g-steps">
             <li><div>Ask the customer for their <b>voucher code</b> and <b>PIN</b>.<small>Both are on their voucher. The code looks like 1234-ABCDEF. The PIN is 4 numbers, just under the code.</small></div></li>
             <li><div>Click the <span class="ui">Itison</span> tab at the top.</div></li>
-            <li><div>Start typing the <b>Voucher code</b>. After two or three characters, a list of matching codes from itison appears underneath, showing whether each one is <b>Valid</b>. Click the right one (or use the arrow keys and Enter). Then type the <b>PIN</b> and the <b>Table</b> number, and choose your name under <b>Logged by</b>.<small>You don't need to type the dash in the code: 1234ABCDEF becomes 1234-ABCDEF by itself. Typing it is fine too.</small></div></li>
+            <li><div>Start typing the <b>Voucher code</b>. After two or three characters, a list of matching codes from itison appears underneath, showing whether each one is <b>Valid</b>. Click the right one (or use the arrow keys and Enter). Then type the <b>PIN</b> and the <b>Table</b> number, and choose your name under <b>Logged by</b>.<small>Always type (or pick) the <b>whole</b> code. Voucher Desk won't start with only part of it. You don't need to type the dash in the code: 1234ABCDEF becomes 1234-ABCDEF by itself. Typing it is fine too.</small></div></li>
             <li><div>Press the pink <span class="ui pink">Redeem on itison</span> button.<small>A new itison tab opens. It finds the voucher and fills in the PIN by itself. Give it a few seconds.</small></div></li>
             <li><div>On itison, check the PIN in the box matches the customer's PIN, then press the green <span class="ui green">Redeem</span> button.</div></li>
             <li><div>That's it. The itison tab closes by itself and you're back in Voucher Desk. A big green <b>Logged</b> box shows the table and deal, and the voucher appears in tonight's list.</div></li>
@@ -1186,6 +1186,7 @@ function dupCheck(){
 }
 // itison codes look like 1234-ABCDEF. Typing 1234ABCDEF (or pasting it with a space) gets the dash added;
 // typing the dash yourself works the same. Anything that doesn't start with 4 numbers then a letter is left alone.
+const FULL_CODE = /^\d{4}-[A-Z0-9]{6}$/;   // an itison voucher code, e.g. 1234-ABCDEF
 function formatCode(input){
   const raw = input.value, caret = input.selectionStart ?? raw.length;
   const clean = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -1238,6 +1239,8 @@ $('addForm').addEventListener('submit', async e => {
   const code = $('code').value.trim().toUpperCase();
   const pin = $('pin').value.trim();
   if (!code) { toast('Enter the voucher code first.', 'bad'); $('code').focus(); return; }
+  // Only a full code: itison's search also finds a voucher from part of its code, and the log would then keep just that part.
+  if (!FULL_CODE.test(code)) { toast(`"${code}" isn't a full code. itison codes are 4 numbers, a dash, then 6 letters or numbers, like 1234-ABCDEF.`, 'bad'); $('code').focus(); return; }
   if (dupCheck()) { toast('That code is already redeemed. Check before trying again.', 'bad'); return; }
   if (!/^\d{4}$/.test(pin)) { toast('The PIN is 4 digits.', 'bad'); $('pin').focus(); return; }
   pending = { code, pin, table: $('table').value.trim(), staff: $('staff').value, note: $('note').value.trim() };
