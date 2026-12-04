@@ -653,6 +653,11 @@ td.c,th.c{text-align:center}
               <div class="fix-list" id="giftRemoveList" style="max-height:240px;overflow-y:auto"></div>
               <button type="button" class="btn sm" id="giftRemoveBtn" style="margin-top:8px;align-self:flex-start">Delete ticked</button>
             </div>
+            <div class="f" style="margin-top:16px">
+              <label>Import old gift vouchers</label>
+              <p class="help">A one-off, to bring in the vouchers from the old Excel sheet. In Excel, open each tab of gift vouchers and choose File → Save As → CSV. Then pick the files here. Nothing is saved until you've checked the preview.</p>
+              <label class="btn sm" style="width:fit-content;cursor:pointer;margin-top:4px"><svg class="ic"><use href="#i-upload"/></svg>Choose CSV files<input type="file" id="giftImportFiles" accept=".csv,text/csv" multiple hidden></label>
+            </div>
           </div>
         </div>
         <div class="panel">
@@ -667,6 +672,10 @@ td.c,th.c{text-align:center}
           </div>
         </div>
       </div>
+    </div>
+    <div class="panel" id="giftImportPanel" style="margin-top:24px" hidden>
+      <div class="panel-head"><h2>Old gift vouchers to import</h2><span class="sub">Check these, then press Import</span></div>
+      <div class="panel-body" id="giftImportOut"></div>
     </div>
   </section>
 
@@ -709,8 +718,9 @@ td.c,th.c{text-align:center}
             <p class="help" id="gIssuedInfo" style="margin-bottom:14px"></p>
             <div class="row">
               <button type="button" class="btn primary" id="gIssuedDone">Done</button>
-              <button type="button" class="btn" id="gIssuedCancel">Cancel this voucher</button>
+              <button type="button" class="btn" id="gIssuedCancel">Cancel – not sold</button>
             </div>
+            <p class="help" style="margin-top:10px">Payment didn't go through? Press <b>Cancel – not sold</b>. The voucher isn't kept, and the next one gets this code.</p>
           </div>
         </div>
       </div>
@@ -866,7 +876,7 @@ td.c,th.c{text-align:center}
             <li><div>A big <b>code</b>, the <b>amount</b> and a <b>valid until</b> date appear. Write all three on the paper voucher.</div></li>
             <li><div>Put the sale through Maitre'D as usual, give the customer the voucher, and press <span class="ui blue">Done</span>.</div></li>
           </ol>
-          <div class="g-box tip">If the payment didn't go through, press <span class="ui">Cancel this voucher</span> (twice) instead of Done. That code won't be used again, so start a new one.</div>
+          <div class="g-box tip">If the payment didn't go through, press <span class="ui">Cancel – not sold</span> (twice) instead of Done. Nothing is kept, and the next voucher gets the same code. If they pay again for the same amount, the paper voucher you'd written on can still be used.</div>
           <h3>Checking a code</h3>
           <ol class="g-steps">
             <li><div>On the <span class="ui">Gift vouchers</span> tab, type the code into <b>Look up a voucher</b> and press <span class="ui blue">Look up</span>.</div></li>
@@ -884,7 +894,7 @@ td.c,th.c{text-align:center}
             <li><div>On the itison website, open the new deal, right-click its download button and choose <b>Copy link address</b>. Paste it into <b>itison download links</b> on its own line.<small>Deals sold by <span class="sister-name">the sister restaurant</span> go in the <b>Sister restaurant's download links</b> box instead.</small></div></li>
           </ol>
           <h3>Gift voucher codes and expiry</h3>
-          <p>Before selling the first gift voucher, set <b>Next gift voucher code</b> under <b>Gift vouchers</b> to the number to start from. After that, it counts up by itself. <b>Gift vouchers are valid for</b> sets how many months a new voucher lasts (12 to start with). <b>Remove test vouchers</b> is only for deleting practice ones. Cancel real ones on the Gift vouchers tab instead.</p>
+          <p>Before selling the first gift voucher, set <b>Next gift voucher code</b> under <b>Gift vouchers</b> to the number to start from. After that, it counts up by itself. <b>Gift vouchers are valid for</b> sets how many months a new voucher lasts (12 to start with). <b>Import old gift vouchers</b> brings in the old Excel sheet once (save each tab as CSV first, then check the preview before pressing Import). <b>Remove test vouchers</b> is only for deleting practice ones. Cancel real ones on the Gift vouchers tab instead.</p>
           <h3>Adding a member of staff</h3>
           <p>Under <b>Team</b>, type their name and press <span class="ui">Add</span>.</p>
           <h3>Backups</h3>
@@ -1761,6 +1771,7 @@ function giftExpiry(at, months){
   return d.getTime();
 }
 function dateText(ts){ return new Date(ts).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }); }   // dd/mm/yyyy
+const giftSoldText = g => g.imported ? dateText(g.at) : whenText(g.at);   // old-sheet vouchers have a date but no time
 const giftExpired = g => !g.cancelled && g.expires && Date.now() > g.expires;
 const cents = n => Math.round((+n || 0) * 100) / 100;
 const giftFind = code => { const c = String(code).replace(/\s/g, '').toUpperCase(); return c ? state.gifts.find(g => g.code.toUpperCase() === c) : null; };
@@ -1799,10 +1810,16 @@ document.querySelectorAll('[data-pay]').forEach(b => b.addEventListener('click',
   renderGifts();
 }));
 $('gIssuedDone').addEventListener('click', () => { $('gIssued').hidden = true; $('gSellPanel').hidden = false; lastIssued = null; $('gAmount').focus(); });
-$('gIssuedCancel').addEventListener('click', e => armedClick(e.currentTarget, 'Cancel this voucher', () => {
+// Before Done, the sale can be called off completely: the voucher is removed and its code goes back for the next one.
+// (After Done it counts as given out, and cancelling it from Look up retires the code instead.)
+$('gIssuedCancel').addEventListener('click', e => armedClick(e.currentTarget, 'Cancel – not sold', () => {
   if (!lastIssued) return;
-  lastIssued.cancelled = { at: Date.now(), by: $('gSeller').value };
-  save(); toast(`Gift voucher ${lastIssued.code} cancelled. Its code won't be used again.`, 'warn');
+  const g = lastIssued, code = parseInt(g.code, 10);
+  state.gifts = state.gifts.filter(x => x.id !== g.id);
+  const highestLeft = state.gifts.reduce((m,x) => Math.max(m, parseInt(x.code, 10) || 0), 0);
+  if (code > highestLeft && (parseInt(state.settings.giftNext, 10) || 0) === code + 1) state.settings.giftNext = String(code);
+  save(); toast(`Not sold. Code ${g.code} will be used for the next gift voucher.`, 'warn');
+  $('gAmount').value = g.amount; $('gNote').value = g.note || '';   // ready to try again
   lastIssued = null; $('gIssued').hidden = true; $('gSellPanel').hidden = false; renderGifts();
 }));
 
@@ -1827,6 +1844,121 @@ $('giftRemoveBtn').addEventListener('click', e => {
   });
 });
 
+/* Settings: import the old Excel sheet of gift vouchers (one-off). The sheet was typed by many people, so each row is
+   worked out cell by cell: dates written several ways, cells shifted into the wrong column, notes like "lynne comp" or
+   "100 cash", and the odd wrong year. Nothing is saved until the preview has been checked and Import pressed. */
+const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function oldDate(cell){   // → { at, typo } or null. UK order (day first). No year: the latest date that isn't in the future.
+  const t = String(cell || '').trim().toLowerCase();
+  let d, m, y = null, m1;
+  if ((m1 = t.match(/^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?\b/))) { d = +m1[1]; m = +m1[2] - 1; if (m1[3]) y = +m1[3] < 100 ? 2000 + +m1[3] : +m1[3]; }
+  else if ((m1 = t.match(/^(\d{1,2})[\s-]([a-z]{3})[a-z]*(?:[\s-](\d{2,4}))?\b/)) && MONTHS.includes(m1[2])) { d = +m1[1]; m = MONTHS.indexOf(m1[2]); if (m1[3]) y = +m1[3] < 100 ? 2000 + +m1[3] : +m1[3]; }
+  else return null;
+  if (!(d >= 1 && d <= 31 && m >= 0 && m <= 11)) return null;
+  const at = yy => new Date(yy, m, d, 12).getTime(), soon = Date.now() + 7 * 864e5;
+  if (y == null) { y = new Date().getFullYear(); if (at(y) > soon) y--; return { at: at(y), typo: false, noYear: true, d, m }; }
+  if (at(y) > soon) { let fixed = y; while (at(fixed) > soon) fixed--; return { at: at(fixed), typo: true }; }   // e.g. 2027 typed for 2026
+  return { at: at(y), typo: false };
+}
+const oldMoney = c => { const m = String(c || '').replace(/,/g, '').match(/^\s*£?\s*(\d+(?:\.\d{1,2})?)\s*$/); return m ? +m[1] : null; };
+const oldInitials = c => /^[A-Za-z]{2,3}$/.test(String(c || '').trim()) && !MONTHS.includes(String(c).trim().toLowerCase()) ? String(c).trim().toUpperCase() : null;
+function readOldGiftSheet(text, fileName){
+  const rows = parseCSV(String(text).replace(/^﻿/, ''));
+  const hi = rows.findIndex(r => r.some(c => c.trim().toUpperCase() === 'CODE'));
+  if (hi < 0) return { rows: [], error: `${fileName}: no CODE column found` };
+  const head = rows[hi].map(c => c.trim().toUpperCase()), col = n => head.indexOf(n);
+  const cCode = col('CODE'), cVal = col('VALUE'), cDate = col('DATE'), cInit = col('INITIAL'), cPay = col('PAYMENT'), cNotes = col('NOTES');
+  const comped = /comp/i.test(fileName);
+  const out = [];
+  for (const r of rows.slice(hi + 1)) {
+    const code = String(r[cCode] || '').trim();
+    if (!/^\d{3,}$/.test(code)) continue;
+    const cells = r.map((c, i) => ({ i, v: String(c || '').trim() })).filter(c => c.i !== cCode && c.v && c.v !== '*');
+    if (!cells.length) continue;   // a code that was never given out (blank, or just "*")
+    const flags = [], notes = [];
+    let amount = null, date = null, by = null, pay = comped ? 'Comp' : '';
+    const at = i => cells.find(c => c.i === i);
+    // amount: VALUE first, then anything else that's just money, then "used £200" / "100 cash"
+    if (at(cVal) && oldMoney(at(cVal).v) != null) amount = oldMoney(at(cVal).v);
+    for (const c of cells) {
+      const v = c.v, low = v.toLowerCase();
+      if (c.i === cPay) { if (/cash/.test(low)) pay = 'Cash'; else if (/card|pdq/.test(low)) pay = 'Card'; else if (/offline/.test(low)) pay = 'Offline'; else if (v !== '*') notes.push(v); continue; }
+      if (c.i === cNotes) { notes.push(v); continue; }
+      const dt = oldDate(v);
+      if (dt) {
+        if (!date || c.i === cDate) date = dt;
+        const rest = v.replace(/^[\d./\-\s]+([a-z]{3,9}[\s-]?\d{0,4})?/i, '').trim();   // "16/12 tj" → "tj"
+        if (rest && oldInitials(rest)) by = by || oldInitials(rest);
+        continue;
+      }
+      if (oldInitials(v)) { if (c.i === cInit || !by) by = oldInitials(v); continue; }
+      if (oldMoney(v) != null) { if (amount == null) amount = oldMoney(v); continue; }
+      const m = low.match(/£?\s*(\d+(?:\.\d{1,2})?)/);
+      if (m && amount == null) amount = +m[1];
+      if (/\bcash\b/.test(low) && !pay) pay = 'Cash';
+      if (/\bcomp/.test(low)) pay = 'Comp';
+      notes.push(v);
+    }
+    if (amount == null) flags.push('no amount');
+    if (!date) flags.push('no date'); else if (date.typo) flags.push('year fixed');
+    out.push({ code, amount: amount || 0, at: date ? date.at : null, by: by || '', pay, note: notes.join(' · '), flags, file: fileName, date });
+  }
+  // A date with no year ("5-Dec"): codes were handed out in order, so take the year from the nearest row that had one.
+  const yearOf = x => new Date(x.at).getFullYear(), soon = Date.now() + 7 * 864e5;
+  out.forEach((x, i) => {
+    if (!x.date || !x.date.noYear) return;
+    let near = null;
+    for (let k = 1; k < out.length && !near; k++) for (const j of [i - k, i + k]) if (out[j] && out[j].date && !out[j].date.noYear) { near = out[j]; break; }
+    if (!near) return;
+    let y = yearOf(near), t = new Date(y, x.date.m, x.date.d, 12).getTime();
+    if (t > soon) t = new Date(--y, x.date.m, x.date.d, 12).getTime();
+    x.at = t;
+  });
+  // No date on a row: use the one above (codes were handed out in order), or below for the first row.
+  out.forEach((x, i) => { if (x.at == null) { const near = out.slice(0, i).reverse().find(y => y.at != null) || out.slice(i + 1).find(y => y.at != null); x.at = near ? near.at : Date.now(); x.flags = x.flags.map(f => f === 'no date' ? 'date guessed' : f); } });
+  return { rows: out, error: '' };
+}
+let giftImport = null;
+$('giftImportFiles').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  if (!files.length) return;
+  const sheets = await Promise.all(files.map(async f => readOldGiftSheet(await f.text(), f.name)));
+  const have = new Set(state.gifts.map(g => g.code)), seen = new Set(), rows = [];
+  for (const sh of sheets) for (const x of sh.rows) {
+    if (have.has(x.code)) x.skip = 'already in Voucher Desk';
+    else if (seen.has(x.code)) x.skip = 'same code twice in the sheets';
+    seen.add(x.code); rows.push(x);
+  }
+  giftImport = { rows, errors: sheets.map(s => s.error).filter(Boolean) };
+  renderGiftImport();
+  $('giftImportPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+function renderGiftImport(){
+  const box = $('giftImportOut');
+  $('giftImportPanel').hidden = !giftImport;
+  if (!giftImport) { box.innerHTML = ''; return; }
+  const { rows, errors } = giftImport, ok = rows.filter(x => !x.skip), look = ok.filter(x => x.flags.length);
+  const highest = Math.max(0, ...ok.map(x => parseInt(x.code, 10) || 0));
+  const nextAfter = Math.max(nextGiftCode(), highest + 1);
+  box.innerHTML = (errors.length ? resultHTML('warn', "Some files couldn't be read", errors.map(esc).join('<br>')) : '')
+    + `<p class="help" style="margin:0 0 10px;font-size:14px">Found <b>${rows.length}</b> ${plural(rows.length,'voucher')}: <b>${ok.length}</b> to import${look.length ? `, ${look.length} with something guessed (marked)` : ''}${rows.length - ok.length ? `, ${rows.length - ok.length} skipped` : ''}. After importing, the next gift voucher will be <b>${nextAfter}</b>.</p>`
+    + `<div class="table-wrap" style="max-height:480px;overflow-y:auto;border:1px solid var(--line);border-radius:var(--r-sm)"><table>
+        <thead><tr><th>Code</th><th class="r">Amount</th><th>Date</th><th>By</th><th>Paid</th><th>Note</th><th>Check</th></tr></thead>
+        <tbody>${rows.map(x => `<tr style="${x.skip ? 'opacity:.5' : ''}"><td class="mono">${esc(x.code)}</td><td class="r num">${x.amount ? money(x.amount) : '–'}</td><td>${new Date(x.at).toLocaleDateString('en-GB')}</td><td>${esc(x.by || '–')}</td><td>${esc(x.pay || '–')}</td><td class="deals">${esc(x.note)}</td><td>${x.skip ? `<span class="pill mute">Skipped: ${esc(x.skip)}</span>` : x.flags.length ? `<span class="pill bad">${esc(x.flags.join(', '))}</span>` : '<span class="pill ok">OK</span>'}</td></tr>`).join('')}</tbody>
+      </table></div>`
+    + (ok.length ? `<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn sm primary" id="giftImportGo">Import ${ok.length} ${plural(ok.length,'voucher')}</button><button type="button" class="btn sm" id="giftImportCancel">Cancel</button></div>` : '');
+}
+$('giftImportOut').addEventListener('click', e => {
+  if (e.target.id === 'giftImportCancel') { giftImport = null; renderGiftImport(); return; }
+  if (e.target.id !== 'giftImportGo') return;
+  armedClick(e.target, e.target.textContent, () => {
+    const ok = giftImport.rows.filter(x => !x.skip);
+    for (const x of ok) state.gifts.push({ id: uid(), code: x.code, amount: x.amount, at: x.at, night: nightOf(x.at), by: x.by, pay: x.pay, note: x.note, uses: [], expires: giftExpiry(x.at), imported: true });
+    save(); giftImport = null; renderGiftImport(); renderSettings(); renderGifts();
+    toast(`Imported ${ok.length} old gift ${plural(ok.length,'voucher')}. The next gift voucher will be ${nextGiftCode()}.`);
+  });
+});
+
 /* look up a code: was it given out by us, for how much, and is it cancelled? Spending happens in Maitre'D. */
 let checking = null;
 $('gCheckForm').addEventListener('submit', e => { e.preventDefault(); checking = giftFind($('gCode').value); renderGiftCheck(); });
@@ -1838,10 +1970,12 @@ function renderGiftCheck(){
     box.innerHTML = resultHTML('bad', `No gift voucher ${esc(code)}`, itison ? "That looks like an itison code. Use the Tonight tab for itison vouchers." : "Voucher Desk hasn't given out a gift voucher with that code. Check the code. It may also be an older voucher from before Voucher Desk.");
     return;
   }
-  const sold = `Sold ${whenText(g.at)} for ${money(g.amount)}, paid by ${esc(g.pay.toLowerCase())}${g.by ? ', by ' + esc(g.by) : ''}.${g.note ? ' Note: ' + esc(g.note) + '.' : ''}`;
+  const payText = !g.pay ? '' : g.pay === 'Comp' ? ', comped' : ', paid by ' + esc(g.pay.toLowerCase());
+  const sold = `${g.imported ? 'From the old spreadsheet. ' : ''}Sold ${giftSoldText(g)}${g.amount ? ' for ' + money(g.amount) : ''}${payText}${g.by ? ', by ' + esc(g.by) : ''}.${g.note ? ' Note: ' + esc(g.note) + '.' : ''}`;
   if (g.cancelled) { box.innerHTML = resultHTML('bad', `Gift voucher ${esc(g.code)} was cancelled`, `${sold} Cancelled ${whenText(g.cancelled.at)}${g.cancelled.by ? ' by ' + esc(g.cancelled.by) : ''}. Don't accept it.`); return; }
   if (giftExpired(g)) { box.innerHTML = resultHTML('bad', `Gift voucher ${esc(g.code)} expired on ${dateText(g.expires)}`, `${sold} It's past its expiry date, so don't accept it unless a manager agrees.`); return; }
-  box.innerHTML = resultHTML('ok', `Gift voucher ${esc(g.code)} is one of ours`, `<span class="big" style="display:block">${money(g.amount)}</span>Check this matches the amount written on the voucher. Valid until <span style="font-weight:600;color:var(--ink)">${dateText(g.expires)}</span>. ${sold} What's left on it is in Maitre'D.`)
+  const oldUsed = g.imported && /\bused\b/i.test(g.note || '');
+  box.innerHTML = resultHTML(oldUsed ? 'warn' : 'ok', oldUsed ? `Gift voucher ${esc(g.code)} is one of ours, but the old sheet says it was used` : `Gift voucher ${esc(g.code)} is one of ours`, `<span class="big" style="display:block">${g.amount ? money(g.amount) : 'Amount not recorded'}</span>${g.amount ? 'Check this matches the amount written on the voucher.' : 'The old spreadsheet had no amount for this one.'} Valid until <span style="font-weight:600;color:var(--ink)">${dateText(g.expires)}</span>. ${sold} What's left on it is in Maitre'D.`)
     + `<button type="button" class="btn sm" id="gCancelOld" style="margin-top:10px">Cancel this voucher</button><p class="help" style="margin-top:6px">Only cancel it if the sale was refunded or never went through.</p>`;
 }
 $('gResult').addEventListener('click', e => {
@@ -1873,7 +2007,7 @@ function renderGifts(){
     .filter(g => !q || [g.code, g.by, g.note, g.pay, g.amount].join(' ').toLowerCase().includes(q));
   const status = g => g.cancelled ? '<span class="pill bad">Cancelled</span>' : giftExpired(g) ? '<span class="pill mute">Expired</span>' : '<span class="pill ok">Sold</span>';
   $('gListSub').textContent = `${state.gifts.length} ${plural(state.gifts.length,'voucher')}`;
-  $('gBody').innerHTML = rows.map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td class="mono">${esc(g.code)}</td><td>${whenText(g.at)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td>${g.expires ? dateText(g.expires) : '–'}</td><td class="deals">${esc(g.note||'')}</td><td>${status(g)}</td></tr>`).join('')
+  $('gBody').innerHTML = rows.map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td class="mono">${esc(g.code)}</td><td>${giftSoldText(g)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td>${g.expires ? dateText(g.expires) : '–'}</td><td class="deals">${esc(g.note||'')}</td><td>${status(g)}</td></tr>`).join('')
     || `<tr><td colspan="8"><div class="empty"><strong>${q ? 'Nothing matches' : 'No gift vouchers yet'}</strong><p>${q ? 'Try a different search.' : 'Sell one on the left and it shows up here.'}</p></div></td></tr>`;
 }
 $('gBody').addEventListener('click', e => {   // click a row to open it in "Look up a voucher"
