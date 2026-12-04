@@ -709,8 +709,9 @@ td.c,th.c{text-align:center}
             <p class="help" id="gIssuedInfo" style="margin-bottom:14px"></p>
             <div class="row">
               <button type="button" class="btn primary" id="gIssuedDone">Done</button>
-              <button type="button" class="btn" id="gIssuedCancel">Cancel this voucher</button>
+              <button type="button" class="btn" id="gIssuedCancel">Cancel – not sold</button>
             </div>
+            <p class="help" style="margin-top:10px">Payment didn't go through? Press <b>Cancel – not sold</b>. The voucher isn't kept, and the next one gets this code.</p>
           </div>
         </div>
       </div>
@@ -866,7 +867,7 @@ td.c,th.c{text-align:center}
             <li><div>A big <b>code</b>, the <b>amount</b> and a <b>valid until</b> date appear. Write all three on the paper voucher.</div></li>
             <li><div>Put the sale through Maitre'D as usual, give the customer the voucher, and press <span class="ui blue">Done</span>.</div></li>
           </ol>
-          <div class="g-box tip">If the payment didn't go through, press <span class="ui">Cancel this voucher</span> (twice) instead of Done. That code won't be used again, so start a new one.</div>
+          <div class="g-box tip">If the payment didn't go through, press <span class="ui">Cancel – not sold</span> (twice) instead of Done. Nothing is kept, and the next voucher gets the same code. If they pay again for the same amount, the paper voucher you'd written on can still be used.</div>
           <h3>Checking a code</h3>
           <ol class="g-steps">
             <li><div>On the <span class="ui">Gift vouchers</span> tab, type the code into <b>Look up a voucher</b> and press <span class="ui blue">Look up</span>.</div></li>
@@ -1799,10 +1800,16 @@ document.querySelectorAll('[data-pay]').forEach(b => b.addEventListener('click',
   renderGifts();
 }));
 $('gIssuedDone').addEventListener('click', () => { $('gIssued').hidden = true; $('gSellPanel').hidden = false; lastIssued = null; $('gAmount').focus(); });
-$('gIssuedCancel').addEventListener('click', e => armedClick(e.currentTarget, 'Cancel this voucher', () => {
+// Before Done, the sale can be called off completely: the voucher is removed and its code goes back for the next one.
+// (After Done it counts as given out, and cancelling it from Look up retires the code instead.)
+$('gIssuedCancel').addEventListener('click', e => armedClick(e.currentTarget, 'Cancel – not sold', () => {
   if (!lastIssued) return;
-  lastIssued.cancelled = { at: Date.now(), by: $('gSeller').value };
-  save(); toast(`Gift voucher ${lastIssued.code} cancelled. Its code won't be used again.`, 'warn');
+  const g = lastIssued, code = parseInt(g.code, 10);
+  state.gifts = state.gifts.filter(x => x.id !== g.id);
+  const highestLeft = state.gifts.reduce((m,x) => Math.max(m, parseInt(x.code, 10) || 0), 0);
+  if (code > highestLeft && (parseInt(state.settings.giftNext, 10) || 0) === code + 1) state.settings.giftNext = String(code);
+  save(); toast(`Not sold. Code ${g.code} will be used for the next gift voucher.`, 'warn');
+  $('gAmount').value = g.amount; $('gNote').value = g.note || '';   // ready to try again
   lastIssued = null; $('gIssued').hidden = true; $('gSellPanel').hidden = false; renderGifts();
 }));
 
