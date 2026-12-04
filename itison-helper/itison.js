@@ -5,6 +5,7 @@
 //   3. waits for you to press itison's green Redeem button (it never presses that itself),
 //   4. once itison says "This voucher has been redeemed", tells Voucher Desk and closes this tab.
 // If itison says the voucher was already used, it tells Voucher Desk and leaves the tab open.
+
 (() => {
   const params = new URLSearchParams(location.hash.slice(1));
   // If itison's search loads a new page, carry on with the same voucher for up to 2 minutes.
@@ -37,6 +38,16 @@
 
   // A little note in the corner so you can see what the helper is doing.
   let note;
+  // An expired voucher that itison will still redeem: warn right here, before Redeem is pressed
+  // (Voucher Desk is behind this tab, so a warning there would only be seen afterwards).
+  let banner;
+  const warnExpired = () => {
+    if (banner) return;
+    banner = document.createElement('div');
+    banner.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:14px 22px;border-radius:10px;font:700 18px/1.35 system-ui,sans-serif;background:#c2410c;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.3);max-width:640px;text-align:center';
+    banner.textContent = '⚠ This voucher has EXPIRED. Only press Redeem if you\'re happy to accept it. Otherwise press Cancel, then "itison rejected it" in Voucher Desk.';
+    document.body.appendChild(banner);
+  };
   const say = (text, good) => {
     if (!note) {
       note = document.createElement('div');
@@ -68,14 +79,24 @@
       return { status: 'redeemed', deal, face, usedAt };
     }
     if (/This voucher is valid for use/i.test(text) || /^(valid|active|available|unused|live|booked|purchased|paid)$/i.test(label)) return { status: 'valid', deal, face, label };
-    if (/^(expired|cancelled|canceled|refunded|void|voided|invalid)$/i.test(label)) return { status: 'other', deal, face, label };
+    // Expired: the restaurant sometimes still accepts these, so it's worth seeing whether itison will still redeem it.
+    if (/^expired$/i.test(label) || /This voucher (has )?expired/i.test(text)) return { status: 'expired', deal, face, label: 'Expired' };
+    if (/^(cancelled|canceled|refunded|void|voided|invalid)$/i.test(label)) return { status: 'other', deal, face, label };
     if (label) return { status: 'unknown', deal, face, label };   // a word we don't know: open the details to find out
     return null;
   };
 
   const tell = result => chrome.runtime.sendMessage({ type: 'vd-result', result: { code, ...result } }).catch(() => {});
 
-  let step = 'search', tries = 0, searchedAt = 0, nudges = saved.nudged ? 1 : 0, firstStatus = saved.valid ? 'valid' : null;
+  let step = 'search', tries = 0, searchedAt = 0, nudges = saved.nudged ? 1 : 0, firstStatus = saved.valid ? 'valid' : null, expiredAt = 0;
+  // itison hides expired vouchers unless "Include expired vouchers?" is ticked, so tick it (once per voucher, so a page
+  // that forgets it on reload can't send us round in circles).
+  const expiredBox = () => [...document.querySelectorAll('input[type=checkbox]')].find(c => {
+    let el = c; for (let k = 0; k < 3 && el; k++, el = el.parentElement) if (/include expired/i.test(el.innerText || '')) return true;
+    return false;
+  });
+  const redeemBtn = () => [...document.querySelectorAll('button, a, input[type=button], input[type=submit]')]
+    .find(b => visible(b) && /^\s*Redeem voucher\s*$/i.test(b.innerText || b.value || ''));
   const stop = () => { clearInterval(timer); remember(false); };
   // Tell Voucher Desk how it went, then close this tab so you land back on Voucher Desk.
   const finishWith = (result, text, good) => {
@@ -85,8 +106,32 @@
   const pageSays = re => re.test(document.body.innerText || '');
   const timer = setInterval(() => {
     if (++tries > 4 * 60 * 15) { stop(); return; }   // give up after 15 minutes
+    // Every redemption: tick "Include expired vouchers?" first, so an expired voucher (which the restaurant sometimes
+    // still accepts) always shows up. Once per voucher, remembered across reloads, so it can't loop.
+    if (step === 'search' && !saved.expiredTried) {
+      const cb = expiredBox();
+      if (cb) {
+        remember(true, { expiredTried: true });
+        if (!cb.checked) { cb.click(); searchedAt = 0; say('including expired vouchers…'); return; }
+      }
+    }
     const v = readVoucher();
 
+    if (step === 'search' && v && v.status === 'expired') {
+      const btn = redeemBtn();
+      if (btn) {   // itison will still redeem it: carry on, and warn Voucher Desk it's expired
+        firstStatus = 'valid'; remember(true, { valid: true });
+        tell({ status: 'valid', expired: true, deal: v.deal, face: v.face });
+        remember(true, { expiredOk: true }); warnExpired();
+        step = 'open';
+      } else {
+        const row = shortResult();
+        if (row && !row.dataset.vdClicked) { row.dataset.vdClicked = '1'; row.click(); expiredAt = Date.now(); return; }   // open the details to look for Redeem voucher
+        if (!expiredAt) expiredAt = Date.now();
+        if (Date.now() - expiredAt > 3000) { finishWith({ status: 'other', deal: v.deal, face: v.face, label: 'Expired' }, 'itison says this voucher has expired.'); }
+        return;
+      }
+    }
     if (step === 'search' && v && v.status === 'unknown') {
       const row = shortResult();
       if (row && !row.dataset.vdClicked) { row.dataset.vdClicked = '1'; row.click(); }
@@ -104,7 +149,7 @@
         if (!box) return;                                      // page still loading
         // itison searched for this code (it's in the address) but shows nothing: it doesn't know the code.
         const searched = squash(new URLSearchParams(location.search).get('redeem-code')) === squash(code);
-        if (searched && searchedAt && Date.now() - searchedAt > 2000) {
+        if (searched && searchedAt && Date.now() - searchedAt > (saved.expiredTried ? 3000 : 2000)) {
           finishWith({ status: 'notfound' }, "itison didn't find this code."); return;
         }
         if (!searchedAt) {
@@ -148,11 +193,11 @@
         if (pinBox) {
           if (pin && !pinBox.value) typeInto(pinBox, pin);
           pinBox.focus();
-          say(pin ? 'PIN filled in. Check it, then press Redeem.' : 'Enter the PIN, then press Redeem.');
+          if (saved.expiredOk) warnExpired();
+          say((saved.expiredOk ? 'EXPIRED voucher. ' : '') + (pin ? 'PIN filled in. Check it, then press Redeem.' : 'Enter the PIN, then press Redeem.'));
           step = 'wait'; return;
         }
-        const btn = [...document.querySelectorAll('button, a, input[type=button], input[type=submit]')]
-          .find(b => visible(b) && /^\s*Redeem voucher\s*$/i.test(b.innerText || b.value || ''));
+        const btn = redeemBtn();
         if (btn && !btn.dataset.vdClicked) { btn.dataset.vdClicked = '1'; btn.click(); }   // only opens itison's PIN box
         else if (!btn) {
           // Short layout: clicking the result opens the full details, which have the Redeem voucher button.
