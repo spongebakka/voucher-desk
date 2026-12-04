@@ -379,7 +379,7 @@ td.c,th.c{text-align:center}
   <div class="bar-in">
     <div class="brand"><span class="mark"><svg class="ic"><use href="#i-ticket"/></svg></span>Voucher Desk</div>
     <nav class="tabs" role="tablist" aria-label="Sections">
-      <button class="tab" role="tab" data-tab="tonight" aria-selected="true">itison<span class="count" id="tabCount" hidden></span></button>
+      <button class="tab" role="tab" data-tab="tonight" aria-selected="true">Itison<span class="count" id="tabCount" hidden></span></button>
       <button class="tab" role="tab" data-tab="close" aria-selected="false">End of shift</button>
       <button class="tab" role="tab" data-tab="history" aria-selected="false">History</button>
       <button class="tab" role="tab" data-tab="gifts" aria-selected="false">Gift vouchers</button>
@@ -793,7 +793,7 @@ td.c,th.c{text-align:center}
           <p class="lead">Do this as soon as the customer gives you their voucher, usually when they arrive.</p>
           <ol class="g-steps">
             <li><div>Ask the customer for their <b>voucher code</b> and <b>PIN</b>.<small>Both are on their voucher. The code looks like 1234-ABCDEF. The PIN is 4 numbers, just under the code.</small></div></li>
-            <li><div>Click the <span class="ui">itison</span> tab at the top.</div></li>
+            <li><div>Click the <span class="ui">Itison</span> tab at the top.</div></li>
             <li><div>Type the <b>Voucher code</b>, the <b>PIN</b> and the <b>Table</b> number, and choose your name under <b>Logged by</b>.<small>You don't need to type the dash in the code: 1234ABCDEF becomes 1234-ABCDEF by itself. Typing it is fine too.</small></div></li>
             <li><div>Press the blue <span class="ui blue">Redeem on itison</span> button.<small>A new itison tab opens. It finds the voucher and fills in the PIN by itself. Give it a few seconds.</small></div></li>
             <li><div>On itison, check the PIN in the box matches the customer's PIN, then press the green <span class="ui green">Redeem</span> button.</div></li>
@@ -813,7 +813,7 @@ td.c,th.c{text-align:center}
             <tr><td>Orange "This voucher has EXPIRED" banner on the itison page</td><td>itison will still accept it. If you're happy to extend it, check the PIN and press itison's green <span class="ui green">Redeem</span> as normal. If not, press <span class="ui">Cancel</span> on itison, then <span class="ui red">itison rejected it</span>.</td></tr>
             <tr><td>"Hasn't heard from itison"</td><td>Something got stuck. Finish on the itison tab yourself (press its green <span class="ui green">Redeem</span>), then come back and press <span class="ui">Accepted, log it</span>. If itison refused it, press <span class="ui red">itison rejected it</span> instead.</td></tr>
           </tbody></table>
-          <div class="g-box tip"><b>Checking a table has used its voucher?</b> Look at tonight's list on the <span class="ui">itison</span> tab. The newest vouchers are at the top, and each one shows its <b>table number</b> in blue next to the code.</div>
+          <div class="g-box tip"><b>Checking a table has used its voucher?</b> Look at tonight's list on the <span class="ui">Itison</span> tab. The newest vouchers are at the top, and each one shows its <b>table number</b> in blue next to the code.</div>
           <div class="g-box tip">While you type a code, Voucher Desk may warn you straight away that it's <b>already been redeemed</b> here before. If you see that, stop and check before going any further.</div>
         </div></section>
 
@@ -822,7 +822,7 @@ td.c,th.c{text-align:center}
           <p>Each voucher in tonight's list shows its <b>till amount</b>, which is what we put through the till as itison revenue. You can do them all together at the end of the night, or one at a time.</p>
           <h3>All together, at the end of the night</h3>
           <ol class="g-steps">
-            <li><div>On the <span class="ui">itison</span> tab, look at the <b>To put through the till</b> box, under <b>New voucher</b>. It counts tonight's vouchers by deal, for example "25 × £100 Voucher", with the total at the bottom.</div></li>
+            <li><div>On the <span class="ui">Itison</span> tab, look at the <b>To put through the till</b> box, under <b>New voucher</b>. It counts tonight's vouchers by deal, for example "25 × £100 Voucher", with the total at the bottom.</div></li>
             <li><div>Ring exactly those onto one bill on a blank table as <b>itison</b>, and cash it off.<small>Check the bill's total matches the box's total.</small></div></li>
             <li><div>Press <span class="ui blue">Done: put through the till</span>, then press it again to confirm. All of them get their Till and Receipt ticks, and the box disappears.</div></li>
           </ol>
@@ -1533,7 +1533,7 @@ $('runCheck').addEventListener('click', async () => {
   if (giftDiff) missing = (missing || 0) + 1;
 
   const open = t.filter(v => !isDone(v));
-  if (open.length) out.push(resultHTML('warn',`${open.length} ${plural(open.length,'voucher')} with steps not ticked`,'They stay under Needs finishing on the itison tab.', open));
+  if (open.length) out.push(resultHTML('warn',`${open.length} ${plural(open.length,'voucher')} with steps not ticked`,'They stay under Needs finishing on the Itison tab.', open));
 
   const sumCls = diff === null ? '' : diff === 0 ? 'good' : 'badc';
   $('checkOut').innerHTML = `<div class="sum">
@@ -1972,7 +1972,7 @@ function renderGiftCheck(){
   if (!code) { box.innerHTML = ''; return; }
   if (!g) {
     const itison = /^\d{4}-?[A-Z]{6}$/i.test(code);
-    box.innerHTML = resultHTML('bad', `No gift voucher ${esc(code)}`, itison ? "That looks like an itison code. Use the itison tab for itison vouchers." : "Voucher Desk hasn't given out a gift voucher with that code. Check the code. It may also be an older voucher from before Voucher Desk.");
+    box.innerHTML = resultHTML('bad', `No gift voucher ${esc(code)}`, itison ? "That looks like an itison code. Use the Itison tab for itison vouchers." : "Voucher Desk hasn't given out a gift voucher with that code. Check the code. It may also be an older voucher from before Voucher Desk.");
     return;
   }
   const payText = !g.pay ? '' : g.pay === 'Comp' ? ', comped' : ', paid by ' + esc(g.pay.toLowerCase());
