@@ -31,7 +31,9 @@
   --bad:#ff7b7b; --bad-soft:#341819;
   --bar:#07080b; --bar-line:#1c2029; --shadow:none; color-scheme:dark}}
 
-/* Gift vouchers page has its own colour, so it can't be mistaken for the Itison page */
+/* The Itison page is itison pink and Gift vouchers is purple, so the two can't be mixed up */
+body[data-page="tonight"]{--accent:#e6007e; --accent-hover:#c2006a; --accent-ink:#ffffff; --accent-soft:#fde7f2; --bg:#fbf3f7}
+@media (prefers-color-scheme:dark){body[data-page="tonight"]{--accent:#e6007e; --accent-hover:#ff2a96; --accent-ink:#ffffff; --accent-soft:#3a1529; --bg:#120b10}}
 body[data-page="gifts"]{--accent:#7c3aed; --accent-hover:#6d28d9; --accent-ink:#ffffff; --accent-soft:#f1eafe; --bg:#f5f2fb}
 @media (prefers-color-scheme:dark){body[data-page="gifts"]{--accent:#a78bfa; --accent-hover:#c4b5fd; --accent-ink:#0b0d11; --accent-soft:#251b3d; --bg:#0e0b15}}
 
@@ -53,8 +55,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tabs{display:flex;gap:2px;height:100%}
 body[data-page="tonight"] .bar,body[data-page="gifts"] .bar{box-shadow:inset 0 -3px 0 var(--accent)}
 .tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
-.tab .dot.itison{background:#2d5bff} .tab .dot.gift{background:#7c3aed}
-@media (prefers-color-scheme:dark){.tab .dot.itison{background:#6b8cff} .tab .dot.gift{background:#a78bfa}}
+.tab .dot.itison{background:#e6007e} .tab .dot.gift{background:#7c3aed}
+@media (prefers-color-scheme:dark){.tab .dot.itison{background:#ff5cad} .tab .dot.gift{background:#a78bfa}}
 .page-head h1.titled{display:flex;align-items:center;gap:12px}
 .ptile{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
 .ptile .ic{width:20px;height:20px}
@@ -378,7 +380,9 @@ td.c,th.c{text-align:center}
 .g-steps > li > div{padding-top:3px}
 .g-steps small{display:block;font-size:14px;color:var(--ink-2);margin-top:2px}
 .ui{display:inline-block;font-size:14px;font-weight:600;line-height:1.2;padding:3px 9px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);white-space:nowrap}
-.ui.blue{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ui.blue{background:#2d5bff;border-color:#2d5bff;color:#fff}
+.ui.pink{background:#e6007e;border-color:#e6007e;color:#fff}
+.ui.purple{background:#7c3aed;border-color:#7c3aed;color:#fff}
 .ui.green{background:#2f9e44;border-color:#2f9e44;color:#fff}
 .ui.red{color:var(--bad);border-color:var(--bad-soft);background:var(--bad-soft)}
 .g-box{border-radius:var(--r-sm);padding:14px 16px;margin:14px 0 0;font-size:15px;line-height:1.55}
@@ -905,7 +909,7 @@ td.c,th.c{text-align:center}
           <h2>What Voucher Desk is for</h2>
           <p>Customers pay with itison vouchers. Voucher Desk is where we <b>record every voucher we take</b>. It also checks our records against itison's, so we know every voucher has been paid for.</p>
           <p>It only works on <b>this laptop</b>, in Chrome. Everything is saved on this laptop.</p>
-          <p>The <span class="ui">Itison</span> page is <b>blue</b>, for itison vouchers. The <span class="ui">Gift vouchers</span> page is <b>purple</b>, for our own paper vouchers. Check the colour before you start.</p>
+          <p>The <span class="ui">Itison</span> page is <b>pink</b> (like the itison website), for itison vouchers. The <span class="ui">Gift vouchers</span> page is <b>purple</b>, for our own paper vouchers. Check the colour before you start.</p>
           <div class="g-box rules"><b>Three golden rules</b>
             <ol>
               <li>Every voucher goes through Voucher Desk. Never redeem one straight on the itison website.</li>
@@ -922,7 +926,7 @@ td.c,th.c{text-align:center}
             <li><div>Ask the customer for their <b>voucher code</b> and <b>PIN</b>.<small>Both are on their voucher. The code looks like 1234-ABCDEF. The PIN is 4 numbers, just under the code.</small></div></li>
             <li><div>Click the <span class="ui">Itison</span> tab at the top.</div></li>
             <li><div>Start typing the <b>Voucher code</b>. After two or three characters, a list of matching codes from itison appears underneath, showing whether each one is <b>Valid</b>. Click the right one (or use the arrow keys and Enter). Then type the <b>PIN</b> and the <b>Table</b> number, and choose your name under <b>Logged by</b>.<small>You don't need to type the dash in the code: 1234ABCDEF becomes 1234-ABCDEF by itself. Typing it is fine too.</small></div></li>
-            <li><div>Press the blue <span class="ui blue">Redeem on itison</span> button.<small>A new itison tab opens. It finds the voucher and fills in the PIN by itself. Give it a few seconds.</small></div></li>
+            <li><div>Press the pink <span class="ui pink">Redeem on itison</span> button.<small>A new itison tab opens. It finds the voucher and fills in the PIN by itself. Give it a few seconds.</small></div></li>
             <li><div>On itison, check the PIN in the box matches the customer's PIN, then press the green <span class="ui green">Redeem</span> button.</div></li>
             <li><div>That's it. The itison tab closes by itself and you're back in Voucher Desk. A big green <b>Logged</b> box shows the table and deal, and the voucher appears in tonight's list.</div></li>
           </ol>
@@ -933,7 +937,7 @@ td.c,th.c{text-align:center}
           <h2>If something goes wrong</h2>
           <p class="lead">If there's a problem, itison closes and Voucher Desk shows a <b>red message</b>. Here's what each one means.</p>
           <table class="g-table"><tbody>
-            <tr><td>"The PIN is wrong"</td><td>Nothing was used up. Check the PIN with the customer, press <span class="ui">Back to details</span>, correct it, and press <span class="ui blue">Redeem on itison</span> again.</td></tr>
+            <tr><td>"The PIN is wrong"</td><td>Nothing was used up. Check the PIN with the customer, press <span class="ui">Back to details</span>, correct it, and press <span class="ui pink">Redeem on itison</span> again.</td></tr>
             <tr><td>"Didn't find this code" or "isn't a full voucher code"</td><td>The code was probably typed wrong. Check it with the customer, press <span class="ui">Back to details</span>, correct it, and try again.</td></tr>
             <tr><td>"Already used"</td><td>This voucher has been used before. Don't accept it. Tell the customer politely, and press <span class="ui red">itison rejected it</span>.</td></tr>
             <tr><td>"Expired"</td><td>The voucher is out of date and itison won't take it. Press <span class="ui red">itison rejected it</span>.</td></tr>
@@ -951,7 +955,7 @@ td.c,th.c{text-align:center}
           <ol class="g-steps">
             <li><div>On the <span class="ui">Itison</span> tab, look at the <b>To put through the till</b> box, under <b>New voucher</b>. It counts tonight's vouchers by deal, for example "25 × £100 Voucher", with the total at the bottom.</div></li>
             <li><div>Ring exactly those onto one bill on a blank table as <b>itison</b>, and cash it off.<small>Check the bill's total matches the box's total.</small></div></li>
-            <li><div>Press <span class="ui blue">Done: put through the till</span>, then press it again to confirm. All of them get their Till and Receipt ticks, and the box disappears.</div></li>
+            <li><div>Press <span class="ui pink">Done: put through the till</span>, then press it again to confirm. All of them get their Till and Receipt ticks, and the box disappears.</div></li>
           </ol>
           <h3>One at a time</h3>
           <ol class="g-steps">
@@ -1000,14 +1004,14 @@ td.c,th.c{text-align:center}
           <ol class="g-steps">
             <li><div>Ask the customer how much they want on it, and whether they're paying by card or cash. Take the payment.</div></li>
             <li><div>Click the <span class="ui">Gift vouchers</span> tab. Type the <b>Amount</b> and choose your name under <b>Sold by</b>.</div></li>
-            <li><div>Press <span class="ui blue">Card</span> or <span class="ui blue">Cash</span>, whichever they paid with.</div></li>
+            <li><div>Press <span class="ui purple">Card</span> or <span class="ui purple">Cash</span>, whichever they paid with.</div></li>
             <li><div>A big <b>code</b>, the <b>amount</b> and a <b>valid until</b> date appear. Write all three on the paper voucher.</div></li>
-            <li><div>Put the sale through Maitre'D as usual, give the customer the voucher, and press <span class="ui blue">Done</span>.</div></li>
+            <li><div>Put the sale through Maitre'D as usual, give the customer the voucher, and press <span class="ui purple">Done</span>.</div></li>
           </ol>
           <div class="g-box tip">If the payment didn't go through, press <span class="ui">Cancel – not sold</span> (twice) instead of Done. Nothing is kept, and the next voucher gets the same code. If they pay again for the same amount, the paper voucher you'd written on can still be used.</div>
           <h3>Checking a code</h3>
           <ol class="g-steps">
-            <li><div>On the <span class="ui">Gift vouchers</span> tab, type the code into <b>Look up a voucher</b> and press <span class="ui blue">Look up</span>.</div></li>
+            <li><div>On the <span class="ui">Gift vouchers</span> tab, type the code into <b>Look up a voucher</b> and press <span class="ui purple">Look up</span>.</div></li>
             <li><div>Green means we sold it. Check the big amount matches what's written on the voucher. Red means it was cancelled, it has expired, or Voucher Desk didn't give it out.<small>Vouchers sold before Voucher Desk won't be found here. Check those in the old spreadsheet.</small></div></li>
           </ol>
         </div></section>
