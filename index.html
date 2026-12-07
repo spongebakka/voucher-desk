@@ -319,6 +319,9 @@ td.c,th.c{text-align:center}
 .batch-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .batch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2)}
 .batch-row span{display:block;font-size:13px;color:var(--ink-2)}
+.batch-row .batch-add span{display:inline;font-size:14px}
+.batch-row.editing{display:block;background:var(--surface)}
+.batch-btns{display:flex;gap:6px;flex:none}
 .batch-add{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .batch-add .input{width:140px}
 .warn-text{color:var(--warn) !important;font-weight:600}
@@ -1067,6 +1070,7 @@ td.c,th.c{text-align:center}
             <li><div>In <span class="ui blue">Settings</span>, click <b>Gift vouchers</b>.</div></li>
             <li><div>Under <b>Add a batch</b>, type the first and last number. Press <span class="ui blue">Add batch</span>.</div></li>
           </ol>
+          <div class="g-box tip">Typed a number wrong? Press <span class="ui">Edit</span> next to the batch, fix it, and press <span class="ui blue">Save</span>.</div>
           <div class="g-box tip">Ask for more when the orange warning appears. You can change when it appears in <b>Warn when this many codes are left</b>.</div>
           <h3>Add a new deal</h3>
           <ol class="g-steps">
@@ -2098,13 +2102,26 @@ $('gIssuedCancel').addEventListener('click', e => armedClick(e.currentTarget, 'C
   lastIssued = null; $('gIssued').hidden = true; $('gSellPanel').hidden = false; renderGifts();
 }));
 
-/* Settings: the batches of codes the provider has activated. */
+/* Settings: the batches of codes the provider has activated. Each can be edited if it was typed wrong. */
+let editingBatch = null;   // id of the batch being edited
 function renderGiftBatches(){
   const info = giftCodeInfo();
-  $('giftBatchList').innerHTML = info.batches.length ? info.batches.map(b => `<div class="batch-row">
+  const keep = editingBatch && $('bEditFrom') ? { from: $('bEditFrom').value, to: $('bEditTo').value, focus: document.activeElement && document.activeElement.id } : null;
+  if (editingBatch && !info.batches.some(b => b.id === editingBatch)) editingBatch = null;   // removed on another laptop
+  $('giftBatchList').innerHTML = info.batches.length ? info.batches.map(b => b.id === editingBatch ? `<div class="batch-row editing">
+      <div class="batch-add">
+        <input class="input num" id="bEditFrom" type="number" min="1" step="1" inputmode="numeric" aria-label="First code" value="${keep ? esc(keep.from) : b.from}">
+        <span>to</span>
+        <input class="input num" id="bEditTo" type="number" min="1" step="1" inputmode="numeric" aria-label="Last code" value="${keep ? esc(keep.to) : b.to}">
+        <button type="button" class="btn primary sm" data-batch-save="${esc(b.id)}">Save</button>
+        <button type="button" class="btn sm" data-batch-cancel>Cancel</button>
+      </div>
+      <p class="help" id="bEditNote" style="margin:6px 0 0"></p></div>`
+    : `<div class="batch-row">
       <div><b class="num">${b.from} – ${b.to}</b><span>${b.size} codes · ${b.used} used · <b>${b.left} left</b>${b.at ? ' · added ' + dateText(b.at) : ''}</span></div>
-      ${b.used ? '' : `<button type="button" class="btn sm" data-batch-del="${esc(b.id)}">Remove</button>`}</div>`).join('')
+      <div class="batch-btns"><button type="button" class="btn sm" data-batch-edit="${esc(b.id)}">Edit</button>${b.used ? '' : `<button type="button" class="btn sm" data-batch-del="${esc(b.id)}">Remove</button>`}</div></div>`).join('')
     : '<p class="help" style="margin:0">No batches yet.</p>';
+  if (editingBatch) { showEditNote(); if (keep && keep.focus && $(keep.focus)) $(keep.focus).focus(); }
   const n = $('giftBatchNote');
   n.className = 'help' + (info.batches.length && (info.next == null || info.low) ? ' warn-text' : '');
   const lastGiven = Math.max(0, ...state.gifts.map(g => parseInt(g.code, 10) || 0));
@@ -2112,28 +2129,57 @@ function renderGiftBatches(){
     : info.next == null ? 'All the codes have been given out. Add the next batch to sell more.'
     : `The next gift voucher will be ${info.next}. ${info.left} ${plural(info.left, 'code')} left.` + (info.low ? ' Time to ask the provider for more.' : '');
 }
-function checkBatch(){
-  const from = parseInt($('batchFrom').value, 10), to = parseInt($('batchTo').value, 10);
+// Checks a batch's first and last code. `editing` is the batch being changed (left out of the overlap check).
+function checkBatch(fromText, toText, editing){
+  const from = parseInt(fromText, 10), to = parseInt(toText, 10);
   if (!(from > 0) || !(to > 0)) return { err: 'Type the first and last code the provider activated.' };
   if (to < from) return { err: 'The last code must be the same as or bigger than the first.' };
   if (to - from + 1 > 5000) return { err: `That's ${to - from + 1} codes. Check the numbers: a batch is usually a few hundred.` };
-  const clash = giftBatches().find(b => from <= b.to && to >= b.from);
+  const clash = giftBatches().find(b => b.id !== (editing && editing.id) && from <= b.to && to >= b.from);
   if (clash) return { err: `That overlaps the batch ${clash.from} – ${clash.to}, which is already added.` };
-  const given = state.gifts.filter(g => { const c = parseInt(g.code, 10); return c >= from && c <= to; }).length;
-  return { from, to, ok: `That's ${to - from + 1} codes.` + (given ? ` ${given} of them ${given === 1 ? 'was' : 'were'} already given out, and will be skipped.` : '') };
+  const codes = state.gifts.map(g => parseInt(g.code, 10)).filter(c => c > 0);
+  if (editing) {   // never cut a batch short below a code already given out from it
+    const top = Math.max(0, ...codes.filter(c => c >= editing.from && c <= editing.to));
+    if (top > to) return { err: `Code ${top} from this batch has already been given out, so the batch can't end before ${top}.` };
+  }
+  const given = codes.filter(c => c >= from && c <= to).length;
+  return { from, to, ok: `That's ${to - from + 1} codes.` + (!given ? '' : editing ? ` ${given} already given out.` : ` ${given} of them ${given === 1 ? 'was' : 'were'} already given out, and will be skipped.`) };
+}
+function showEditNote(){
+  const b = giftBatches().find(x => x.id === editingBatch); if (!b || !$('bEditNote')) return;
+  const c = checkBatch($('bEditFrom').value, $('bEditTo').value, b);
+  $('bEditNote').textContent = c.err || c.ok; $('bEditNote').className = 'help' + (c.err ? ' warn-text' : '');
 }
 ['batchFrom', 'batchTo'].forEach(id => $(id).addEventListener('input', () => {
-  const c = checkBatch(); $('batchAddNote').textContent = c.err || c.ok; $('batchAddNote').className = 'help' + (c.err && $('batchFrom').value && $('batchTo').value ? ' warn-text' : '');
+  const c = checkBatch($('batchFrom').value, $('batchTo').value); $('batchAddNote').textContent = c.err || c.ok; $('batchAddNote').className = 'help' + (c.err && $('batchFrom').value && $('batchTo').value ? ' warn-text' : '');
 }));
 $('batchAdd').addEventListener('click', () => {
-  const c = checkBatch();
+  const c = checkBatch($('batchFrom').value, $('batchTo').value);
   if (c.err) { toast(c.err, 'bad'); return; }
   state.settings.giftBatches = [...(state.settings.giftBatches || []), { id: uid(), from: c.from, to: c.to, at: Date.now() }];
   save(); $('batchFrom').value = ''; $('batchTo').value = ''; $('batchAddNote').textContent = 'Type the first and last code the provider activated.';
   renderGiftBatches(); renderGifts();
   toast(`Batch ${c.from} – ${c.to} added. The next gift voucher will be ${nextGiftCode() ?? '–'}.`);
 });
+$('giftBatchList').addEventListener('input', e => { if (e.target.id === 'bEditFrom' || e.target.id === 'bEditTo') showEditNote(); });
+$('giftBatchList').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.target.id === 'bEditFrom' || e.target.id === 'bEditTo')) { e.preventDefault(); $('giftBatchList').querySelector('[data-batch-save]').click(); }
+  if (e.key === 'Escape' && editingBatch) { editingBatch = null; renderGiftBatches(); }
+});
 $('giftBatchList').addEventListener('click', e => {
+  const ed = e.target.closest('[data-batch-edit]');
+  if (ed) { editingBatch = ed.dataset.batchEdit; renderGiftBatches(); $('bEditTo').focus(); return; }
+  if (e.target.closest('[data-batch-cancel]')) { editingBatch = null; renderGiftBatches(); return; }
+  const sv = e.target.closest('[data-batch-save]');
+  if (sv) {
+    const b = giftBatches().find(x => x.id === sv.dataset.batchSave); if (!b) return;
+    const c = checkBatch($('bEditFrom').value, $('bEditTo').value, b);
+    if (c.err) { toast(c.err, 'bad'); return; }
+    state.settings.giftBatches = (state.settings.giftBatches || []).map(x => x.id === b.id ? { ...x, from: c.from, to: c.to } : x);
+    editingBatch = null; save(); renderGiftBatches(); renderGifts();
+    toast(`Batch changed to ${c.from} – ${c.to}. The next gift voucher will be ${nextGiftCode() ?? '– (no codes left)'}.`);
+    return;
+  }
   const b = e.target.closest('[data-batch-del]'); if (!b) return;
   armedClick(b, 'Remove', () => {
     state.settings.giftBatches = (state.settings.giftBatches || []).filter(x => x.id !== b.dataset.batchDel);
