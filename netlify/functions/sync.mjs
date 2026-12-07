@@ -61,7 +61,7 @@ export default async (req, context) => {
     if (!doc.holds) doc.holds = {};
     if (since > doc.rev) return json({ ok: true, reset: true, rev: doc.rev, serverNow });
     const before = got?.data ? JSON.stringify(got.data) : null;
-    let giftCode = null, wrote = false;
+    let giftCode = null, giftError = null, wrote = false;
     const freed = [...release];
     if (changes.length || alloc || release.length) {
       const rev = doc.rev + 1;
@@ -79,19 +79,27 @@ export default async (req, context) => {
       for (const n of freed) if (n > 0) await store.delete(`giftcode/${n}`);
       for (const [n, until] of Object.entries(doc.holds)) if (until < serverNow) delete doc.holds[n];
       if (alloc) {
-        const next = parseInt(doc.recs['s:giftNext']?.v, 10) || 0;
-        let highest = 0;
-        for (const [k, x] of Object.entries(doc.recs)) if (k.startsWith('g:') && !x.d && x.v) highest = Math.max(highest, parseInt(x.v.code, 10) || 0);
-        for (const n of Object.keys(doc.holds)) highest = Math.max(highest, +n);
-        if (!next && !highest) return json({ error: 'no-start' }, 409);
+        // Codes only come from the batches the provider has activated (setting "giftBatches"): the first unused code
+        // after the highest one given out from the batches, or held for a laptop that's selling one right now.
+        const batches = (Array.isArray(doc.recs['s:giftBatches']?.v) ? doc.recs['s:giftBatches'].v : [])
+          .map(b => ({ from: parseInt(b.from, 10), to: parseInt(b.to, 10) })).filter(b => b.from > 0 && b.to >= b.from).sort((a, b) => a.from - b.from);
+        const used = new Set(Object.keys(doc.holds).map(Number));
+        for (const [k, x] of Object.entries(doc.recs)) if (k.startsWith('g:') && !x.d && x.v) used.add(parseInt(x.v.code, 10));
+        const inBatch = n => batches.some(b => n >= b.from && n <= b.to);
+        let top = 0;
+        for (const n of used) if (n > top && inBatch(n)) top = n;
         if (claimed) giftCode = claimed;
+        else if (!batches.length) giftError = 'no-batch';
         else {
-          giftCode = Math.max(next || 1, highest + 1);
           // Belt and braces: each code is also claimed in its own record, which can only be created once.
-          for (let i = 0; i < 50 && !(await store.setJSON(`giftcode/${giftCode}`, { at: serverNow }, { onlyIfNew: true })).modified; i++) giftCode++;
+          search: for (const b of batches) for (let n = Math.max(b.from, top + 1); n <= b.to; n++) {
+            if (used.has(n)) continue;
+            if ((await store.setJSON(`giftcode/${n}`, { at: serverNow }, { onlyIfNew: true })).modified) { giftCode = n; break search; }
+          }
+          if (!giftCode) giftError = 'no-codes';
           claimed = giftCode;
         }
-        doc.holds[giftCode] = serverNow + HOLD_MS;
+        if (giftCode) doc.holds[giftCode] = serverNow + HOLD_MS;
       }
       doc.rev = rev;
       // A copy of the log as it was at the start of each day, kept for 60 days.
@@ -117,7 +125,7 @@ export default async (req, context) => {
       n++; upTo = out[i][1].r;
     }
     const recs = out.slice(0, n).map(([k, x]) => x.d ? { k, t: x.t, d: 1 } : { k, t: x.t, v: x.v });
-    return json({ ok: true, rev: more ? upTo : doc.rev, more, recs, giftCode: giftCode && String(giftCode), wrote, serverNow });
+    return json({ ok: true, rev: more ? upTo : doc.rev, more, recs, giftCode: giftCode && String(giftCode), giftError, wrote, serverNow });
   }
   return json({ error: 'busy' }, 503);
 };

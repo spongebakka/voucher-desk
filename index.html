@@ -306,6 +306,24 @@ td.c,th.c{text-align:center}
 .set-intro p{margin:2px 0 0;color:var(--ink-2);font-size:14px}
 @media (max-width:860px){.settings{grid-template-columns:minmax(0,1fr)}.set-nav{position:static;flex-direction:row;flex-wrap:wrap}}
 
+/* ---------- History: Itison / Gift vouchers switch ---------- */
+.hist-switch{display:inline-flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:20px}
+.hist-switch button{appearance:none;border:0;background:none;font:600 15px var(--sans);color:var(--ink-2);padding:10px 18px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.hist-switch button:hover{color:var(--ink)}
+.hist-switch button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.hist-switch .dot{width:9px;height:9px;border-radius:50%;background:#d23f86}
+.hist-switch .dot.gift{background:#7c3aed}
+.hist-switch button[aria-selected="true"] .dot{background:currentColor}
+.gift-toolbar{grid-template-columns:160px 160px minmax(0,1fr) auto}
+/* ---------- gift voucher batches (Settings) ---------- */
+.batch-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.batch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2)}
+.batch-row span{display:block;font-size:13px;color:var(--ink-2)}
+.batch-add{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.batch-add .input{width:140px}
+.warn-text{color:var(--warn) !important;font-weight:600}
+.banner.warn{background:var(--warn-soft);color:var(--warn)}
+
 /* ---------- sync badge (app bar) ---------- */
 .sync-badge{appearance:none;border:1px solid var(--bar-line);background:none;color:var(--bar-ink-2);font:500 12px var(--sans);height:28px;padding:0 10px;border-radius:14px;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;margin-left:12px}
 .sync-badge:hover{color:var(--bar-ink)}
@@ -628,8 +646,27 @@ td.c,th.c{text-align:center}
 
   <!-- ================= HISTORY ================= -->
   <section id="tab-history" hidden>
-    <div class="page-head"><div><h1>History</h1><p>Every voucher logged on this device. Download it to open in Excel.</p></div></div>
-    <div class="stack">
+    <div class="page-head"><div><h1>History</h1><p id="histSub">Every itison voucher logged. Download it to open in Excel.</p></div></div>
+    <div class="hist-switch" role="tablist" aria-label="Which history">
+      <button type="button" role="tab" data-hview="itison" aria-selected="true"><span class="dot itison"></span>Itison vouchers</button>
+      <button type="button" role="tab" data-hview="gifts" aria-selected="false"><span class="dot gift"></span>Gift vouchers</button>
+    </div>
+    <div class="stack" id="histGifts" hidden>
+      <div class="panel">
+        <div class="toolbar gift-toolbar">
+          <div class="f"><label for="gFrom">From</label><input class="input" type="date" id="gFrom"></div>
+          <div class="f"><label for="gTo">To</label><input class="input" type="date" id="gTo"></div>
+          <div class="f grow"><label for="gSearch">Search</label><input class="input" id="gSearch" placeholder="Code, who sold it, note or amount"></div>
+          <button class="btn" id="gCsv" type="button"><svg class="ic"><use href="#i-download"/></svg>Download CSV</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Code</th><th>Sold</th><th class="r">Amount</th><th>Paid by</th><th>Sold by</th><th>Valid until</th><th>Note</th><th>Status</th></tr></thead>
+          <tbody id="gBody"></tbody>
+        </table></div>
+        <div class="table-foot"><span id="gHistSummary"></span><span id="gHistTotal" class="num"></span></div>
+      </div>
+    </div>
+    <div class="stack" id="histItison">
       <div class="panel" id="hCheckPanel" hidden>
         <div class="panel-head"><h2>itison check</h2><span class="sub" id="hCheckWhen"></span></div>
         <div id="hCheckOut"></div>
@@ -737,10 +774,25 @@ td.c,th.c{text-align:center}
           <div class="panel-head"><h2>Gift vouchers</h2></div>
           <div class="panel-body">
             <div class="f">
-              <label for="giftNext">Next gift voucher code</label>
-              <input class="input num" id="giftNext" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 1001">
-              <p class="help">The number the next gift voucher gets. Each one after counts up from it. A code that's been given out is never used again, even if you change this.</p>
-              <p class="help" id="giftNextNote"></p>
+              <label>Activated codes</label>
+              <p class="help">Voucher Desk only gives out codes the provider has activated. When they send a new batch (for example "1001 to 1250"), add it below.</p>
+              <div class="batch-list" id="giftBatchList"></div>
+              <p class="help" id="giftBatchNote"></p>
+            </div>
+            <div class="f" style="margin-top:16px">
+              <label for="batchFrom">Add a batch</label>
+              <div class="batch-add">
+                <input class="input num" id="batchFrom" type="number" min="1" step="1" inputmode="numeric" placeholder="First code">
+                <span>to</span>
+                <input class="input num" id="batchTo" type="number" min="1" step="1" inputmode="numeric" placeholder="Last code" aria-label="Last code">
+                <button class="btn primary" id="batchAdd" type="button">Add batch</button>
+              </div>
+              <p class="help" id="batchAddNote">Type the first and last code the provider activated.</p>
+            </div>
+            <div class="f" style="margin-top:16px">
+              <label for="giftLowAt">Warn when this many codes are left</label>
+              <input class="input num" id="giftLowAt" type="number" min="0" step="1" inputmode="numeric" placeholder="25" style="max-width:160px">
+              <p class="help">A warning shows on the Gift vouchers page, so there's time to email the provider for more.</p>
             </div>
             <div class="f" style="margin-top:16px">
               <label for="giftMonths">Gift vouchers are valid for (months)</label>
@@ -812,6 +864,7 @@ td.c,th.c{text-align:center}
   <!-- ================= GIFT VOUCHERS ================= -->
   <section id="tab-gifts" hidden>
     <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-gift"/></svg></span>Gift vouchers</h1><p>Our own vouchers, sold at the desk. Every code is given out once. Spending them, and what's left on them, is done in Maitre'D.</p></div></div>
+    <div id="gCodesNote" class="banner" hidden><svg class="ic"><use href="#i-alert"/></svg><span></span><button type="button" class="btn sm" data-goto="settings" data-sec="gifts">Open Settings</button></div>
     <div id="gBackupNote" class="banner" hidden><svg class="ic"><use href="#i-alert"/></svg><span></span><button type="button" class="btn sm" data-goto="settings" data-sec="backup">Open Settings</button></div>
     <div class="layout">
       <div class="stack">
@@ -873,14 +926,10 @@ td.c,th.c{text-align:center}
           </div>
         </div>
         <div class="panel">
-          <div class="panel-head"><h2>All gift vouchers</h2><span class="sub num" id="gListSub"></span></div>
-          <div class="gtools">
-            <div class="f"><label for="gSearch">Search</label><input class="input" id="gSearch" placeholder="Code, who sold it, note or amount"></div>
-            <button class="btn" id="gCsv" type="button"><svg class="ic"><use href="#i-download"/></svg>Download CSV</button>
-          </div>
+          <div class="panel-head"><h2>Sold tonight</h2><button type="button" class="btn sm" id="gAllBtn">All gift vouchers</button></div>
           <div class="table-wrap"><table>
-            <thead><tr><th>Code</th><th>Sold</th><th class="r">Amount</th><th>Paid by</th><th>Sold by</th><th>Valid until</th><th>Note</th><th>Status</th></tr></thead>
-            <tbody id="gBody"></tbody>
+            <thead><tr><th>Code</th><th>Time</th><th class="r">Amount</th><th>Paid by</th><th>Sold by</th><th>Note</th><th>Status</th></tr></thead>
+            <tbody id="gTonight"></tbody>
           </table></div>
         </div>
       </div>
@@ -889,168 +938,163 @@ td.c,th.c{text-align:center}
 
   <!-- ================= HOW TO ================= -->
   <section id="tab-help" hidden>
-    <div class="page-head"><div><h1>How to use Voucher Desk</h1><p>A plain-English guide for anyone on the host desk.</p></div></div>
+    <div class="page-head"><div><h1>How to use Voucher Desk</h1><p>A simple guide for anyone on the host desk.</p></div></div>
     <div class="guide">
       <nav class="guide-toc" aria-label="Guide sections">
-        <a href="#g-what">What it's for</a>
-        <a href="#g-redeem">Taking a voucher</a>
-        <a href="#g-problems">If something goes wrong</a>
-        <a href="#g-till">The till</a>
+        <a href="#g-what">Start here</a>
+        <a href="#g-redeem">Taking an itison voucher</a>
+        <a href="#g-problems">If itison says no</a>
+        <a href="#g-gifts">Selling a gift voucher</a>
+        <a href="#g-codes">Gift voucher codes running out</a>
         <a href="#g-end">End of the night</a>
-        <a href="#g-history">Checking past days</a>
-        <a href="#g-gifts">Gift vouchers</a>
-        <a href="#g-settings">Settings</a>
+        <a href="#g-history">History</a>
+        <a href="#g-settings">For the manager</a>
         <a href="#g-help">Quick fixes</a>
         <button type="button" class="btn sm" id="printGuide">Print this guide</button>
       </nav>
       <div class="guide-body">
 
         <section class="panel" id="g-what"><div class="panel-body">
-          <h2>What Voucher Desk is for</h2>
-          <p>Customers pay with itison vouchers. Voucher Desk is where we <b>record every voucher we take</b>. It also checks our records against itison's, so we know every voucher has been paid for.</p>
-          <p>It only works on <b>this laptop</b>, in Chrome. Everything is saved on this laptop.</p>
-          <p>The <span class="ui">Itison</span> page is <b>pink</b> (like the itison website), for itison vouchers. The <span class="ui">Gift vouchers</span> page is <b>purple</b>, for our own paper vouchers. Check the colour before you start.</p>
+          <h2>Start here</h2>
+          <p>Voucher Desk keeps a record of every voucher we take and every gift voucher we sell.</p>
+          <p>There are two kinds of voucher. Each has its own page, in its own colour:</p>
+          <table class="g-table"><tbody>
+            <tr><td><span class="ui pink">Itison</span> page (pink)</td><td>Vouchers the customer bought on itison. They have a code like <b>1234-ABCDEF</b> and a 4-number PIN.</td></tr>
+            <tr><td><span class="ui purple">Gift vouchers</span> page (purple)</td><td>Our own paper gift vouchers, sold here at the desk.</td></tr>
+          </tbody></table>
           <div class="g-box rules"><b>Three golden rules</b>
             <ol>
-              <li>Every voucher goes through Voucher Desk. Never redeem one straight on the itison website.</li>
-              <li>Only press itison's green <span class="ui green">Redeem</span> button when the customer is here and using the voucher. It can't be undone.</li>
-              <li>Once a week, press <span class="ui">Download backup</span> in Settings.</li>
+              <li>Every itison voucher goes through Voucher Desk. Never redeem one straight on the itison website.</li>
+              <li>Only press itison's green <span class="ui green">Redeem</span> button when the customer is here. It can't be undone.</li>
+              <li>Check the colour of the page before you start.</li>
             </ol>
           </div>
         </div></section>
 
         <section class="panel" id="g-redeem"><div class="panel-body">
-          <h2>Taking a voucher</h2>
-          <p class="lead">Do this as soon as the customer gives you their voucher, usually when they arrive.</p>
+          <h2>Taking an itison voucher</h2>
           <ol class="g-steps">
-            <li><div>Ask the customer for their <b>voucher code</b> and <b>PIN</b>.<small>Both are on their voucher. The code looks like 1234-ABCDEF. The PIN is 4 numbers, just under the code.</small></div></li>
-            <li><div>Click the <span class="ui">Itison</span> tab at the top.</div></li>
-            <li><div>Start typing the <b>Voucher code</b>. After two or three characters, a list of matching codes from itison appears underneath, showing whether each one is <b>Valid</b>. Click the right one (or use the arrow keys and Enter). Then type the <b>PIN</b> and the <b>Table</b> number, and choose your name under <b>Logged by</b>.<small>Always type (or pick) the <b>whole</b> code. Voucher Desk won't start with only part of it. You don't need to type the dash in the code: 1234ABCDEF becomes 1234-ABCDEF by itself. Typing it is fine too.</small></div></li>
-            <li><div>Press the pink <span class="ui pink">Redeem on itison</span> button.<small>A new itison tab opens. It finds the voucher and fills in the PIN by itself. Give it a few seconds.</small></div></li>
-            <li><div>On itison, check the PIN in the box matches the customer's PIN, then press the green <span class="ui green">Redeem</span> button.</div></li>
-            <li><div>That's it. The itison tab closes by itself and you're back in Voucher Desk. A big green <b>Logged</b> box shows the table and deal, and the voucher appears in tonight's list.</div></li>
+            <li><div>Click <span class="ui pink">Itison</span> at the top. The page goes pink.</div></li>
+            <li><div>Start typing the <b>Voucher code</b>. A list of matching codes pops up. Click the right one.<small>Make sure you have the whole code, like 1234-ABCDEF. Part of a code won't work.</small></div></li>
+            <li><div>Type the <b>PIN</b> and the <b>Table</b> number. Choose your name under <b>Logged by</b>.</div></li>
+            <li><div>Press <span class="ui pink">Redeem on itison</span>. itison opens and fills itself in. Wait a few seconds.</div></li>
+            <li><div>On itison, press the green <span class="ui green">Redeem</span> button.</div></li>
+            <li><div>itison closes by itself. A green <b>Logged</b> box shows the table. Done.</div></li>
           </ol>
-          <div class="g-box tip"><b>New deal?</b> The first time a new kind of voucher comes in, Voucher Desk asks which deal it is. Choose it from the <b>Deal</b> list and press <span class="ui">Accepted, log it</span>. It remembers your answer for next time.</div>
+          <div class="g-box tip">If Voucher Desk asks which deal it is, pick it from the <b>Deal</b> list and press <span class="ui">Accepted, log it</span>. It only asks the first time.</div>
+          <div class="g-box tip">To check a table, type its number in <b>Find a table or code</b>, above tonight's list.</div>
         </div></section>
 
         <section class="panel" id="g-problems"><div class="panel-body">
-          <h2>If something goes wrong</h2>
-          <p class="lead">If there's a problem, itison closes and Voucher Desk shows a <b>red message</b>. Here's what each one means.</p>
+          <h2>If itison says no</h2>
+          <p class="lead">Voucher Desk shows a <b>red message</b>. Find it here.</p>
           <table class="g-table"><tbody>
-            <tr><td>"The PIN is wrong"</td><td>Nothing was used up. Check the PIN with the customer, press <span class="ui">Back to details</span>, correct it, and press <span class="ui pink">Redeem on itison</span> again.</td></tr>
-            <tr><td>"Didn't find this code" or "isn't a full voucher code"</td><td>The code was probably typed wrong. Check it with the customer, press <span class="ui">Back to details</span>, correct it, and try again.</td></tr>
-            <tr><td>"Already used"</td><td>This voucher has been used before. Don't accept it. Tell the customer politely, and press <span class="ui red">itison rejected it</span>.</td></tr>
-            <tr><td>"Expired"</td><td>The voucher is out of date and itison won't take it. Press <span class="ui red">itison rejected it</span>.</td></tr>
-            <tr><td>Orange "This voucher has EXPIRED" banner on the itison page</td><td>itison will still accept it. If you're happy to extend it, check the PIN and press itison's green <span class="ui green">Redeem</span> as normal. If not, press <span class="ui">Cancel</span> on itison, then <span class="ui red">itison rejected it</span>.</td></tr>
-            <tr><td>"Hasn't heard from itison"</td><td>Something got stuck. Finish on the itison tab yourself (press its green <span class="ui green">Redeem</span>), then come back and press <span class="ui">Accepted, log it</span>. If itison refused it, press <span class="ui red">itison rejected it</span> instead.</td></tr>
+            <tr><td>"The PIN is wrong"</td><td>Check the PIN with the customer. Press <span class="ui">Back to details</span>, fix it, and try again.</td></tr>
+            <tr><td>"Didn't find this code"</td><td>Check the code with the customer. Press <span class="ui">Back to details</span>, fix it, and try again.</td></tr>
+            <tr><td>"Already used" or "Expired"</td><td>Don't accept it. Tell the customer politely. Press <span class="ui red">itison rejected it</span>.</td></tr>
+            <tr><td>Orange <b>EXPIRED</b> banner on itison</td><td>A manager decides. To accept it, press itison's green <span class="ui green">Redeem</span>. If not, press <span class="ui">Cancel</span> on itison, then <span class="ui red">itison rejected it</span>.</td></tr>
+            <tr><td>"Hasn't heard from itison"</td><td>Finish on the itison tab yourself. Then come back and press <span class="ui">Accepted, log it</span>.</td></tr>
           </tbody></table>
-          <div class="g-box tip"><b>Checking a table has used its voucher?</b> On the <span class="ui">Itison</span> tab, type the table number in the <b>Find a table or code</b> box above tonight's list. Only that table's vouchers are shown. If none are, it says so. Press the <b>×</b> to see them all again.</div>
-          <div class="g-box tip">While you type a code, Voucher Desk may warn you straight away that it's <b>already been redeemed</b> here before. If you see that, stop and check before going any further.</div>
-        </div></section>
-
-        <section class="panel" id="g-till"><div class="panel-body">
-          <h2>The till</h2>
-          <p>Each voucher in tonight's list shows its <b>till amount</b>, which is what we put through the till as itison revenue. You can do them all together at the end of the night, or one at a time.</p>
-          <h3>All together, at the end of the night</h3>
-          <ol class="g-steps">
-            <li><div>On the <span class="ui">Itison</span> tab, look at the <b>To put through the till</b> box, under <b>New voucher</b>. It counts tonight's vouchers by deal, for example "25 × £100 Voucher", with the total at the bottom.</div></li>
-            <li><div>Ring exactly those onto one bill on a blank table as <b>itison</b>, and cash it off.<small>Check the bill's total matches the box's total.</small></div></li>
-            <li><div>Press <span class="ui pink">Done: put through the till</span>, then press it again to confirm. All of them get their Till and Receipt ticks, and the box disappears.</div></li>
-          </ol>
-          <h3>One at a time</h3>
-          <ol class="g-steps">
-            <li><div>Put the till amount through the till as <b>itison</b>, on a blank table, the way we always do.</div></li>
-            <li><div>In tonight's list, click <span class="ui">Till</span> next to that voucher so it gets a tick.</div></li>
-            <li><div>When the receipt is in the till, click <span class="ui">Receipt</span> as well.<small>Once all three are ticked, the voucher moves from <b>Needs finishing</b> to <b>Done</b>.</small></div></li>
-          </ol>
-          <div class="g-box tip">Made a mistake? Click the <b>pencil</b> next to a voucher to change it, or the <b>bin</b> to remove it (click the bin twice to confirm).</div>
-        </div></section>
-
-        <section class="panel" id="g-end"><div class="panel-body">
-          <h2>End of the night (cash up)</h2>
-          <ol class="g-steps">
-            <li><div>Print the <b>Waiter Mate end-of-day report</b>. Find the <b>"It is on"</b> line in the payments. That's tonight's itison total.</div></li>
-            <li><div>In Voucher Desk, click the <span class="ui">End of shift</span> tab.</div></li>
-            <li><div>Type that amount into <b>itison total on the till</b>, and choose your name under <b>Checked by</b>.<small>If any of our own gift vouchers were sold tonight, also type the gift voucher sales total from the report into <b>Gift vouchers sold on the till</b>.</small></div></li>
-            <li><div>Make sure the itison website is signed in on this laptop, then press <span class="ui blue">Run the check</span>.<small>Voucher Desk asks itison what it redeemed tonight. This takes a few seconds.</small></div></li>
-            <li><div>Read the results. <b>Green</b> means all good. <b>Red or orange</b> means something needs a look (see below).</div></li>
-          </ol>
-          <table class="g-table"><tbody>
-            <tr><td>"Till matches the log"</td><td>Perfect. The till and Voucher Desk agree.</td></tr>
-            <tr><td>"Till is £… short"</td><td>A voucher was probably never put through the till. Put the missing amount through as itison.</td></tr>
-            <tr><td>"Till is £… over"</td><td>Something went through the till twice, or a voucher went through without being recorded here.</td></tr>
-            <tr><td>"Redeemed on itison but not logged"</td><td>Someone redeemed a voucher straight on itison. Check the deal next to it and press <span class="ui">Log it</span> (or <span class="ui blue">Log all</span>).</td></tr>
-            <tr><td>"Logged but not redeemed on itison"</td><td>itison won't pay us for it. Click the code to open it on itison and redeem it.</td></tr>
-            <tr><td>"Used at <span class="sister-name">the sister restaurant</span>"</td><td>That voucher was already used at our sister restaurant. Check it wasn't used twice.</td></tr>
-          </tbody></table>
-          <div class="g-box tip">The result is saved under <span class="ui">History</span> → <b>End of shift checks</b>.</div>
-        </div></section>
-
-        <section class="panel" id="g-history"><div class="panel-body">
-          <h2>Checking past days</h2>
-          <ol class="g-steps">
-            <li><div>Click the <span class="ui">History</span> tab. It lists every voucher ever recorded.</div></li>
-            <li><div>Choose the dates in <b>From</b> and <b>To</b>. Leave them empty for the last 7 nights.</div></li>
-            <li><div>Press <span class="ui">Check with itison</span>.<small>For each night you'll see how many vouchers itison redeemed, how many we recorded, the money for each, and whether they <b>Match</b>.</small></div></li>
-            <li><div>Click a night to see its details. Anything that doesn't match is explained there, with buttons to fix it.</div></li>
-          </ol>
-          <div class="g-box tip">Vouchers from <span class="sister-name">the sister restaurant</span> that were used here are shown on their own line, so you can see that money separately. To save everything to Excel, press <span class="ui">Download CSV</span>.</div>
+          <div class="g-box tip">Made a mistake in the list? Click the <b>pencil</b> to change a voucher, or the <b>bin</b> twice to remove it.</div>
         </div></section>
 
         <section class="panel" id="g-gifts"><div class="panel-body">
-          <h2>Gift vouchers (our own)</h2>
-          <p class="lead">These are our own paper gift vouchers, not itison ones. Voucher Desk gives each one a code that's never been used and keeps a record of every one sold. Spending them, and what's left on them, is done in Maitre'D as usual.</p>
-          <h3>Selling one</h3>
+          <h2>Selling a gift voucher</h2>
           <ol class="g-steps">
-            <li><div>Ask the customer how much they want on it, and whether they're paying by card or cash. Take the payment.</div></li>
-            <li><div>Click the <span class="ui">Gift vouchers</span> tab. Type the <b>Amount</b> and choose your name under <b>Sold by</b>.</div></li>
-            <li><div>Press <span class="ui purple">Card</span> or <span class="ui purple">Cash</span>, whichever they paid with.</div></li>
-            <li><div>A big <b>code</b>, the <b>amount</b> and a <b>valid until</b> date appear. Write all three on the paper voucher.</div></li>
-            <li><div>Put the sale through Maitre'D as usual, give the customer the voucher, and press <span class="ui purple">Done</span>.</div></li>
+            <li><div>Take the payment first.</div></li>
+            <li><div>Click <span class="ui purple">Gift vouchers</span> at the top. The page goes purple.</div></li>
+            <li><div>Type the <b>Amount</b>. Choose your name under <b>Sold by</b>.</div></li>
+            <li><div>Press <span class="ui purple">Card</span> or <span class="ui purple">Cash</span>.</div></li>
+            <li><div>A big <b>code</b> appears. Write the code, the amount and the <b>valid until</b> date on the paper voucher.</div></li>
+            <li><div>Put the sale through Maitre'D as usual. Press <span class="ui purple">Done</span>.</div></li>
           </ol>
-          <div class="g-box tip">If the payment didn't go through, press <span class="ui">Cancel – not sold</span> (twice) instead of Done. Nothing is kept, and the next voucher gets the same code. If they pay again for the same amount, the paper voucher you'd written on can still be used.</div>
-          <h3>Checking a code</h3>
+          <div class="g-box tip">Payment failed? Press <span class="ui">Cancel – not sold</span> twice instead of Done. The code is used for the next one.</div>
+          <h3>Checking a gift voucher</h3>
+          <p>Type its code in <b>Look up a voucher</b> and press <span class="ui purple">Look up</span>. <b>Green</b> means it's ours: check the amount matches the paper. <b>Red</b> means don't accept it.</p>
+        </div></section>
+
+        <section class="panel" id="g-codes"><div class="panel-body">
+          <h2>Gift voucher codes running out</h2>
+          <p>The gift voucher company gives us codes in batches, for example <b>1001 to 1250</b>. Voucher Desk only uses codes from those batches.</p>
+          <table class="g-table"><tbody>
+            <tr><td>Orange message: "Only … codes left"</td><td>Tell the manager. They email the gift voucher company for a new batch. You can still sell for now.</td></tr>
+            <tr><td>Red message: "No gift voucher codes left"</td><td>You can't sell a gift voucher until the manager adds the new batch. Tell the manager straight away.</td></tr>
+          </tbody></table>
+          <p>How to add a batch is under <a href="#g-settings">For the manager</a>.</p>
+        </div></section>
+
+        <section class="panel" id="g-end"><div class="panel-body">
+          <h2>End of the night</h2>
+          <h3>1. The till</h3>
           <ol class="g-steps">
-            <li><div>On the <span class="ui">Gift vouchers</span> tab, type the code into <b>Look up a voucher</b> and press <span class="ui purple">Look up</span>.</div></li>
-            <li><div>Green means we sold it. Check the big amount matches what's written on the voucher. Red means it was cancelled, it has expired, or Voucher Desk didn't give it out.<small>Vouchers sold before Voucher Desk won't be found here. Check those in the old spreadsheet.</small></div></li>
+            <li><div>On the <span class="ui pink">Itison</span> page, look at the box <b>To put through the till</b>.</div></li>
+            <li><div>Ring exactly those onto one bill as <b>itison</b>, and cash it off.</div></li>
+            <li><div>Press <span class="ui pink">Done: put through the till</span> twice.</div></li>
           </ol>
+          <h3>2. The check</h3>
+          <ol class="g-steps">
+            <li><div>Print the till's end-of-day report. Find the <b>"It is on"</b> total.</div></li>
+            <li><div>Click <span class="ui">End of shift</span> at the top.</div></li>
+            <li><div>Type that total in <b>itison total on the till</b>. Choose your name under <b>Checked by</b>.<small>Sold gift vouchers tonight? Also type the report's gift voucher total in <b>Gift vouchers sold on the till</b>.</small></div></li>
+            <li><div>Press <span class="ui blue">Run the check</span>.</div></li>
+            <li><div><b>Green</b> means all good. You're finished.</div></li>
+          </ol>
+          <table class="g-table"><tbody>
+            <tr><td>"Till is £… short"</td><td>A voucher wasn't put through the till. Put the missing amount through as itison.</td></tr>
+            <tr><td>"Till is £… over"</td><td>Something went through twice. Tell the manager.</td></tr>
+            <tr><td>"Redeemed on itison but not logged"</td><td>Press <span class="ui">Log it</span> next to it (or <span class="ui blue">Log all</span>).</td></tr>
+            <tr><td>"Logged but not redeemed on itison"</td><td>Click the code and redeem it on itison.</td></tr>
+            <tr><td>"Used at <span class="sister-name">the sister restaurant</span>"</td><td>Tell the manager. It may have been used twice.</td></tr>
+          </tbody></table>
+        </div></section>
+
+        <section class="panel" id="g-history"><div class="panel-body">
+          <h2>History</h2>
+          <p>Click <span class="ui">History</span> at the top. There are two buttons at the top of the page:</p>
+          <table class="g-table"><tbody>
+            <tr><td><span class="ui pink">Itison vouchers</span></td><td>Every itison voucher we took, and the end of shift checks. To check past nights against itison, choose the dates and press <span class="ui">Check with itison</span>.</td></tr>
+            <tr><td><span class="ui purple">Gift vouchers</span></td><td>Every gift voucher we sold. Search by code, name or note. Click one to see its details.</td></tr>
+          </tbody></table>
+          <div class="g-box tip"><span class="ui">Download CSV</span> saves the list for Excel.</div>
         </div></section>
 
         <section class="panel" id="g-settings"><div class="panel-body">
-          <h2>Settings (for the person in charge)</h2>
-          <p class="lead">You only need this when something changes, like a new deal or a new member of staff. Settings has four sections, listed on the left: <b>Deals &amp; team</b>, <b>itison links</b>, <b>Gift vouchers</b> and <b>Backup</b>. Click one to open it.</p>
-          <h3>Adding a new deal</h3>
+          <h2>For the manager</h2>
+          <p class="lead">Everything here is in <span class="ui blue">Settings</span>. Pick a section from the list on the left.</p>
+          <h3>Add a new batch of gift voucher codes</h3>
           <ol class="g-steps">
-            <li><div>In <span class="ui">Settings</span>, choose <b>Deals &amp; team</b> on the left. Under <b>Deals</b>, press <span class="ui">Add deal</span>.</div></li>
-            <li><div>Type its name (what you call it on the till) and its <b>till amount</b>.</div></li>
-            <li><div>On the itison website, open the new deal, right-click its download button and choose <b>Copy link address</b>. In <span class="ui">Settings</span>, choose <b>itison links</b> on the left and paste it into <b>itison download links</b> on its own line.<small>Deals sold by <span class="sister-name">the sister restaurant</span> go in the <b>Sister restaurant's download links</b> box instead.</small></div></li>
+            <li><div>Email the gift voucher company and ask for more codes. They reply with the first and last number, for example 1251 to 1500.</div></li>
+            <li><div>In <span class="ui blue">Settings</span>, click <b>Gift vouchers</b>.</div></li>
+            <li><div>Under <b>Add a batch</b>, type the first and last number. Press <span class="ui blue">Add batch</span>.</div></li>
           </ol>
-          <h3>Gift voucher codes and expiry</h3>
-          <p>Before selling the first gift voucher, set <b>Next gift voucher code</b> (Settings, <b>Gift vouchers</b> on the left) to the number to start from. After that, it counts up by itself. <b>Gift vouchers are valid for</b> sets how many months a new voucher lasts (12 to start with). <b>Import old gift vouchers</b> brings in the old Excel sheet once (save each tab as CSV first, then check the preview before pressing Import). <b>Remove test vouchers</b> is only for deleting practice ones. Cancel real ones on the Gift vouchers tab instead.</p>
-          <h3>Adding a member of staff</h3>
-          <p>In <b>Deals &amp; team</b>, under <b>Team</b>, type their name and press <span class="ui">Add</span>.</p>
-          <h3>Using more than one laptop</h3>
-          <p>All the work laptops can share one log. A voucher logged on one shows up on the others within about 20 seconds. Everything is also saved online, so nothing is lost if a laptop breaks.</p>
+          <div class="g-box tip">Ask for more when the orange warning appears. You can change when it appears in <b>Warn when this many codes are left</b>.</div>
+          <h3>Add a new deal</h3>
           <ol class="g-steps">
-            <li><div>Connect the laptop that already has the log first. In <span class="ui">Settings</span>, choose <b>Sync laptops</b> on the left.</div></li>
-            <li><div>Type the <b>Sync passcode</b> and press <span class="ui blue">Connect this laptop</span>.<small>Ask the person who looks after Voucher Desk for the passcode.</small></div></li>
-            <li><div>Do the same on each other laptop. They get the log, the deals and the team from the first one.</div></li>
-            <li><div>Install the itison helper add-on on each laptop too, and sign in to itison on it.</div></li>
+            <li><div>Click <b>Deals &amp; team</b>. Press <span class="ui">Add deal</span>. Type its name and till amount.</div></li>
+            <li><div>On the itison website, right-click the deal's download button and choose <b>Copy link address</b>.</div></li>
+            <li><div>Click <b>itison links</b> and paste it on a new line.<small><span class="sister-name">The sister restaurant</span>'s deals go in the second box.</small></div></li>
           </ol>
-          <p>At the top right of every page you'll see <b>● Synced</b> in green when everything is shared. If it says <b>Offline</b>, keep working as normal: it sends everything when the internet is back. The one thing that waits is selling a gift voucher, so two laptops can't give out the same code.</p>
-          <h3>Backups</h3>
-          <p>In <b>Backup</b>, press <span class="ui">Download backup</span> once a week and keep the file safe. If the laptop is ever wiped, <span class="ui">Restore backup</span> brings everything back.</p>
+          <h3>Add a member of staff</h3>
+          <p>Click <b>Deals &amp; team</b>. Under <b>Team</b>, type their name and press <span class="ui">Add</span>.</p>
+          <h3>Connect another laptop</h3>
+          <ol class="g-steps">
+            <li><div>Click <b>Sync laptops</b>. Type the <b>Sync passcode</b>. Press <span class="ui blue">Connect this laptop</span>.</div></li>
+            <li><div>Install the itison helper add-on on it, and sign in to itison.</div></li>
+          </ol>
+          <p>When the top right says <b>● Synced</b>, all the laptops share one record, saved online too.</p>
+          <h3>Backup</h3>
+          <p>Click <b>Backup</b>. Press <span class="ui">Download backup</span> once a week and keep the file safe.</p>
         </div></section>
 
         <section class="panel" id="g-help"><div class="panel-body">
           <h2>Quick fixes</h2>
           <table class="g-table"><tbody>
-            <tr><td>"Couldn't fetch from itison"</td><td>Open the itison website in another tab and sign in, then try again.</td></tr>
-            <tr><td>itison doesn't fill itself in</td><td>Refresh Voucher Desk (press <b>Cmd + R</b>) and try again. If it still doesn't, type the code and PIN on itison yourself.</td></tr>
-            <tr><td>Top right says "Offline"</td><td>The laptop can't reach the internet. Carry on: everything is saved on the laptop and sent when it's back. Gift vouchers can only be sold once it's back.</td></tr>
-            <tr><td>Top right says "Sync passcode wrong"</td><td>The passcode was changed. In <span class="ui">Settings</span> → <b>Sync laptops</b>, press <span class="ui">Disconnect this laptop</span> twice, then connect again with the new passcode.</td></tr>
-            <tr><td>Something looks stuck or wrong</td><td>Press <b>Cmd + R</b> to refresh. Nothing you've recorded will be lost.</td></tr>
-            <tr><td>Anything else</td><td>Write down what happened (or take a photo of the screen) and tell the person who looks after Voucher Desk.</td></tr>
+            <tr><td>Something looks stuck</td><td>Press <b>Cmd + R</b> to refresh. Nothing is lost.</td></tr>
+            <tr><td>"Couldn't fetch from itison"</td><td>Open the itison website in another tab and sign in. Try again.</td></tr>
+            <tr><td>itison doesn't fill itself in</td><td>Refresh Voucher Desk and try again. Or type the code and PIN on itison yourself.</td></tr>
+            <tr><td>Top right says "Offline"</td><td>Carry on. Everything is sent when the internet is back. Gift vouchers can only be sold once it's back.</td></tr>
+            <tr><td>Top right says "Sync passcode wrong"</td><td>Tell the manager.</td></tr>
+            <tr><td>Anything else</td><td>Take a photo of the screen and tell the manager.</td></tr>
           </tbody></table>
         </div></section>
 
@@ -1094,7 +1138,9 @@ if (!state.gifts) state.gifts = [];   // our own gift vouchers: { id, code, amou
 if (!state.settings.itisonDeals) state.settings.itisonDeals = {};                   // itison's deal text → the deal name picked for it
 if (!state.settings.itisonExports) state.settings.itisonExports = [];               // each deal's itison download link (guestlists.csv)
 if (!state.settings.itisonSisterExports) state.settings.itisonSisterExports = [];   // the sister restaurant's deal lists (their vouchers can be used here)
-if (state.settings.giftNext == null) state.settings.giftNext = '';            // the number to start gift voucher codes from
+if (state.settings.giftNext == null) state.settings.giftNext = '';            // no longer used (codes come from batches); kept for older copies
+if (!Array.isArray(state.settings.giftBatches)) state.settings.giftBatches = [];   // codes the provider has activated: [{ id, from, to, at }]
+if (state.settings.giftLowAt == null) state.settings.giftLowAt = 25;           // warn when this few codes are left
 if (state.settings.giftMonths == null) state.settings.giftMonths = 12;         // how long a gift voucher is valid for
 // Gift vouchers sold before expiry dates existed get one: the sale date plus the valid-for months. Kept on each voucher
 // (`expires`), so changing the months later only affects new sales.
@@ -1139,12 +1185,22 @@ function toast(text, kind='ok'){
 
 /* ---------- tabs (hash so a tab can be bookmarked) ---------- */
 const TABS = ['tonight','close','history','gifts','settings','help'];
+let histView = 'itison';   // History shows itison vouchers or gift vouchers
+function showHistView(v){
+  histView = v === 'gifts' ? 'gifts' : 'itison';
+  document.querySelectorAll('[data-hview]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.hview === histView)));
+  $('histItison').hidden = histView !== 'itison'; $('histGifts').hidden = histView !== 'gifts';
+  $('histSub').textContent = histView === 'gifts' ? 'Every gift voucher we have sold. Click one to look it up.' : 'Every itison voucher logged. Download it to open in Excel.';
+  if (!$('tab-history').hidden) document.body.dataset.page = histView === 'gifts' ? 'gifts' : 'tonight';
+  if (histView === 'gifts') renderGiftHistory();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-hview]'); if (b) showHistView(b.dataset.hview); });
 function showTab(t){
   if (!TABS.includes(t)) t = 'tonight';
-  document.body.dataset.page = t;
+  document.body.dataset.page = t === 'history' ? (histView === 'gifts' ? 'gifts' : 'tonight') : t;   // History takes the colour of what it shows
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   TABS.forEach(x => $('tab-'+x).hidden = x !== t);
-  if (t === 'history') renderHistory();
+  if (t === 'history') { showHistView(histView); renderHistory(); }
   if (t === 'settings') renderSettings();
   if (t === 'close') renderItisonSource();
   if (t === 'gifts') renderGifts();
@@ -1853,10 +1909,10 @@ function renderSettings(){
   $('staffChips').innerHTML = state.settings.staff.map((s,i) => `<span class="chip">${esc(s)}<button type="button" data-staff-del="${i}" aria-label="Remove ${esc(s)}">${icon('x')}</button></span>`).join('') || '<span class="help">No names yet.</span>';
   $('hubUrl').value = state.settings.hubUrl || '';
   if (document.activeElement !== $('exportLinks')) $('exportLinks').value = state.settings.itisonExports.join('\n');
-  if (document.activeElement !== $('giftNext')) $('giftNext').value = state.settings.giftNext;
+  if (document.activeElement !== $('giftLowAt')) $('giftLowAt').value = state.settings.giftLowAt;
+  renderGiftBatches();
   if (document.activeElement !== $('giftMonths')) $('giftMonths').value = state.settings.giftMonths;
   renderGiftRemove();
-  $('giftNextNote').textContent = state.gifts.length || state.settings.giftNext ? `The next gift voucher will be ${nextGiftCode()}.` : 'Set this before selling the first one.';
   if (document.activeElement !== $('sisterName')) $('sisterName').value = state.settings.sisterName;
   if (document.activeElement !== $('sisterLinks')) $('sisterLinks').value = state.settings.itisonSisterExports.join('\n');
   renderLinksNote();
@@ -1899,7 +1955,7 @@ $('tab-settings').addEventListener('input', e => {
   else if (t.id === 'hubUrl') state.settings.hubUrl = t.value.trim();
   else if (t.id === 'exportLinks') { state.settings.itisonExports = t.value.split(/\s+/).map(x => x.trim()).filter(Boolean); renderLinksNote(); }
   else if (t.id === 'giftMonths') state.settings.giftMonths = Math.max(1, parseInt(t.value, 10) || 12);
-  else if (t.id === 'giftNext') { state.settings.giftNext = t.value.replace(/\D/g, ''); $('giftNextNote').textContent = `The next gift voucher will be ${nextGiftCode()}.`; }
+  else if (t.id === 'giftLowAt') { state.settings.giftLowAt = Math.max(0, parseInt(t.value, 10) || 0); renderGiftBatches(); }
   else if (t.id === 'sisterName') state.settings.sisterName = t.value;
   else if (t.id === 'sisterLinks') { state.settings.itisonSisterExports = t.value.split(/\s+/).map(x => x.trim()).filter(Boolean); renderLinksNote(); }
   else return;
@@ -1963,11 +2019,32 @@ const giftSoldText = g => g.imported ? dateText(g.at) : whenText(g.at);   // old
 const giftExpired = g => !g.cancelled && g.expires && Date.now() > g.expires;
 const cents = n => Math.round((+n || 0) * 100) / 100;
 const giftFind = code => { const c = String(code).replace(/\s/g, '').toUpperCase(); return c ? state.gifts.find(g => g.code.toUpperCase() === c) : null; };
-// The next code: the number set in Settings, but always after the highest code already given out.
-function nextGiftCode(){
-  const highest = state.gifts.reduce((m,g) => Math.max(m, parseInt(g.code, 10) || 0), 0);
-  return Math.max(parseInt(state.settings.giftNext, 10) || 1, highest + 1);
+// Codes only come from the batches the provider has activated (Settings → Gift vouchers). The next one is the first
+// unused code in a batch after the highest code given out from the batches, so codes never go backwards, a cancelled
+// voucher's code is never reused, and once the batches run out nothing more is handed out.
+const giftBatches = () => (state.settings.giftBatches || []).map(b => ({ ...b, from: +b.from, to: +b.to })).sort((a, b) => a.from - b.from);
+function giftCodeInfo(){
+  const batches = giftBatches();
+  const used = new Set(state.gifts.map(g => parseInt(g.code, 10)).filter(n => n > 0));
+  const inBatch = n => batches.some(b => n >= b.from && n <= b.to);
+  let top = 0;
+  for (const n of used) if (n > top && inBatch(n)) top = n;
+  let next = null, left = 0;
+  const per = batches.map(b => {
+    let usedHere = 0, leftHere = 0;
+    for (let n = b.from; n <= b.to; n++) {
+      if (used.has(n)) usedHere++;
+      else if (n > top) { leftHere++; if (next == null) next = n; }
+    }
+    left += leftHere;
+    return { ...b, size: b.to - b.from + 1, used: usedHere, left: leftHere };
+  });
+  const last = batches.length ? batches[batches.length - 1].to : null;
+  return { next, left, batches: per, last, low: batches.length > 0 && left <= (+state.settings.giftLowAt || 0) };
 }
+const nextGiftCode = () => giftCodeInfo().next;
+const NO_CODES = "No gift voucher codes left. Email the gift voucher provider for a new batch, then add it in Settings → Gift vouchers.";
+const NO_BATCH = "No gift voucher codes are set up yet. Add the batch the provider activated in Settings → Gift vouchers.";
 const whenText = ts => `${niceNight(nightOf(ts))} ${timeOf(ts)}`;
 function armedClick(btn, label, fn){   // press twice to confirm
   if (!btn.dataset.armed) {
@@ -1982,18 +2059,22 @@ let lastIssued = null;
 document.querySelectorAll('[data-pay]').forEach(b => b.addEventListener('click', async () => {
   const amount = cents($('gAmount').value);
   if (!(amount > 0)) { toast('Enter the amount first.', 'bad'); $('gAmount').focus(); return; }
-  if (!state.settings.giftNext && !state.gifts.length) { toast('Set the first gift voucher code in Settings first.', 'bad'); return; }
+  const info = giftCodeInfo();
+  if (!info.batches.length) { toast(NO_BATCH, 'bad'); return; }
+  if (info.next == null) { toast(NO_CODES, 'bad'); renderGifts(); return; }
   let code;
   if (sync) {   // with more than one laptop, the code is handed out by the shared log, so two laptops never give the same one
     const btns = document.querySelectorAll('[data-pay]'), label = b.textContent;
     btns.forEach(x => x.disabled = true); b.textContent = 'Getting a code…';
-    try { code = await syncGiftCode(); } finally { btns.forEach(x => x.disabled = false); b.textContent = label; }
-    if (!code) { toast("Couldn't get a code: this laptop can't reach the shared log. Check the internet and try again.", 'bad'); return; }
-  } else code = String(nextGiftCode());
+    let got = null;
+    try { got = await syncGiftCode(); } finally { btns.forEach(x => x.disabled = false); b.textContent = label; }
+    if (got && got.error) { toast(got.error === 'no-batch' ? NO_BATCH : NO_CODES, 'bad'); renderGifts(); return; }
+    if (!got || !got.code) { toast("Couldn't get a code: this laptop can't reach the shared log. Check the internet and try again.", 'bad'); return; }
+    code = got.code;
+  } else code = String(info.next);
   const now = Date.now();
   const g = { id: uid(), code, amount, at: now, night: nightOf(now), by: $('gSeller').value, pay: b.dataset.pay, note: $('gNote').value.trim(), uses: [], expires: giftExpiry(now) };
   state.gifts.push(g);
-  state.settings.giftNext = String(+code + 1);
   save();
   lastIssued = g;
   $('gIssuedCode').textContent = code;
@@ -2010,14 +2091,55 @@ $('gIssuedDone').addEventListener('click', () => { $('gIssued').hidden = true; $
 $('gIssuedCancel').addEventListener('click', e => armedClick(e.currentTarget, 'Cancel – not sold', () => {
   if (!lastIssued) return;
   const g = lastIssued, code = parseInt(g.code, 10);
-  state.gifts = state.gifts.filter(x => x.id !== g.id);
-  const highestLeft = state.gifts.reduce((m,x) => Math.max(m, parseInt(x.code, 10) || 0), 0);
-  if (code > highestLeft && (parseInt(state.settings.giftNext, 10) || 0) === code + 1) state.settings.giftNext = String(code);
+  state.gifts = state.gifts.filter(x => x.id !== g.id);   // with it gone, the next voucher gets this code again
   if (sync) sync.release = [...(sync.release || []), code];   // tell the shared log the code is free again
   save(); toast(`Not sold. Code ${g.code} will be used for the next gift voucher.`, 'warn');
   $('gAmount').value = g.amount; $('gNote').value = g.note || '';   // ready to try again
   lastIssued = null; $('gIssued').hidden = true; $('gSellPanel').hidden = false; renderGifts();
 }));
+
+/* Settings: the batches of codes the provider has activated. */
+function renderGiftBatches(){
+  const info = giftCodeInfo();
+  $('giftBatchList').innerHTML = info.batches.length ? info.batches.map(b => `<div class="batch-row">
+      <div><b class="num">${b.from} – ${b.to}</b><span>${b.size} codes · ${b.used} used · <b>${b.left} left</b>${b.at ? ' · added ' + dateText(b.at) : ''}</span></div>
+      ${b.used ? '' : `<button type="button" class="btn sm" data-batch-del="${esc(b.id)}">Remove</button>`}</div>`).join('')
+    : '<p class="help" style="margin:0">No batches yet.</p>';
+  const n = $('giftBatchNote');
+  n.className = 'help' + (info.batches.length && (info.next == null || info.low) ? ' warn-text' : '');
+  const lastGiven = Math.max(0, ...state.gifts.map(g => parseInt(g.code, 10) || 0));
+  n.textContent = !info.batches.length ? 'Add the batch the provider activated before selling a gift voucher.' + (lastGiven ? ` The highest code given out so far is ${lastGiven}.` : '')
+    : info.next == null ? 'All the codes have been given out. Add the next batch to sell more.'
+    : `The next gift voucher will be ${info.next}. ${info.left} ${plural(info.left, 'code')} left.` + (info.low ? ' Time to ask the provider for more.' : '');
+}
+function checkBatch(){
+  const from = parseInt($('batchFrom').value, 10), to = parseInt($('batchTo').value, 10);
+  if (!(from > 0) || !(to > 0)) return { err: 'Type the first and last code the provider activated.' };
+  if (to < from) return { err: 'The last code must be the same as or bigger than the first.' };
+  if (to - from + 1 > 5000) return { err: `That's ${to - from + 1} codes. Check the numbers: a batch is usually a few hundred.` };
+  const clash = giftBatches().find(b => from <= b.to && to >= b.from);
+  if (clash) return { err: `That overlaps the batch ${clash.from} – ${clash.to}, which is already added.` };
+  const given = state.gifts.filter(g => { const c = parseInt(g.code, 10); return c >= from && c <= to; }).length;
+  return { from, to, ok: `That's ${to - from + 1} codes.` + (given ? ` ${given} of them ${given === 1 ? 'was' : 'were'} already given out, and will be skipped.` : '') };
+}
+['batchFrom', 'batchTo'].forEach(id => $(id).addEventListener('input', () => {
+  const c = checkBatch(); $('batchAddNote').textContent = c.err || c.ok; $('batchAddNote').className = 'help' + (c.err && $('batchFrom').value && $('batchTo').value ? ' warn-text' : '');
+}));
+$('batchAdd').addEventListener('click', () => {
+  const c = checkBatch();
+  if (c.err) { toast(c.err, 'bad'); return; }
+  state.settings.giftBatches = [...(state.settings.giftBatches || []), { id: uid(), from: c.from, to: c.to, at: Date.now() }];
+  save(); $('batchFrom').value = ''; $('batchTo').value = ''; $('batchAddNote').textContent = 'Type the first and last code the provider activated.';
+  renderGiftBatches(); renderGifts();
+  toast(`Batch ${c.from} – ${c.to} added. The next gift voucher will be ${nextGiftCode() ?? '–'}.`);
+});
+$('giftBatchList').addEventListener('click', e => {
+  const b = e.target.closest('[data-batch-del]'); if (!b) return;
+  armedClick(b, 'Remove', () => {
+    state.settings.giftBatches = (state.settings.giftBatches || []).filter(x => x.id !== b.dataset.batchDel);
+    save(); renderGiftBatches(); renderGifts(); toast('Batch removed.', 'warn');
+  });
+});
 
 /* Settings: delete test gift vouchers (ticked one by one, press twice). */
 function renderGiftRemove(){
@@ -2029,14 +2151,10 @@ $('giftRemoveBtn').addEventListener('click', e => {
   const ids = [...document.querySelectorAll('[data-gift-del]:checked')].map(c => c.dataset.giftDel);
   if (!ids.length) { toast('Tick the test vouchers to delete first.', 'bad'); return; }
   armedClick(e.currentTarget, 'Delete ticked', () => {
-    const gone = state.gifts.filter(g => ids.includes(g.id)).map(g => parseInt(g.code, 10)).filter(n => n > 0);
-    state.gifts = state.gifts.filter(g => !ids.includes(g.id));
-    // If the deleted ones were the latest codes, wind the next code back to the first of them (a clean slate after testing).
-    const low = Math.min(...gone), highestLeft = state.gifts.reduce((m,g) => Math.max(m, parseInt(g.code, 10) || 0), 0);
-    if (gone.length && highestLeft < low && (parseInt(state.settings.giftNext, 10) || 0) === Math.max(...gone) + 1) state.settings.giftNext = String(low);
+    state.gifts = state.gifts.filter(g => !ids.includes(g.id));   // if they were the latest codes, those codes come round again
     save(); renderSettings(); renderGifts();
-    toast(`Deleted ${ids.length} gift ${plural(ids.length,'voucher')}. The next gift voucher will be ${nextGiftCode()}.`, 'warn');
-    $('giftNext').focus();
+    const next = nextGiftCode();
+    toast(`Deleted ${ids.length} gift ${plural(ids.length,'voucher')}.` + (next != null ? ` The next gift voucher will be ${next}.` : ''), 'warn');
   });
 });
 
@@ -2184,37 +2302,60 @@ $('gResult').addEventListener('click', e => {
 });
 
 /* the list and tonight's figures */
-$('gSearch').addEventListener('input', () => renderGifts());
 function renderGifts(){
   // Gift vouchers are money we owe customers, and they only live on this laptop: nudge for a backup every week.
   const days = state.lastBackup ? Math.floor((Date.now() - state.lastBackup) / 864e5) : null;
   const due = state.gifts.length && (days == null || days >= 7) && !syncedRecently();
   $('gBackupNote').hidden = !due;
   if (due) $('gBackupNote').querySelector('span').textContent = (days == null ? "Voucher Desk hasn't been backed up yet." : `The last backup was ${days} days ago.`) + ' Gift vouchers only live on this laptop, so download a backup in Settings and keep it safe.';
-  $('gNext').textContent = state.gifts.length || state.settings.giftNext ? `Next code ${nextGiftCode()}` : 'Set the first code in Settings';
+  const info = giftCodeInfo(), cn = $('gCodesNote');
+  $('gNext').textContent = !info.batches.length ? 'No codes set up' : info.next == null ? 'No codes left' : `Next code ${info.next} · ${info.left} left`;
+  cn.hidden = !(!info.batches.length || info.low);
+  cn.className = 'banner' + (info.next != null ? ' warn' : '');
+  cn.querySelector('span').textContent = !info.batches.length ? NO_BATCH
+    : info.next == null ? NO_CODES + " Until then, gift vouchers can't be sold."
+    : `Only ${info.left} gift voucher ${plural(info.left, 'code')} left (the last is ${info.last}). Email the provider for a new batch now, then add it in Settings → Gift vouchers.`;
   const n = tonight(), sold = state.gifts.filter(g => g.night === n && !g.cancelled);
   const sum = list => money(list.reduce((s,g) => s + g.amount, 0));
   $('gkSold').textContent = sum(sold);
   $('gkCard').textContent = sum(sold.filter(g => g.pay === 'Card'));
   $('gkCash').textContent = sum(sold.filter(g => g.pay === 'Cash'));
   $('gkCount').textContent = sold.length;
-  const q = $('gSearch').value.trim().toLowerCase();
-  const rows = [...state.gifts].sort((a,b) => b.at - a.at)
-    .filter(g => !q || [g.code, g.by, g.note, g.pay, g.amount].join(' ').toLowerCase().includes(q));
-  const status = g => g.cancelled ? '<span class="pill bad">Cancelled</span>' : giftExpired(g) ? '<span class="pill mute">Expired</span>' : '<span class="pill ok">Sold</span>';
-  $('gListSub').textContent = `${state.gifts.length} ${plural(state.gifts.length,'voucher')}`;
-  $('gBody').innerHTML = rows.map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td class="mono">${esc(g.code)}</td><td>${giftSoldText(g)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td>${g.expires ? dateText(g.expires) : '–'}</td><td class="deals">${esc(g.note||'')}</td><td>${status(g)}</td></tr>`).join('')
-    || `<tr><td colspan="8"><div class="empty"><strong>${q ? 'Nothing matches' : 'No gift vouchers yet'}</strong><p>${q ? 'Try a different search.' : 'Sell one on the left and it shows up here.'}</p></div></td></tr>`;
+  $('gTonight').innerHTML = [...state.gifts].filter(g => g.night === n).sort((a,b) => b.at - a.at).map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td class="mono">${esc(g.code)}</td><td class="num">${timeOf(g.at)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td class="deals">${esc(g.note||'')}</td><td>${giftStatus(g)}</td></tr>`).join('')
+    || '<tr><td colspan="7"><div class="empty"><strong>None sold tonight yet</strong><p>Every gift voucher ever sold is under History → Gift vouchers.</p></div></td></tr>';
+  if (!$('tab-history').hidden) renderGiftHistory();
 }
-$('gBody').addEventListener('click', e => {   // click a row to open it in "Look up a voucher"
+const giftStatus = g => g.cancelled ? '<span class="pill bad">Cancelled</span>' : giftExpired(g) ? '<span class="pill mute">Expired</span>' : '<span class="pill ok">Sold</span>';
+// History → Gift vouchers: every gift voucher sold, with dates and a search.
+function giftHistoryRows(){
+  const q = $('gSearch').value.trim().toLowerCase(), from = $('gFrom').value, to = $('gTo').value;
+  return [...state.gifts].sort((a,b) => b.at - a.at)
+    .filter(g => (!from || g.night >= from) && (!to || g.night <= to))
+    .filter(g => !q || [g.code, g.by, g.note, g.pay, g.amount].join(' ').toLowerCase().includes(q));
+}
+function renderGiftHistory(){
+  const rows = giftHistoryRows(), sold = rows.filter(g => !g.cancelled);
+  const sum = list => money(list.reduce((s,g) => s + (+g.amount || 0), 0));
+  $('gBody').innerHTML = rows.map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td class="mono">${esc(g.code)}</td><td>${giftSoldText(g)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td>${g.expires ? dateText(g.expires) : '–'}</td><td class="deals">${esc(g.note||'')}</td><td>${giftStatus(g)}</td></tr>`).join('')
+    || `<tr><td colspan="8"><div class="empty"><strong>${state.gifts.length ? 'Nothing matches' : 'No gift vouchers yet'}</strong><p>${state.gifts.length ? 'Try different dates or a different search.' : 'Sell one on the Gift vouchers page and it shows up here.'}</p></div></td></tr>`;
+  $('gHistSummary').textContent = `${sold.length} sold · card ${sum(sold.filter(g => g.pay === 'Card'))} · cash ${sum(sold.filter(g => g.pay === 'Cash'))}` + (rows.length > sold.length ? ` · ${rows.length - sold.length} cancelled` : '');
+  $('gHistTotal').textContent = sum(sold);
+}
+['gSearch', 'gFrom', 'gTo'].forEach(id => $(id).addEventListener('input', renderGiftHistory));
+$('gTonight').addEventListener('click', e => {   // click a row to open it in "Look up a voucher"
   const r = e.target.closest('[data-gift]'); if (!r) return;
   $('gCode').value = r.dataset.gift; checking = giftFind(r.dataset.gift); renderGiftCheck();
-  $('gCode').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('gAllBtn').addEventListener('click', () => { histView = 'gifts'; history.replaceState(null, '', '#history'); showTab('history'); });
+$('gBody').addEventListener('click', e => {   // click a row to open it in "Look up a voucher" on the Gift vouchers page
+  const r = e.target.closest('[data-gift]'); if (!r) return;
+  history.replaceState(null, '', '#gifts'); showTab('gifts');
+  $('gCode').value = r.dataset.gift; checking = giftFind(r.dataset.gift); renderGiftCheck();
 });
 $('gCsv').addEventListener('click', () => {
   const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`, t = ts => ts ? new Date(ts).toLocaleString('en-GB') : '';
   const lines = [['Code','Sold on','Amount','Paid by','Sold by','Valid until','Note','Status'].map(q).join(',')];
-  [...state.gifts].sort((a,b) => a.at - b.at).forEach(g => lines.push([g.code, t(g.at), g.amount.toFixed(2), g.pay, g.by, g.expires ? new Date(g.expires).toLocaleDateString('en-GB') : '', g.note,
+  giftHistoryRows().reverse().forEach(g => lines.push([g.code, t(g.at), g.amount.toFixed(2), g.pay, g.by, g.expires ? new Date(g.expires).toLocaleDateString('en-GB') : '', g.note,
     g.cancelled ? 'Cancelled ' + t(g.cancelled.at) : giftExpired(g) ? 'Expired' : 'Sold'].map(q).join(',')));
   download(`gift-vouchers-${tonight()}.csv`, lines.join('\r\n'), 'text/csv');
   toast('Gift vouchers downloaded.');
@@ -2342,7 +2483,7 @@ function runSync(opts = {}){ const p = syncQ.then(() => doSync(opts)); syncQ = p
 async function doSync(opts){
   if (!sync || !sync.pass) return null;
   clearTimeout(syncTimer);
-  let code = null, settingsChanged = false, changed = false;
+  let code = null, settingsChanged = false, changed = false;   // code: { code, error } when a gift code was asked for
   setSyncStatus('busy');
   try {
     for (let round = 0; round < 200; round++) {
@@ -2357,7 +2498,7 @@ async function doSync(opts){
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const r = await res.json();
       if (r.reset) { sync.rev = 0; sync.shadow = {}; sync.pending = {}; markDirty(1); continue; }   // the shared log was emptied: upload again
-      if (round === 0) { if (body.release) sync.release = []; if (r.giftCode) code = r.giftCode; }
+      if (round === 0) { if (body.release) sync.release = []; if (opts.alloc) code = { code: r.giftCode || null, error: r.giftError || null }; }
       for (const k of keys) if (sync.pending[k] && sync.pending[k].seq === sent[k]) delete sync.pending[k];
       syncApplying = true;
       try {
@@ -2470,7 +2611,7 @@ function showSettingsSec(k){
 document.querySelector('.set-nav').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) { showSettingsSec(b.dataset.sec); window.scrollTo(0, 0); } });
 
 $('printGuide').addEventListener('click', () => window.print());
-document.querySelector('.guide-toc').addEventListener('click', e => {   // jump within the guide without changing the tab in the address bar
+document.querySelector('.guide').addEventListener('click', e => {   // jump within the guide without changing the tab in the address bar
   const a = e.target.closest('a[href^="#g-"]'); if (!a) return;
   e.preventDefault(); document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
