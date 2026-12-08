@@ -26,7 +26,7 @@
 @media (prefers-color-scheme:dark){:root{
   --bg:#0b0d11; --surface:#14171d; --surface-2:#1a1e25; --line:#252a33; --line-2:#323845;
   --ink:#eef1f5; --ink-2:#a9b0bd; --ink-3:#6c7482;
-  --accent:#6b8cff; --accent-hover:#86a0ff; --accent-ink:#0b0d11; --accent-soft:#1b2342;
+  --accent:#4d6fff; --accent-hover:#6b8cff; --accent-ink:#ffffff; --accent-soft:#1b2342;
   --ok:#42cf98; --ok-soft:#0f2a20; --warn:#f3b450; --warn-soft:#2b2110; --warn-line:#5a4318;
   --bad:#ff7b7b; --bad-soft:#341819;
   --bar:#07080b; --bar-line:#1c2029; --shadow:none; color-scheme:dark}}
@@ -35,7 +35,7 @@
 body[data-page="tonight"]{--accent:#d23f86; --accent-hover:#b93474; --accent-ink:#ffffff; --accent-soft:#fbecf3; --bg:#faf6f8}
 @media (prefers-color-scheme:dark){body[data-page="tonight"]{--accent:#d23f86; --accent-hover:#e25a9a; --accent-ink:#ffffff; --accent-soft:#33172a; --bg:#110c10}}
 body[data-page="gifts"]{--accent:#7c3aed; --accent-hover:#6d28d9; --accent-ink:#ffffff; --accent-soft:#f1eafe; --bg:#f5f2fb}
-@media (prefers-color-scheme:dark){body[data-page="gifts"]{--accent:#a78bfa; --accent-hover:#c4b5fd; --accent-ink:#0b0d11; --accent-soft:#251b3d; --bg:#0e0b15}}
+@media (prefers-color-scheme:dark){body[data-page="gifts"]{--accent:#8b5cf6; --accent-hover:#a78bfa; --accent-ink:#ffffff; --accent-soft:#251b3d; --bg:#0e0b15}}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -56,7 +56,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .bar{border-bottom-color:var(--accent)}   /* every page: a thin line in its own colour (pink, purple or blue) */
 .tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
 .tab .dot.itison{background:#d23f86} .tab .dot.gift{background:#7c3aed}
-@media (prefers-color-scheme:dark){.tab .dot.itison{background:#e25a9a} .tab .dot.gift{background:#a78bfa}}
+@media (prefers-color-scheme:dark){.tab .dot.itison{background:#e25a9a} .tab .dot.gift{background:#8b5cf6}}
 .page-head h1.titled{display:flex;align-items:center;gap:12px}
 .ptile{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
 .ptile .ic{width:20px;height:20px}
@@ -212,6 +212,7 @@ button:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:2px solid var
 .vdel{grid-area:del;justify-self:end;display:flex;gap:2px}
 dialog.edit{border:0;padding:0;border-radius:var(--r);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0 / .25);width:min(560px,calc(100% - 32px))}
 .nowrap{white-space:nowrap}
+td .icon-btn{display:inline-grid;vertical-align:middle;width:26px;height:26px}
 dialog.edit::backdrop{background:rgb(10 14 30 / .45)}
 dialog.edit .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 .tog{height:36px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--r-sm);border:1px dashed var(--warn-line);background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:600;cursor:pointer;padding:0 6px;white-space:nowrap;min-width:0}
@@ -466,6 +467,10 @@ td.c,th.c{text-align:center}
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12l2 2 4-4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></symbol>
 </svg>
 
@@ -606,7 +611,7 @@ td.c,th.c{text-align:center}
 
   <!-- ================= END OF SHIFT ================= -->
   <section id="tab-close" hidden>
-    <div class="page-head"><div><h1>End of shift check</h1><p>Compare tonight's log with the till and itison before you cash up.</p></div></div>
+    <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-clipboard"/></svg></span>End of shift check</h1><p>Compare tonight's log with the till and itison before you cash up.</p></div></div>
     <div class="close-layout">
       <div class="panel">
         <div class="panel-head"><h2>Enter tonight's figures</h2></div>
@@ -652,7 +657,7 @@ td.c,th.c{text-align:center}
 
   <!-- ================= HISTORY ================= -->
   <section id="tab-history" hidden>
-    <div class="page-head"><div><h1>History</h1><p id="histSub">Every itison voucher logged. Download it to open in Excel.</p></div></div>
+    <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-clock"/></svg></span>History</h1><p id="histSub">Every itison voucher logged. Download it to open in Excel.</p></div></div>
     <div class="hist-switch" role="tablist" aria-label="Which history">
       <button type="button" role="tab" data-hview="itison" aria-selected="true"><span class="dot itison"></span>Itison vouchers</button>
       <button type="button" role="tab" data-hview="gifts" aria-selected="false"><span class="dot gift"></span>Gift vouchers</button>
@@ -666,7 +671,7 @@ td.c,th.c{text-align:center}
           <button class="btn" id="gCsv" type="button"><svg class="ic"><use href="#i-download"/></svg>Download CSV</button>
         </div>
         <div class="table-wrap"><table>
-          <thead><tr><th>Code</th><th>Sold</th><th class="r">Amount</th><th>Paid by</th><th>Sold by</th><th>Valid until</th><th>Note</th><th>Status</th></tr></thead>
+          <thead><tr><th>Night</th><th>Time</th><th>Code</th><th class="r">Amount</th><th>Paid by</th><th>Sold by</th><th>Valid until</th><th>Note</th><th>Status</th></tr></thead>
           <tbody id="gBody"></tbody>
         </table></div>
         <div class="table-foot"><span id="gHistSummary"></span><span id="gHistTotal" class="num"></span></div>
@@ -703,7 +708,7 @@ td.c,th.c{text-align:center}
 
   <!-- ================= SETTINGS ================= -->
   <section id="tab-settings" hidden>
-    <div class="page-head"><div><h1>Settings</h1><p id="settingsSaved">Saved on this device only.</p></div></div>
+    <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-gear"/></svg></span>Settings</h1><p id="settingsSaved">Saved on this device only.</p></div></div>
     <div class="settings">
       <nav class="set-nav" aria-label="Settings sections">
         <button type="button" data-sec="deals" aria-current="true">Deals &amp; team</button>
@@ -934,7 +939,7 @@ td.c,th.c{text-align:center}
         <div class="panel">
           <div class="panel-head"><h2>Sold tonight</h2><button type="button" class="btn sm" id="gAllBtn">All gift vouchers</button></div>
           <div class="table-wrap"><table>
-            <thead><tr><th>Code</th><th>Time</th><th class="r">Amount</th><th>Paid by</th><th>Sold by</th><th>Note</th><th>Status</th></tr></thead>
+            <thead><tr><th>Time</th><th>Code</th><th class="r">Amount</th><th>Paid by</th><th>Sold by</th><th>Note</th><th>Status</th></tr></thead>
             <tbody id="gTonight"></tbody>
           </table></div>
         </div>
@@ -944,7 +949,7 @@ td.c,th.c{text-align:center}
 
   <!-- ================= HOW TO ================= -->
   <section id="tab-help" hidden>
-    <div class="page-head"><div><h1>How to use Voucher Desk</h1><p>A simple guide for anyone on the host desk.</p></div></div>
+    <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-book"/></svg></span>How to use Voucher Desk</h1><p>A simple guide for anyone on the host desk.</p></div></div>
     <div class="guide">
       <nav class="guide-toc" aria-label="Guide sections">
         <a href="#g-what">Start here</a>
@@ -1171,7 +1176,7 @@ const money = n => '£' + (Math.round((+n||0)*100)/100).toFixed(2).replace(/\.00
 const pad = n => String(n).padStart(2,'0');
 function nightOf(ts){ const d = new Date(ts - DAY_START_HOUR*3600e3); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 const tonight = () => nightOf(Date.now());
-function niceNight(n){ const [y,m,d] = n.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); }
+function niceNight(n){ const [y,m,d] = n.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) + (y !== new Date().getFullYear() ? ' ' + y : ''); }   // e.g. Mon 7 Dec, with the year if it isn't this year
 const timeOf = ts => new Date(ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const kept = () => state.vouchers.filter(v => !v.deleted);
 const live = () => kept().filter(v => v.status !== 'rejected');     // accepted by itison
@@ -2372,7 +2377,7 @@ function renderGifts(){
   $('gkCard').textContent = sum(sold.filter(g => g.pay === 'Card'));
   $('gkCash').textContent = sum(sold.filter(g => g.pay === 'Cash'));
   $('gkCount').textContent = sold.length;
-  $('gTonight').innerHTML = [...state.gifts].filter(g => g.night === n).sort((a,b) => b.at - a.at).map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td class="mono">${esc(g.code)}</td><td class="num">${timeOf(g.at)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td class="deals">${esc(g.note||'')}</td><td>${giftStatus(g)}</td></tr>`).join('')
+  $('gTonight').innerHTML = [...state.gifts].filter(g => g.night === n).sort((a,b) => b.at - a.at).map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td class="num">${timeOf(g.at)}</td><td class="mono">${esc(g.code)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td class="deals">${esc(g.note||'')}</td><td>${giftStatus(g)}</td></tr>`).join('')
     || '<tr><td colspan="7"><div class="empty"><strong>None sold tonight yet</strong><p>Every gift voucher ever sold is under History → Gift vouchers.</p></div></td></tr>';
   if (!$('tab-history').hidden) renderGiftHistory();
 }
@@ -2387,8 +2392,8 @@ function giftHistoryRows(){
 function renderGiftHistory(){
   const rows = giftHistoryRows(), sold = rows.filter(g => !g.cancelled);
   const sum = list => money(list.reduce((s,g) => s + (+g.amount || 0), 0));
-  $('gBody').innerHTML = rows.map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td class="mono">${esc(g.code)}</td><td>${giftSoldText(g)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td>${g.expires ? dateText(g.expires) : '–'}</td><td class="deals">${esc(g.note||'')}</td><td>${giftStatus(g)}</td></tr>`).join('')
-    || `<tr><td colspan="8"><div class="empty"><strong>${state.gifts.length ? 'Nothing matches' : 'No gift vouchers yet'}</strong><p>${state.gifts.length ? 'Try different dates or a different search.' : 'Sell one on the Gift vouchers page and it shows up here.'}</p></div></td></tr>`;
+  $('gBody').innerHTML = rows.map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td>${g.night ? niceNight(g.night) : dateText(g.at)}</td><td class="num">${g.imported ? '–' : timeOf(g.at)}</td><td class="mono">${esc(g.code)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td>${g.expires ? dateText(g.expires) : '–'}</td><td class="deals">${esc(g.note||'')}</td><td>${giftStatus(g)}</td></tr>`).join('')
+    || `<tr><td colspan="9"><div class="empty"><strong>${state.gifts.length ? 'Nothing matches' : 'No gift vouchers yet'}</strong><p>${state.gifts.length ? 'Try different dates or a different search.' : 'Sell one on the Gift vouchers page and it shows up here.'}</p></div></td></tr>`;
   $('gHistSummary').textContent = `${sold.length} sold · card ${sum(sold.filter(g => g.pay === 'Card'))} · cash ${sum(sold.filter(g => g.pay === 'Cash'))}` + (rows.length > sold.length ? ` · ${rows.length - sold.length} cancelled` : '');
   $('gHistTotal').textContent = sum(sold);
 }
