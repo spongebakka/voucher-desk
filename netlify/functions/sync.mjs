@@ -79,20 +79,20 @@ export default async (req, context) => {
       for (const n of freed) if (n > 0) await store.delete(`giftcode/${n}`);
       for (const [n, until] of Object.entries(doc.holds)) if (until < serverNow) delete doc.holds[n];
       if (alloc) {
-        // Codes only come from the batches the provider has activated (setting "giftBatches"): the first unused code
-        // after the highest one given out from the batches, or held for a laptop that's selling one right now.
+        // Codes only come from the batches the provider has activated (setting "giftBatches"), used in the order they were
+        // added. Within a batch, the first unused code after the highest one given out from it (or held for a laptop that's
+        // selling one right now): gaps below that are never filled, as old records may have missing codes.
         const batches = (Array.isArray(doc.recs['s:giftBatches']?.v) ? doc.recs['s:giftBatches'].v : [])
-          .map(b => ({ from: parseInt(b.from, 10), to: parseInt(b.to, 10) })).filter(b => b.from > 0 && b.to >= b.from).sort((a, b) => a.from - b.from);
+          .map(b => ({ from: parseInt(b.from, 10), to: parseInt(b.to, 10), at: +b.at || 0 })).filter(b => b.from > 0 && b.to >= b.from)
+          .sort((a, b) => a.at - b.at || a.from - b.from);
         const used = new Set(Object.keys(doc.holds).map(Number));
         for (const [k, x] of Object.entries(doc.recs)) if (k.startsWith('g:') && !x.d && x.v) used.add(parseInt(x.v.code, 10));
-        const inBatch = n => batches.some(b => n >= b.from && n <= b.to);
-        let top = 0;
-        for (const n of used) if (n > top && inBatch(n)) top = n;
+        const topOf = b => { let top = b.from - 1; for (const n of used) if (n >= b.from && n <= b.to && n > top) top = n; return top; };
         if (claimed) giftCode = claimed;
         else if (!batches.length) giftError = 'no-batch';
         else {
           // Belt and braces: each code is also claimed in its own record, which can only be created once.
-          search: for (const b of batches) for (let n = Math.max(b.from, top + 1); n <= b.to; n++) {
+          search: for (const b of batches) for (let n = topOf(b) + 1; n <= b.to; n++) {
             if (used.has(n)) continue;
             if ((await store.setJSON(`giftcode/${n}`, { at: serverNow }, { onlyIfNew: true })).modified) { giftCode = n; break search; }
           }
