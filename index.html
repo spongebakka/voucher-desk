@@ -1018,7 +1018,7 @@ td.c,th.c{text-align:center}
 
         <section class="panel" id="g-codes"><div class="panel-body">
           <h2>Gift voucher codes running out</h2>
-          <p>The gift voucher company gives us codes in batches, for example <b>1001 to 1250</b>. Voucher Desk only uses codes from those batches.</p>
+          <p>The gift voucher company gives us codes in batches, for example <b>1001 to 1250</b>. Voucher Desk only uses codes from those batches, in the order they were added.</p>
           <table class="g-table"><tbody>
             <tr><td>Orange message: "Only … codes left"</td><td>Tell the manager. They email the gift voucher company for a new batch. You can still sell for now.</td></tr>
             <tr><td>Red message: "No gift voucher codes left"</td><td>You can't sell a gift voucher until the manager adds the new batch. Tell the manager straight away.</td></tr>
@@ -2026,24 +2026,23 @@ const giftFind = code => { const c = String(code).replace(/\s/g, '').toUpperCase
 // Codes only come from the batches the provider has activated (Settings → Gift vouchers). The next one is the first
 // unused code in a batch after the highest code given out from the batches, so codes never go backwards, a cancelled
 // voucher's code is never reused, and once the batches run out nothing more is handed out.
-const giftBatches = () => (state.settings.giftBatches || []).map(b => ({ ...b, from: +b.from, to: +b.to })).sort((a, b) => a.from - b.from);
+// Batches are used in the order they were added (so a later batch with lower numbers still comes next).
+const giftBatches = () => (state.settings.giftBatches || []).map(b => ({ ...b, from: +b.from, to: +b.to })).sort((a, b) => (+a.at || 0) - (+b.at || 0) || a.from - b.from);
 function giftCodeInfo(){
+  // Within a batch, only codes after the highest one given out from it are used: gaps below it are skipped,
+  // because old records may be missing codes that were really given out.
   const batches = giftBatches();
   const used = new Set(state.gifts.map(g => parseInt(g.code, 10)).filter(n => n > 0));
-  const inBatch = n => batches.some(b => n >= b.from && n <= b.to);
-  let top = 0;
-  for (const n of used) if (n > top && inBatch(n)) top = n;
-  let next = null, left = 0;
+  let next = null, left = 0, last = null;
   const per = batches.map(b => {
-    let usedHere = 0, leftHere = 0;
-    for (let n = b.from; n <= b.to; n++) {
-      if (used.has(n)) usedHere++;
-      else if (n > top) { leftHere++; if (next == null) next = n; }
-    }
-    left += leftHere;
-    return { ...b, size: b.to - b.from + 1, used: usedHere, left: leftHere };
+    let top = b.from - 1, usedHere = 0, leftHere = 0;
+    for (const n of used) if (n >= b.from && n <= b.to) { usedHere++; if (n > top) top = n; }
+    for (let n = top + 1; n <= b.to; n++) if (!used.has(n)) { leftHere++; if (next == null) next = n; }
+    left += leftHere; if (leftHere) last = b.to;
+    const size = b.to - b.from + 1;
+    return { ...b, size, used: usedHere, left: leftHere, skipped: size - usedHere - leftHere, top };
   });
-  const last = batches.length ? batches[batches.length - 1].to : null;
+  if (last == null && batches.length) last = batches[batches.length - 1].to;
   return { next, left, batches: per, last, low: batches.length > 0 && left <= (+state.settings.giftLowAt || 0) };
 }
 const nextGiftCode = () => giftCodeInfo().next;
@@ -2118,7 +2117,7 @@ function renderGiftBatches(){
       </div>
       <p class="help" id="bEditNote" style="margin:6px 0 0"></p></div>`
     : `<div class="batch-row">
-      <div><b class="num">${b.from} – ${b.to}</b><span>${b.size} codes · ${b.used} used · <b>${b.left} left</b>${b.at ? ' · added ' + dateText(b.at) : ''}</span></div>
+      <div><b class="num">${b.from} – ${b.to}</b><span>${b.size} codes · ${b.used} used · <b>${b.left} left</b>${b.skipped ? ` · ${b.skipped} skipped (gaps before ${b.top})` : ''}${b.at ? ' · added ' + dateText(b.at) : ''}</span></div>
       <div class="batch-btns"><button type="button" class="btn sm" data-batch-edit="${esc(b.id)}">Edit</button>${b.used ? '' : `<button type="button" class="btn sm" data-batch-del="${esc(b.id)}">Remove</button>`}</div></div>`).join('')
     : '<p class="help" style="margin:0">No batches yet.</p>';
   if (editingBatch) { showEditNote(); if (keep && keep.focus && $(keep.focus)) $(keep.focus).focus(); }
@@ -2142,8 +2141,11 @@ function checkBatch(fromText, toText, editing){
     const top = Math.max(0, ...codes.filter(c => c >= editing.from && c <= editing.to));
     if (top > to) return { err: `Code ${top} from this batch has already been given out, so the batch can't end before ${top}.` };
   }
-  const given = codes.filter(c => c >= from && c <= to).length;
-  return { from, to, ok: `That's ${to - from + 1} codes.` + (!given ? '' : editing ? ` ${given} already given out.` : ` ${given} of them ${given === 1 ? 'was' : 'were'} already given out, and will be skipped.`) };
+  const inRange = codes.filter(c => c >= from && c <= to), given = inRange.length;
+  let start = Math.max(from - 1, ...inRange) + 1; while (start <= to && codes.includes(start)) start++;
+  const begins = !given ? '' : start > to ? ' All of them were already given out.' : ` ${given} already given out, so it starts at ${start}.`;
+  const after = !editing && giftCodeInfo().next != null ? ' It will be used once the batches already added run out.' : '';
+  return { from, to, ok: `That's ${to - from + 1} codes.${begins}${after}` };
 }
 function showEditNote(){
   const b = giftBatches().find(x => x.id === editingBatch); if (!b || !$('bEditNote')) return;
