@@ -692,14 +692,14 @@ td.c,th.c{text-align:center}
           <div class="panel-body"><div class="fields compact cu-four" id="cuTips"></div></div>
         </div>
         <div class="panel">
-          <div class="panel-head"><h2>Maitre'D report</h2><span class="sub">The final reading, after the last table</span></div>
+          <div class="panel-head"><h2>Maitre'D report</h2><span class="sub">The final reading, top to bottom</span></div>
           <div class="panel-body">
             <div class="fields compact" id="cuReport"></div>
             <details class="cu-more" id="cuMoreWrap"><summary>More lines <span id="cuMoreCount"></span></summary><div class="fields compact" id="cuMore"></div></details>
           </div>
         </div>
         <div class="panel">
-          <div class="panel-head"><h2>Card machines</h2><span class="sub">The six end-of-day slips</span></div>
+          <div class="panel-head"><h2>Card machines</h2><span class="sub">On each slip: Total Sales, SALE Amount</span></div>
           <div class="panel-body"><div class="fields compact" id="cuPdq"></div></div>
         </div>
         <div class="panel">
@@ -1153,7 +1153,10 @@ td.c,th.c{text-align:center}
           <p>Do this in the office, with the final Maitre'D reading, the six card machine slips and the tips counted. The Excel sheets stay exactly as they are. Voucher Desk only does the sums and types the numbers in for you.</p>
           <ol class="g-steps">
             <li><div>Click <span class="ui">Cash-up</span> at the top. Check <b>Night</b> is tonight and choose your name.</div></li>
-            <li><div>Type the tips, the lines from the Maitre'D reading, the six slips and the cash takings.<small>Leave a box empty if the line is empty on the report. Card tips at close works itself out.</small></div></li>
+            <li><div>Type the tips. <b>Card tips at 5pm</b> is <b>TIPS DUE</b> on the 5pm reading.<small>Card tips at close works itself out.</small></div></li>
+            <li><div>Type the final Maitre'D reading, top to bottom. Each box has the same name as its line on the paper.<small>Leave a box empty if the line isn't on the reading.</small></div></li>
+            <li><div>For each card machine slip, type the <b>SALE Amount</b> under <b>Total Sales</b>. Add up any <b>REFUND</b> amounts into <b>Refunds</b>.</div></li>
+            <li><div>Type the cash takings.</div></li>
             <li><div>Look at <b>To look at</b> on the right. Green means all good. Fix anything orange or red first.</div></li>
             <li><div>Press <span class="ui blue">Save the cash-up</span>.</div></li>
             <li><div>Open the TAKINGS and DAILY TIPS files in Excel. Press <span class="ui">Copy for the Excel filler</span>, then run <b>Fill Excel</b> from the menu bar.</div></li>
@@ -1911,22 +1914,27 @@ $('runCheck').addEventListener('click', async () => {
    blocks below it can be pasted by hand. */
 const CU_KEY = 'voucherDesk.cashup';
 const CU_FIELDS = [   // [id, label, group, help]
-  ['amCard', 'Card tips at 5pm', 'tips', 'From the 5pm reading'],
+  ['amCard', 'Card tips at 5pm', 'tips', 'TIPS DUE on the 5pm reading'],
   ['amCash', 'Cash tips at 5pm', 'tips', 'Counted from the tips box'],
   ['pmCash', 'Cash tips at close', 'tips', 'Counted from the tips box'],
-  ['foodNet', 'Food net', 'report'], ['drinksNet', 'Drinks net', 'report'], ['discount', 'Discount', 'report'],
-  ['itDisc', 'itison £50 & £100 discount', 'report'], ['itRev', 'itison revenue', 'report'], ['pdqTips', 'Card tips, whole day', 'report'],
-  ['giftSold', 'Gift vouchers sold', 'report'], ['giftRedeemed', 'Gift vouchers redeemed', 'report'], ['paidOut', 'Paid outs', 'report'],
-  ['charity', 'Charity £1', 'report'], ['amex', 'Amex', 'report', 'Not part of the sums'], ['covers', 'Covers', 'report'],
-  ['staffProduce', 'Staff produce paid in', 'more'], ['depositsPaid', 'Deposits paid', 'more'], ['depositRedeemed', 'Deposits redeemed', 'more'],
-  ['comped', 'Vouchers comped', 'more'], ['pdqRefund', 'Card machine refunds', 'more'],
+  // The report boxes go in the order the lines are printed on the final reading, named as printed.
+  ['foodNet', 'Food', 'report', 'Total under the items'], ['drinksNet', 'Drinks', 'report', 'Total under the items'],
+  ['charity', 'Misc', 'report', 'The charity £1s'], ['discount', 'Discounts', 'report', 'Lines under VAT, e.g. staff 25%. Add them up'],
+  ['itDisc', 'itison £50 & £100 discount', 'report', 'Only if it is on the reading'], ['tillTotal', 'TOTAL', 'report', 'Checks the lines above'],
+  ['visa', 'Visa', 'report', 'Checks the card slips'], ['mastercard', 'Mastercard', 'report', 'Checks the card slips'],
+  ['amex', 'Amex', 'report', 'On the sheet, not in the sums'], ['giftRedeemed', 'Gift Card', 'report', 'Our gift vouchers spent'],
+  ['tillCash', 'Cash', 'report', 'Checks the sheet\'s sums'], ['pdqTips', 'TIPS DUE', 'report', 'Card tips, whole day'],
+  ['covers', 'Covers', 'report'], ['giftSold', 'Gift vouchers sold', 'report', 'From the Gift vouchers page'],
+  ['itRev', 'itison revenue', 'more'], ['paidOut', 'Paid outs', 'more'], ['staffProduce', 'Staff produce paid in', 'more'],
+  ['depositsPaid', 'Deposits paid', 'more'], ['depositRedeemed', 'Deposits redeemed', 'more'], ['comped', 'Vouchers comped', 'more'],
   ['pdq1', 'PDQ 1', 'pdq'], ['pdq2', 'PDQ 2', 'pdq'], ['pdq3', 'PDQ 3', 'pdq'], ['pdq4', 'PDQ 4', 'pdq'], ['pdq5', 'PDQ 5', 'pdq'], ['pdq6', 'PDQ 6', 'pdq'],
-  ['cardTotal', 'Card payments on the report', 'pdq', 'Optional: checks the slips add up'],
+  ['pdqRefund', 'Refunds', 'pdq', 'REFUND Amount on all six, added up'],
   ['cash', 'Cash takings', 'cash', 'What is left once each till is back to its float']
 ];
 const CU_LABEL = Object.fromEntries(CU_FIELDS.map(f => [f[0], f[1]]));
 const CU_PDQ = ['pdq1','pdq2','pdq3','pdq4','pdq5','pdq6'];
 const CU_NEEDED = ['amCard','foodNet','drinksNet','pdqTips','cash'];
+const CU_CHECK_ONLY = ['tillTotal','visa','mastercard','tillCash'];   // only for checks: not on the sheet
 // Typed lines of the TAKINGS sheet that sit next to each other, top to bottom, so each block is one safe paste.
 const CU_BLOCKS = [
   { name: 'Food and drinks', first: 'WS 1 FOOD NET', ids: ['foodNet','drinksNet'] },
@@ -1981,7 +1989,7 @@ function renderCuSide(){
   const r = cuRec(cuOn), c = cuCalc(r.f);
   $('cuStatus').textContent = r.saved ? (r.at > r.saved ? 'Changed since it was saved' : 'Saved ' + niceNight(nightOf(r.saved)) + ' ' + timeOf(r.saved)) : r.at ? 'Not saved yet' : niceNight(cuOn);
   $('cuPmCard').textContent = c.pmCard == null ? '–' : money(c.pmCard);
-  $('cuMoreCount').textContent = '(staff produce, deposits, comps, refunds)';
+  $('cuMoreCount').textContent = '(itison revenue, paid outs, staff produce, deposits, comps)';
   const row = (label, val, cls = '', sub = '', big = false) => `<div class="cu-row${big ? ' big' : ''}"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><span class="num ${cls}">${val}</span></div>`;
   const has = c.v('foodNet') != null || c.v('drinksNet') != null;
   $('cuTotals').innerHTML =
@@ -1995,20 +2003,35 @@ function renderCuSide(){
   const out = [];
   if (c.missing.length) out.push(resultHTML('warn', 'Still to fill in', esc(c.missing.map(k => k === 'pdq' ? 'the card machines' : CU_LABEL[k]).join(', ')) + '.'));
   if (c.pmCard != null && c.pmCard < 0) out.push(resultHTML('bad', 'Card tips at 5pm are more than the whole day', 'One of the two card tips figures is typed wrong.'));
-  const ct = c.v('cardTotal');
-  if (ct != null && c.pdqTotal) {
-    const d = cents(c.pdqTotal - ct);
-    out.push(d === 0 ? resultHTML('ok', 'The slips add up to the report', money(ct) + ' on all six machines.')
-      : resultHTML('warn', `The slips are ${money(Math.abs(d))} ${d < 0 ? 'short of' : 'more than'} the report`, 'A slip is probably typed wrong. Check each one against its slip.'));
+  // Maitre'D's own figures, typed only to catch a mistyped line.
+  const tt = c.v('tillTotal');
+  if (tt != null && has) {
+    const d = cents(c.gross + (c.v('charity') || 0) - tt);   // rounding on the reading makes a few pence
+    out.push(Math.abs(d) <= 0.25 ? resultHTML('ok', 'The lines add up to the TOTAL', 'Food, Drinks, Misc and Discounts match the reading.')
+      : resultHTML('warn', `The lines are ${money(Math.abs(d))} ${d < 0 ? 'short of' : 'more than'} the TOTAL`, 'Check Food, Drinks, Misc and Discounts against the reading.'));
+  }
+  const cards = ['visa','mastercard','amex'].some(k => c.v(k) != null) ? cents(['visa','mastercard','amex'].reduce((s,k) => s + (c.v(k) || 0), 0)) : null;
+  if (cards != null && c.pdqTotal) {
+    const d = cents(c.pdqTotal - cards), dr = cents(c.pdqTotal - (c.v('pdqRefund') || 0) - cards);
+    out.push(d === 0 || dr === 0 ? resultHTML('ok', 'The slips match the reading', `${money(cards)} on Visa, Mastercard and Amex${dr === 0 && d !== 0 ? ', once the refunds are taken off' : ''}.`)
+      : resultHTML('warn', `The slips are ${money(Math.min(Math.abs(d), Math.abs(dr)))} ${(Math.abs(dr) < Math.abs(d) ? dr : d) < 0 ? 'short of' : 'more than'} the reading`, `Visa, Mastercard and Amex come to ${money(cards)}. A slip is probably typed wrong.`));
+  }
+  const tc = c.v('tillCash');
+  if (tc != null && has && c.pdqTotal) {
+    const d = cents(c.expected - tc);
+    out.push(Math.abs(d) <= 1 ? resultHTML('ok', "The sheet's sums match Maitre'D", `Both expect about ${money(tc)} cash.`)
+      : resultHTML('warn', `The sheet's sums are ${money(Math.abs(d))} away from Maitre'D's Cash`, `Maitre'D expects ${money(tc)} cash, the sheet ${c.expected < 0 ? '−' : ''}${money(Math.abs(c.expected))}. Often a line or slip typed wrong. Deposits or gift voucher sales can also explain it.`));
   }
   // Which itison line the logged vouchers end up on isn't settled yet, so either one matching counts.
   const logged = cents(live().filter(v => v.night === cuOn).reduce((s,v) => s + v.value, 0)), itD = c.v('itDisc'), itR = c.v('itRev');
+  if (logged && itD == null && itR == null) out.push(resultHTML('warn', 'No itison line typed', `Voucher Desk logged ${money(logged)} of itison vouchers tonight. Look for the itison line on the reading.`));
   if ((itD != null || itR != null) && (logged || itD || itR)) {
     const hit = [[itD, 'itison £50 & £100 discount'], [itR, 'itison revenue']].find(([x]) => x != null && cents(x - logged) === 0);
     out.push(hit ? resultHTML('ok', 'itison matches Voucher Desk', `${money(logged)} logged on the Itison page, the same as ${esc(hit[1])}.`)
       : resultHTML('warn', 'itison differs from Voucher Desk', `Voucher Desk logged ${money(logged)}. The report says ${[[itD, 'discount'], [itR, 'revenue']].filter(([x]) => x != null).map(([x, n]) => `${money(x)} (${n})`).join(' and ')}. Check it on the End of shift page.`));
   }
   const gifts = cents(state.gifts.filter(g => g.night === cuOn && !g.cancelled).reduce((s,g) => s + g.amount, 0)), gs = c.v('giftSold');
+  if (gifts && gs == null) out.push(resultHTML('warn', 'Gift voucher sales not typed', `Voucher Desk sold ${money(gifts)} of gift vouchers tonight. Type it in Gift vouchers sold.`));
   if (gs != null && (gifts || gs)) out.push(cents(gs - gifts) === 0 ? resultHTML('ok', 'Gift voucher sales match Voucher Desk', money(gifts) + ' sold on the Gift vouchers page.')
     : resultHTML('warn', 'Gift voucher sales differ from Voucher Desk', `The report says ${money(gs)}, Voucher Desk sold ${money(gifts)}.`));
   if (!c.missing.length && c.over != null) {
@@ -2058,7 +2081,7 @@ document.addEventListener('click', e => {
 });
 $('cuFill').addEventListener('click', () => {
   const r = cuRec(cuOn), c = cuCalc(r.f), [y,m,d] = cuOn.split('-').map(Number);
-  const values = {}; CU_FIELDS.forEach(([k]) => { const n = cuNum(r.f[k]); if (n != null && k !== 'cardTotal') values[k] = n; });
+  const values = {}; CU_FIELDS.forEach(([k]) => { const n = cuNum(r.f[k]); if (n != null && !CU_CHECK_ONLY.includes(k)) values[k] = n; });
   if (!Object.keys(values).length) { toast('Nothing typed for this night yet.', 'warn'); return; }
   const t = cuTipsRow(r.f).map(cuNum);
   copyText(JSON.stringify({ kind: 'voucher-desk-cashup', v: 1, night: cuOn, weekEnding: weekEnding(cuOn), weekday: new Date(y, m-1, d).getDay(),
