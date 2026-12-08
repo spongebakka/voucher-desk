@@ -14,8 +14,8 @@
 :root{
   --bg:#f3f4f6; --surface:#ffffff; --surface-2:#f8f9fa; --line:#e4e7eb; --line-2:#d1d6dc;
   --ink:#101318; --ink-2:#4b5361; --ink-3:#848c99;
-  --blue:#3f5bc4; --pink:#b5507f; --purple:#6f58b8;   /* the three page colours, kept soft */
-  --accent:var(--blue); --accent-hover:#344ca6; --accent-ink:#ffffff; --accent-soft:#eceff9;
+  --blue:#365be1; --pink:#c44882; --purple:#7549d2;   /* the three page colours, kept soft */
+  --accent:var(--blue); --accent-hover:#2c4cc2; --accent-ink:#ffffff; --accent-soft:#eceff9;
   --ok:#0f7a55; --ok-soft:#e2f4ec; --warn:#9a5b00; --warn-soft:#fff2dc; --warn-line:#f0cf95;
   --bad:#c42b2b; --bad-soft:#fdeaea;
   --bar:#0e1116; --bar-ink:#f4f6f8; --bar-ink-2:#8c95a3; --bar-line:#232833;
@@ -27,8 +27,8 @@
 @media (prefers-color-scheme:dark){:root{
   --bg:#0b0d11; --surface:#14171d; --surface-2:#1a1e25; --line:#252a33; --line-2:#323845;
   --ink:#eef1f5; --ink-2:#a9b0bd; --ink-3:#6c7482;
-  --blue:#4a62c2; --pink:#b2557f; --purple:#7562bd;
-  --accent:var(--blue); --accent-hover:#5a71cc; --accent-ink:#ffffff; --accent-soft:#1a1f33;
+  --blue:#4b68e0; --pink:#c24a82; --purple:#805fd9;
+  --accent:var(--blue); --accent-hover:#6680e8; --accent-ink:#ffffff; --accent-soft:#1a1f33;
   --ok:#42cf98; --ok-soft:#0f2a20; --warn:#f3b450; --warn-soft:#2b2110; --warn-line:#5a4318;
   --bad:#ff7b7b; --bad-soft:#341819;
   --bar:#07080b; --bar-line:#1c2029; --shadow:none; color-scheme:dark}}
@@ -37,10 +37,10 @@
 /* text in the page colour: a lighter shade in dark mode so it stays easy to read */
 body{--accent-text:var(--accent)}
 @media (prefers-color-scheme:dark){body{--accent-text:color-mix(in srgb,var(--accent) 55%,#fff)}}
-body[data-page="tonight"]{--accent:var(--pink); --accent-hover:#9c436c; --accent-ink:#ffffff; --accent-soft:#f6edf1; --bg:#f9f7f8}
-@media (prefers-color-scheme:dark){body[data-page="tonight"]{--accent:var(--pink); --accent-hover:#c0668f; --accent-ink:#ffffff; --accent-soft:#2a1922; --bg:#0f0d0f}}
-body[data-page="gifts"]{--accent:var(--purple); --accent-hover:#5e4a9e; --accent-ink:#ffffff; --accent-soft:#efedf7; --bg:#f7f6fa}
-@media (prefers-color-scheme:dark){body[data-page="gifts"]{--accent:var(--purple); --accent-hover:#8573c8; --accent-ink:#ffffff; --accent-soft:#201c30; --bg:#0d0c11}}
+body[data-page="tonight"]{--accent:var(--pink); --accent-hover:#a93b6f; --accent-ink:#ffffff; --accent-soft:#f8ecf2; --bg:#faf6f8}
+@media (prefers-color-scheme:dark){body[data-page="tonight"]{--accent:var(--pink); --accent-hover:#d1608f; --accent-ink:#ffffff; --accent-soft:#2e1826; --bg:#100c0f}}
+body[data-page="gifts"]{--accent:var(--purple); --accent-hover:#6339b8; --accent-ink:#ffffff; --accent-soft:#f0ebfb; --bg:#f6f4fa}
+@media (prefers-color-scheme:dark){body[data-page="gifts"]{--accent:var(--purple); --accent-hover:#9278e2; --accent-ink:#ffffff; --accent-soft:#231b37; --bg:#0e0b13}}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
