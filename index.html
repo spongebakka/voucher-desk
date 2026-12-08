@@ -675,7 +675,7 @@ td.c,th.c{text-align:center}
           <button class="btn" id="gCsv" type="button"><svg class="ic"><use href="#i-download"/></svg>Download CSV</button>
         </div>
         <div class="table-wrap"><table>
-          <thead><tr><th>Night</th><th>Time</th><th>Code</th><th class="r">Amount</th><th>Paid by</th><th>Sold by</th><th>Valid until</th><th>Note</th><th>Status</th></tr></thead>
+          <thead><tr><th>Night</th><th>Time</th><th>Code</th><th class="r">Amount</th><th>Paid by</th><th>Sold by</th><th>Valid until</th><th>Note</th><th>Status</th><th></th></tr></thead>
           <tbody id="gBody"></tbody>
         </table></div>
         <div class="table-foot"><span id="gHistSummary"></span><span id="gHistTotal" class="num"></span></div>
@@ -943,7 +943,7 @@ td.c,th.c{text-align:center}
         <div class="panel">
           <div class="panel-head"><h2>Sold tonight</h2><button type="button" class="btn sm" id="gAllBtn">All gift vouchers</button></div>
           <div class="table-wrap"><table>
-            <thead><tr><th>Time</th><th>Code</th><th class="r">Amount</th><th>Paid by</th><th>Sold by</th><th>Note</th><th>Status</th></tr></thead>
+            <thead><tr><th>Time</th><th>Code</th><th class="r">Amount</th><th>Paid by</th><th>Sold by</th><th>Note</th><th>Status</th><th></th></tr></thead>
             <tbody id="gTonight"></tbody>
           </table></div>
         </div>
@@ -1024,6 +1024,7 @@ td.c,th.c{text-align:center}
             <li><div>Put the sale through Maitre'D as usual. Press <span class="ui purple">Done</span>.</div></li>
           </ol>
           <div class="g-box tip">Payment failed? Press <span class="ui">Cancel – not sold</span> twice instead of Done. The code is used for the next one.</div>
+          <div class="g-box tip">Got a detail wrong, like the name in the note or the amount? Click the <b>pencil</b> next to the voucher, or <span class="ui">Edit details</span> after looking it up.</div>
           <h3>Checking a gift voucher</h3>
           <p>Type its code in <b>Look up a voucher</b> and press <span class="ui purple">Look up</span>. <b>Green</b> means it's ours: check the amount matches the paper. <b>Red</b> means don't accept it.</p>
         </div></section>
@@ -1133,6 +1134,23 @@ td.c,th.c{text-align:center}
         <div class="f full"><label for="eNote">Note</label><input class="input" id="eNote" placeholder="Split bill, extra drinks…"></div>
       </div>
       <div class="actions"><button class="btn" type="button" id="editCancel">Cancel</button><button class="btn primary" type="submit">Save changes</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="edit" id="giftDlg">
+  <form method="dialog" id="giftEditForm" autocomplete="off" novalidate>
+    <div class="panel-head"><h2 id="gEditTitle">Edit gift voucher</h2><button class="icon-btn" type="button" id="gEditClose" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="panel-body">
+      <div class="fields compact">
+        <div class="f"><label for="geAmount">Amount</label><div class="money"><input class="input num" id="geAmount" type="number" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div class="f"><label for="gePay">Paid by</label><select class="select" id="gePay"></select></div>
+        <div class="f"><label for="geExpires">Valid until</label><input class="input" id="geExpires" type="date"></div>
+        <div class="f s2"><label for="geBy">Sold by</label><select class="select" id="geBy"></select></div>
+        <div class="f full"><label for="geNote">Note</label><input class="input" id="geNote" placeholder="e.g. customer's name"></div>
+      </div>
+      <p class="help" style="margin-top:12px">The code can't be changed, because it comes from the provider's batch. If the code is wrong, cancel this voucher and sell a new one.</p>
+      <div class="actions"><button class="btn" type="button" id="gEditCancel">Cancel</button><button class="btn primary" type="submit">Save changes</button></div>
     </div>
   </form>
 </dialog>
@@ -2346,11 +2364,12 @@ function renderGiftCheck(){
   }
   const payText = !g.pay ? '' : g.pay === 'Comp' ? ', comped' : ', paid by ' + esc(g.pay.toLowerCase());
   const sold = `${g.imported ? 'From the old spreadsheet. ' : ''}Sold ${giftSoldText(g)}${g.amount ? ' for ' + money(g.amount) : ''}${payText}${g.by ? ', by ' + esc(g.by) : ''}.${g.note ? ' Note: ' + esc(g.note) + '.' : ''}`;
-  if (g.cancelled) { box.innerHTML = resultHTML('bad', `Gift voucher ${esc(g.code)} was cancelled`, `${sold} Cancelled ${whenText(g.cancelled.at)}${g.cancelled.by ? ' by ' + esc(g.cancelled.by) : ''}. Don't accept it.`); return; }
-  if (giftExpired(g)) { box.innerHTML = resultHTML('bad', `Gift voucher ${esc(g.code)} expired on ${dateText(g.expires)}`, `${sold} It's past its expiry date, so don't accept it unless a manager agrees.`); return; }
+  const editBtn = `<button type="button" class="btn sm" data-gift-edit="${esc(g.id)}" style="margin-top:10px;margin-right:8px">${icon('edit')}Edit details</button>`;
+  if (g.cancelled) { box.innerHTML = resultHTML('bad', `Gift voucher ${esc(g.code)} was cancelled`, `${sold} Cancelled ${whenText(g.cancelled.at)}${g.cancelled.by ? ' by ' + esc(g.cancelled.by) : ''}. Don't accept it.`) + editBtn; return; }
+  if (giftExpired(g)) { box.innerHTML = resultHTML('bad', `Gift voucher ${esc(g.code)} expired on ${dateText(g.expires)}`, `${sold} It's past its expiry date, so don't accept it unless a manager agrees.`) + editBtn; return; }
   const oldUsed = g.imported && /\bused\b/i.test(g.note || '');
   box.innerHTML = resultHTML(oldUsed ? 'warn' : 'ok', oldUsed ? `Gift voucher ${esc(g.code)} is one of ours, but the old sheet says it was used` : `Gift voucher ${esc(g.code)} is one of ours`, `<span class="big" style="display:block">${g.amount ? money(g.amount) : 'Amount not recorded'}</span>${g.amount ? 'Check this matches the amount written on the voucher.' : 'The old spreadsheet had no amount for this one.'} Valid until <span style="font-weight:600;color:var(--ink)">${dateText(g.expires)}</span>. ${sold} What's left on it is in Maitre'D.`)
-    + `<button type="button" class="btn sm" id="gCancelOld" style="margin-top:10px">Cancel this voucher</button><p class="help" style="margin-top:6px">Only cancel it if the sale was refunded or never went through.</p>`;
+    + editBtn + `<button type="button" class="btn sm" id="gCancelOld" style="margin-top:10px">Cancel this voucher</button><p class="help" style="margin-top:6px">Only cancel it if the sale was refunded or never went through.</p>`;
 }
 $('gResult').addEventListener('click', e => {
   const g = checking; if (!g || e.target.id !== 'gCancelOld') return;
@@ -2359,6 +2378,38 @@ $('gResult').addEventListener('click', e => {
     save(); renderGiftCheck(); renderGifts();
     toast(`Gift voucher ${g.code} cancelled. Its code won't be used again.`, 'warn');
   });
+});
+
+/* edit a gift voucher's details (not its code: that comes from the provider's batch) */
+let giftEditing = null;
+const ymd = ts => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+function openGiftEdit(id){
+  const g = state.gifts.find(x => x.id === id); if (!g) return;
+  giftEditing = g;
+  $('gEditTitle').textContent = `Edit gift voucher ${g.code}`;
+  $('geAmount').value = g.amount ?? '';
+  const pays = ['Card', 'Cash', 'Comp']; if (!pays.includes(g.pay || '')) pays.push(g.pay || '');
+  $('gePay').innerHTML = pays.map(p => `<option value="${esc(p)}">${p ? esc(p) : 'Not recorded'}</option>`).join('');
+  $('gePay').value = g.pay || '';
+  $('geExpires').value = g.expires ? ymd(g.expires) : '';
+  const staff = !g.by || state.settings.staff.includes(g.by) ? state.settings.staff : [g.by, ...state.settings.staff];
+  $('geBy').innerHTML = (g.by ? '' : '<option value="">Not recorded</option>') + staff.map(s => `<option>${esc(s)}</option>`).join('');
+  $('geBy').value = g.by || '';
+  $('geNote').value = g.note || '';
+  $('giftDlg').showModal(); $('geNote').focus();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-gift-edit]'); if (b) openGiftEdit(b.dataset.giftEdit); });
+['gEditClose', 'gEditCancel'].forEach(id => $(id).addEventListener('click', () => $('giftDlg').close()));
+$('giftEditForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const g = giftEditing; if (!g) return;
+  const amount = parseFloat($('geAmount').value), exp = $('geExpires').value;
+  if (!(amount >= 0)) { toast('Enter the amount.', 'bad'); $('geAmount').focus(); return; }
+  if (!exp) { toast('Pick a valid-until date.', 'bad'); $('geExpires').focus(); return; }
+  const [y, m, d] = exp.split('-').map(Number);
+  Object.assign(g, { amount: cents(amount), pay: $('gePay').value, by: $('geBy').value, note: $('geNote').value.trim(), expires: new Date(y, m - 1, d, 23, 59, 59, 999).getTime() });
+  save(); renderGifts(); if (checking === g) renderGiftCheck();
+  $('giftDlg').close(); toast(`Gift voucher ${g.code} updated.`);
 });
 
 /* the list and tonight's figures */
@@ -2381,8 +2432,8 @@ function renderGifts(){
   $('gkCard').textContent = sum(sold.filter(g => g.pay === 'Card'));
   $('gkCash').textContent = sum(sold.filter(g => g.pay === 'Cash'));
   $('gkCount').textContent = sold.length;
-  $('gTonight').innerHTML = [...state.gifts].filter(g => g.night === n).sort((a,b) => b.at - a.at).map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td class="num">${timeOf(g.at)}</td><td class="mono">${esc(g.code)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td class="deals">${esc(g.note||'')}</td><td>${giftStatus(g)}</td></tr>`).join('')
-    || '<tr><td colspan="7"><div class="empty"><strong>None sold tonight yet</strong><p>Every gift voucher ever sold is under History → Gift vouchers.</p></div></td></tr>';
+  $('gTonight').innerHTML = [...state.gifts].filter(g => g.night === n).sort((a,b) => b.at - a.at).map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td class="num">${timeOf(g.at)}</td><td class="mono">${esc(g.code)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td class="deals">${esc(g.note||'')}</td><td>${giftStatus(g)}</td><td class="r"><button type="button" class="icon-btn" data-gift-edit="${esc(g.id)}" aria-label="Edit gift voucher ${esc(g.code)}" title="Edit">${icon('edit')}</button></td></tr>`).join('')
+    || '<tr><td colspan="8"><div class="empty"><strong>None sold tonight yet</strong><p>Every gift voucher ever sold is under History → Gift vouchers.</p></div></td></tr>';
   if (!$('tab-history').hidden) renderGiftHistory();
 }
 const giftStatus = g => g.cancelled ? '<span class="pill bad">Cancelled</span>' : giftExpired(g) ? '<span class="pill mute">Expired</span>' : '<span class="pill ok">Sold</span>';
@@ -2396,18 +2447,20 @@ function giftHistoryRows(){
 function renderGiftHistory(){
   const rows = giftHistoryRows(), sold = rows.filter(g => !g.cancelled);
   const sum = list => money(list.reduce((s,g) => s + (+g.amount || 0), 0));
-  $('gBody').innerHTML = rows.map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td>${g.night ? niceNight(g.night) : dateText(g.at)}</td><td class="num">${g.imported ? '–' : timeOf(g.at)}</td><td class="mono">${esc(g.code)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td>${g.expires ? dateText(g.expires) : '–'}</td><td class="deals">${esc(g.note||'')}</td><td>${giftStatus(g)}</td></tr>`).join('')
-    || `<tr><td colspan="9"><div class="empty"><strong>${state.gifts.length ? 'Nothing matches' : 'No gift vouchers yet'}</strong><p>${state.gifts.length ? 'Try different dates or a different search.' : 'Sell one on the Gift vouchers page and it shows up here.'}</p></div></td></tr>`;
+  $('gBody').innerHTML = rows.map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td>${g.night ? niceNight(g.night) : dateText(g.at)}</td><td class="num">${g.imported ? '–' : timeOf(g.at)}</td><td class="mono">${esc(g.code)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td>${g.expires ? dateText(g.expires) : '–'}</td><td class="deals">${esc(g.note||'')}</td><td>${giftStatus(g)}</td><td class="r"><button type="button" class="icon-btn" data-gift-edit="${esc(g.id)}" aria-label="Edit gift voucher ${esc(g.code)}" title="Edit">${icon('edit')}</button></td></tr>`).join('')
+    || `<tr><td colspan="10"><div class="empty"><strong>${state.gifts.length ? 'Nothing matches' : 'No gift vouchers yet'}</strong><p>${state.gifts.length ? 'Try different dates or a different search.' : 'Sell one on the Gift vouchers page and it shows up here.'}</p></div></td></tr>`;
   $('gHistSummary').textContent = `${sold.length} sold · card ${sum(sold.filter(g => g.pay === 'Card'))} · cash ${sum(sold.filter(g => g.pay === 'Cash'))}` + (rows.length > sold.length ? ` · ${rows.length - sold.length} cancelled` : '');
   $('gHistTotal').textContent = sum(sold);
 }
 ['gSearch', 'gFrom', 'gTo'].forEach(id => $(id).addEventListener('input', renderGiftHistory));
 $('gTonight').addEventListener('click', e => {   // click a row to open it in "Look up a voucher"
+  if (e.target.closest('[data-gift-edit]')) return;
   const r = e.target.closest('[data-gift]'); if (!r) return;
   $('gCode').value = r.dataset.gift; checking = giftFind(r.dataset.gift); renderGiftCheck();
 });
 $('gAllBtn').addEventListener('click', () => { histView = 'gifts'; history.replaceState(null, '', '#history'); showTab('history'); });
 $('gBody').addEventListener('click', e => {   // click a row to open it in "Look up a voucher" on the Gift vouchers page
+  if (e.target.closest('[data-gift-edit]')) return;
   const r = e.target.closest('[data-gift]'); if (!r) return;
   history.replaceState(null, '', '#gifts'); showTab('gifts');
   $('gCode').value = r.dataset.gift; checking = giftFind(r.dataset.gift); renderGiftCheck();
