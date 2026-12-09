@@ -283,6 +283,28 @@ a.code-chip{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 a.code-chip:hover{border-color:var(--accent,#2b59ff);color:var(--accent,#2b59ff)}
 a.code-chip .ic{width:12px;height:12px}
 
+/* ---------- cash-up ---------- */
+.cu-layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
+@media (max-width:1100px){.cu-layout{grid-template-columns:minmax(0,1fr)}}
+.cu-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line)}
+.cu-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line);font-size:14px}
+.cu-row:last-child{border-bottom:0}
+.cu-row .num{font-weight:600;text-align:right}
+.cu-row.big{padding:14px 20px}
+.cu-row.big .num{font-size:22px;letter-spacing:-.4px}
+.cu-row small{display:block;font-size:12px;color:var(--ink-3);font-weight:400;letter-spacing:0}
+.cu-row .good{color:var(--ok)} .cu-row .warnc{color:var(--warn)} .cu-row .badc{color:var(--bad)}
+.cu-row .mute{color:var(--ink-3)}
+.fields.compact.cu-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cu-more{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.cu-more summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--ink-2)}
+.cu-more .fields{margin-top:14px}
+.cu-blocks{display:grid;gap:8px;margin-top:10px}
+.cu-block{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
+.cu-block b{color:var(--ink);font-weight:600;display:block}
+.f .worked{height:var(--h);display:flex;align-items:center;font-weight:600;font-variant-numeric:tabular-nums}
+#cuBody tr{cursor:pointer}
+#cuBody tr.on td{background:var(--accent-soft)}
 /* ---------- history ---------- */
 .toolbar{display:grid;grid-template-columns:160px 160px minmax(0,1fr) auto auto;gap:12px;align-items:end;padding:16px 20px;border-bottom:1px solid var(--line)}
 @media (max-width:860px){.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar .grow,.toolbar .btn{grid-column:1/-1}}
@@ -485,6 +507,7 @@ td.c,th.c{text-align:center}
       <button class="tab" role="tab" data-tab="tonight" aria-selected="true"><span class="dot itison" aria-hidden="true"></span>Itison<span class="count" id="tabCount" hidden></span></button>
       <button class="tab" role="tab" data-tab="gifts" aria-selected="false"><span class="dot gift" aria-hidden="true"></span>Gift vouchers</button>
       <button class="tab" role="tab" data-tab="close" aria-selected="false">End of shift</button>
+      <button class="tab" role="tab" data-tab="cashup" aria-selected="false">Cash-up</button>
       <button class="tab" role="tab" data-tab="history" aria-selected="false">History</button>
       <button class="tab" role="tab" data-tab="settings" aria-selected="false">Settings</button>
       <button class="tab" role="tab" data-tab="help" aria-selected="false">How to</button>
@@ -624,7 +647,7 @@ td.c,th.c{text-align:center}
             <div class="f full">
               <label for="tillTotal">itison total on the till</label>
               <div class="money"><input class="input num" id="tillTotal" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></div>
-              <p class="help">From the Waiter Mate end-of-day report.</p>
+              <p class="help">From the Maitre'D end-of-day report.</p>
             </div>
             <div class="f full">
               <label for="giftTill">Gift vouchers sold on the till <span style="color:var(--ink-3);font-weight:400">optional</span></label>
@@ -649,13 +672,74 @@ td.c,th.c{text-align:center}
         <div id="checkOut">
           <div class="panel-body">
             <ol class="steps-guide">
-              <li><div><b>Print the end-of-day report</b>Find the itison line on the Waiter Mate report and enter its total.</div></li>
+              <li><div><b>Print the end-of-day report</b>Find the itison line on the Maitre'D report and enter its total.</div></li>
               <li><div><b>Check with itison</b>Voucher Desk fetches each deal's list from itison (or use downloaded files) and flags any voucher that's logged but not redeemed on itison, or redeemed on itison but not logged.</div></li>
               <li><div><b>Run the check</b>The result shows any voucher with a missing step, and it's saved to History.</div></li>
             </ol>
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= CASH-UP ================= -->
+  <section id="tab-cashup" hidden>
+    <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-inbox"/></svg></span>Cash-up</h1><p>Type the figures from the Maitre'D report, the card machine slips and the tips. Voucher Desk does the sums and fills in Excel. Saved on this laptop only.</p></div></div>
+    <div class="cu-layout">
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-head"><h2>Tips</h2><span class="sub">5pm reading and the tips box</span></div>
+          <div class="panel-body"><div class="fields compact cu-four" id="cuTips"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Maitre'D report</h2><span class="sub">The final reading, top to bottom</span></div>
+          <div class="panel-body">
+            <div class="fields compact" id="cuReport"></div>
+            <details class="cu-more" id="cuMoreWrap"><summary>More lines <span id="cuMoreCount"></span></summary><div class="fields compact" id="cuMore"></div></details>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Card machines</h2><span class="sub">On each slip: Total Sales, SALE Amount</span></div>
+          <div class="panel-body"><div class="fields compact" id="cuPdq"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Cash</h2><span class="sub">After making each till up to its float</span></div>
+          <div class="panel-body"><div class="fields compact" id="cuCash"></div></div>
+        </div>
+      </div>
+      <div class="stack cu-side">
+        <div class="panel">
+          <div class="panel-head"><h2>Tonight</h2><span class="sub" id="cuStatus"></span></div>
+          <div class="panel-body cu-top">
+            <div class="f"><label for="cuNight">Night</label><input class="input" type="date" id="cuNight"></div>
+            <div class="f"><label for="cuBy">Cashed up by</label><select class="select" id="cuBy"></select></div>
+          </div>
+          <div id="cuTotals"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>To look at</h2><span class="sub" id="cuCheckCount"></span></div>
+          <div id="cuChecks"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Excel</h2><span class="sub">Numbers only, nothing else changes</span></div>
+          <div class="panel-body">
+            <div class="actions" style="margin-top:0">
+              <button class="btn primary block lg" type="button" id="cuSave">Save the cash-up</button>
+              <button class="btn block" type="button" id="cuFill"><svg class="ic"><use href="#i-copy"/></svg>Copy for the Excel filler</button>
+            </div>
+            <p class="help" style="margin-top:12px">Or paste by hand, one block at a time: click the cell for tonight next to the first line named, then paste.</p>
+            <div class="cu-blocks" id="cuBlocks"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:24px">
+      <div class="panel-head"><h2>Past cash-ups</h2><button class="btn sm" type="button" id="cuCsv"><svg class="ic"><use href="#i-download"/></svg>Download CSV</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Night</th><th class="r">Gross</th><th class="r">Card machines</th><th class="r">Cash</th><th class="r">Overs / unders</th><th class="r">Tips</th><th class="r">Covers</th><th>Cashed up by</th><th>Status</th></tr></thead>
+        <tbody id="cuBody"></tbody>
+      </table></div>
+      <div class="table-foot"><span id="cuSummary"></span><span>Click a night to open it.</span></div>
     </div>
   </section>
 
@@ -962,6 +1046,7 @@ td.c,th.c{text-align:center}
         <a href="#g-gifts">Selling a gift voucher</a>
         <a href="#g-codes">Gift voucher codes running out</a>
         <a href="#g-end">End of the night</a>
+        <a href="#g-cashup">Cashing up</a>
         <a href="#g-history">History</a>
         <a href="#g-settings">For the manager</a>
         <a href="#g-help">Quick fixes</a>
@@ -1062,6 +1147,24 @@ td.c,th.c{text-align:center}
             <tr><td>"Logged but not redeemed on itison"</td><td>Click the code and redeem it on itison.</td></tr>
             <tr><td>"Used at <span class="sister-name">the sister restaurant</span>"</td><td>Tell the manager. It may have been used twice.</td></tr>
           </tbody></table>
+        </div></section>
+
+        <section class="panel" id="g-cashup"><div class="panel-body">
+          <h2>Cashing up</h2>
+          <p>Do this in the office, with the final Maitre'D reading, the six card machine slips and the tips counted. The Excel sheets stay exactly as they are. Voucher Desk only does the sums and types the numbers in for you.</p>
+          <ol class="g-steps">
+            <li><div>Click <span class="ui">Cash-up</span> at the top. Check <b>Night</b> is tonight and choose your name.</div></li>
+            <li><div>Type the tips. <b>Card tips at 5pm</b> is <b>TIPS DUE</b> on the 5pm reading.<small>Card tips at close works itself out.</small></div></li>
+            <li><div>Type the final Maitre'D reading, top to bottom. Each box has the same name as its line on the paper.<small>Leave a box empty if the line isn't on the reading. Covers come from SevenRooms on the iPad, not the reading.</small></div></li>
+            <li><div>For each card machine slip, type the <b>SALE Amount</b> under <b>Total Sales</b>. Add up any <b>REFUND</b> amounts into <b>Refunds</b>.</div></li>
+            <li><div>Type the cash takings.</div></li>
+            <li><div>Look at <b>To look at</b> on the right. Green means all good. Fix anything orange or red first.</div></li>
+            <li><div>Press <span class="ui blue">Save the cash-up</span>.</div></li>
+            <li><div>Open the TAKINGS and DAILY TIPS files in Excel. Press <span class="ui">Copy for the Excel filler</span>, then run <b>Fill Excel</b> from the menu bar.</div></li>
+            <li><div>Fill Excel says what it will fill. Press <span class="ui">Fill</span>, check the sheet, then save it as usual.</div></li>
+          </ol>
+          <div class="g-box tip">No Fill Excel on this laptop? Use the <span class="ui">Copy</span> buttons instead: click tonight's cell on the line it names, then paste. One block at a time.</div>
+          <div class="g-box tip">Cash-ups are saved on this laptop only. They don't go to the other laptops.</div>
         </div></section>
 
         <section class="panel" id="g-history"><div class="panel-body">
@@ -1218,7 +1321,7 @@ function toast(text, kind='ok'){
 }
 
 /* ---------- tabs (hash so a tab can be bookmarked) ---------- */
-const TABS = ['tonight','close','history','gifts','settings','help'];
+const TABS = ['tonight','close','cashup','history','gifts','settings','help'];
 let histView = 'itison';   // History shows itison vouchers or gift vouchers
 function showHistView(v){
   histView = v === 'gifts' ? 'gifts' : 'itison';
@@ -1237,6 +1340,7 @@ function showTab(t){
   if (t === 'history') { showHistView(histView); renderHistory(); }
   if (t === 'settings') renderSettings();
   if (t === 'close') renderItisonSource();
+  if (t === 'cashup') renderCashup();
   if (t === 'gifts') renderGifts();
   if (t === 'help') document.querySelectorAll('.sister-name').forEach(e => e.textContent = sisterName());
   window.scrollTo(0,0);
@@ -1248,7 +1352,7 @@ window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 /* ---------- selects ---------- */
 function fillSelects(){
   const staff = state.settings.staff, last = pref('lastStaff');
-  for (const id of ['staff','closer','gSeller']) {
+  for (const id of ['staff','closer','gSeller','cuBy']) {
     $(id).innerHTML = staff.length ? staff.map(s => `<option>${esc(s)}</option>`).join('') : '<option value="">Add names in Settings</option>';
     if (last && staff.includes(last)) $(id).value = last;
   }
@@ -1783,7 +1887,7 @@ $('runCheck').addEventListener('click', async () => {
   const diff = till == null ? null : Math.round((till - logged)*100)/100;
   const out = [];
 
-  if (diff === null) out.push(resultHTML('warn','Till not checked','Enter the itison total from the Waiter Mate report to compare it with the log.'));
+  if (diff === null) out.push(resultHTML('warn','Till not checked',"Enter the itison total from the Maitre'D report to compare it with the log."));
   else if (diff === 0) out.push(resultHTML('ok','Till matches the log',`${money(logged)} from ${t.length} ${plural(t.length,'voucher')}.`));
   else if (diff < 0) out.push(resultHTML('bad',`Till is ${money(-diff)} short`,'A voucher was probably redeemed but never put through the till. Not ticked as through the till:', t.filter(v => !v.steps.till)));
   else out.push(resultHTML('bad',`Till is ${money(diff)} over`,'Something went through the till as itison without being logged, or went through twice.'));
@@ -1819,6 +1923,195 @@ $('runCheck').addEventListener('click', async () => {
   state.checks = state.checks.filter(c => c.night !== n);
   state.checks.push({ night:n, at:Date.now(), by:$('closer').value, logged, till, diff, missing });
   save();
+});
+
+/* ---------- Cash-up ----------
+   Typed from the Maitre'D report, the six card machine slips and the tips. The sums are the TAKINGS sheet's own.
+   Kept only on this laptop under `voucherDesk.cashup`: never synced, never in the backup file, until the owners agree
+   to keep it online. Excel stays the record: "Copy for the Excel filler" hands the numbers to excel-filler/, and the
+   blocks below it can be pasted by hand. */
+const CU_KEY = 'voucherDesk.cashup';
+const CU_FIELDS = [   // [id, label, group, help]
+  ['amCard', 'Card tips at 5pm', 'tips', 'TIPS DUE on the 5pm reading'],
+  ['amCash', 'Cash tips at 5pm', 'tips', 'Counted from the tips box'],
+  ['pmCash', 'Cash tips at close', 'tips', 'Counted from the tips box'],
+  // The report boxes go in the order the lines are printed on the final reading, named as printed.
+  ['foodNet', 'Food', 'report', 'Total under the items'], ['drinksNet', 'Drinks', 'report', 'Total under the items'],
+  ['charity', 'Misc', 'report', 'The charity £1s'], ['discount', 'Discounts', 'report', 'Lines under VAT, e.g. staff 25%. Add them up'],
+  ['itDisc', 'itison £50 & £100 discount', 'report', 'Only if it is on the reading'], ['tillTotal', 'TOTAL', 'report', 'Checks the lines above'],
+  ['visa', 'Visa', 'report', 'Checks the card slips'], ['mastercard', 'Mastercard', 'report', 'Checks the card slips'],
+  ['amex', 'Amex', 'report', 'On the sheet, not in the sums'], ['giftRedeemed', 'Gift Card', 'report', 'Our gift vouchers spent'],
+  ['tillCash', 'Cash', 'report', 'Checks the sheet\'s sums'], ['pdqTips', 'TIPS DUE', 'report', 'Card tips, whole day'],
+  ['covers', 'Covers', 'report', 'From SevenRooms on the iPad, not the reading'], ['giftSold', 'Gift vouchers sold', 'report', 'From the Gift vouchers page'],
+  ['itRev', 'itison revenue', 'more'], ['paidOut', 'Paid outs', 'more'], ['staffProduce', 'Staff produce paid in', 'more'],
+  ['depositsPaid', 'Deposits paid', 'more'], ['depositRedeemed', 'Deposits redeemed', 'more'], ['comped', 'Vouchers comped', 'more'],
+  ['pdq1', 'PDQ 1', 'pdq'], ['pdq2', 'PDQ 2', 'pdq'], ['pdq3', 'PDQ 3', 'pdq'], ['pdq4', 'PDQ 4', 'pdq'], ['pdq5', 'PDQ 5', 'pdq'], ['pdq6', 'PDQ 6', 'pdq'],
+  ['pdqRefund', 'Refunds', 'pdq', 'REFUND Amount on all six, added up'],
+  ['cash', 'Cash takings', 'cash', 'What is left once each till is back to its float']
+];
+const CU_LABEL = Object.fromEntries(CU_FIELDS.map(f => [f[0], f[1]]));
+const CU_PDQ = ['pdq1','pdq2','pdq3','pdq4','pdq5','pdq6'];
+const CU_NEEDED = ['amCard','foodNet','drinksNet','pdqTips','cash'];
+const CU_CHECK_ONLY = ['tillTotal','visa','mastercard','tillCash'];   // only for checks: not on the sheet
+// Typed lines of the TAKINGS sheet that sit next to each other, top to bottom, so each block is one safe paste.
+const CU_BLOCKS = [
+  { name: 'Food and drinks', first: 'WS 1 FOOD NET', ids: ['foodNet','drinksNet'] },
+  { name: 'Discounts', first: 'WS 1 Discount', ids: ['discount','itDisc'] },
+  { name: 'Charity to deposits', first: 'Charity £1', ids: ['charity','giftSold','staffProduce','depositsPaid','paidOut','itRev', ...CU_PDQ, 'pdqRefund','pdqTips','amex','comped','giftRedeemed','depositRedeemed'] },
+  { name: 'Cash lodgement', first: 'WS1 CASH LODGEMENT', ids: ['cash'] },
+  { name: 'Covers', first: 'COVERS', ids: ['covers'] }
+];
+
+function cuLoad(){ try { const d = JSON.parse(localStorage.getItem(CU_KEY)); if (d && d.nights) return d; } catch(e){} return { v: 1, nights: {} }; }
+let cu = cuLoad(), cuOn = null;   // cuOn: the night on screen
+function cuStore(){ try { localStorage.setItem(CU_KEY, JSON.stringify(cu)); } catch(e){ toast("Couldn't save the cash-up on this laptop.", 'bad'); } }
+const cuRec = n => cu.nights[n] || { f: {}, by: '', at: 0, saved: 0 };
+const cuNum = x => { if (x == null || String(x).trim() === '') return null; const n = parseFloat(x); return isFinite(n) ? n : null; };
+const weekEnding = n => { const [y,m,d] = n.split('-').map(Number); const t = new Date(y, m-1, d); t.setDate(t.getDate() + (7 - t.getDay()) % 7); return pad(t.getDate()) + '.' + pad(t.getMonth()+1) + '.' + String(t.getFullYear()).slice(2); };
+const signed = n => (n < 0 ? '−' : '') + Math.abs(n).toFixed(2);
+
+function cuCalc(f){
+  const v = k => cuNum(f[k]), z = k => cuNum(f[k]) || 0;
+  const gross = cents(z('foodNet')*1.2 - z('discount') - z('itDisc') + z('drinksNet')*1.2);
+  const pdqTotal = cents(CU_PDQ.reduce((s,k) => s + z(k), 0));
+  const expected = cents(gross + z('charity') + z('giftSold') + z('staffProduce') + z('depositsPaid') - z('paidOut') - z('itRev')
+    - pdqTotal + z('pdqRefund') + z('pdqTips') - z('comped') - z('giftRedeemed') - z('depositRedeemed'));   // WS1 DAILY SUB TOTAL
+  const sheet = v('cash') == null ? null : cents(expected - v('cash'));   // WS1 OVERS UNDERS: minus means more cash than expected
+  const pmCard = v('pdqTips') == null || v('amCard') == null ? null : cents(v('pdqTips') - v('amCard'));
+  const tips = cents(z('amCash') + z('pmCash') + z('pdqTips'));
+  const missing = CU_NEEDED.filter(k => v(k) == null).concat(CU_PDQ.every(k => v(k) == null) ? ['pdq'] : []);
+  return { v, gross, pdqTotal, expected, sheet, over: sheet == null ? null : -sheet, pmCard, tips, covers: v('covers'), avg: v('covers') ? gross / v('covers') : null, missing };
+}
+const overText = o => o == null ? '–' : o === 0 ? 'Spot on' : money(Math.abs(o)) + (o > 0 ? ' over' : ' under');
+const overCls = o => o == null ? 'mute' : Math.abs(o) < 5 ? 'good' : Math.abs(o) < 20 ? 'warnc' : 'badc';
+
+function cuFieldHTML([id, label, , help]){
+  const isCount = id === 'covers';
+  const input = `<input class="input num" id="cu-${id}" data-cu="${id}" type="number" step="${isCount ? 1 : 0.01}" min="0" inputmode="decimal" placeholder="${isCount ? '0' : '0.00'}" autocomplete="off">`;
+  return `<div class="f"><label for="cu-${id}">${esc(label)}</label>${isCount ? input : `<div class="money">${input}</div>`}${help ? `<p class="help">${esc(help)}</p>` : ''}</div>`;
+}
+function renderCashup(){
+  if (!cuOn) cuOn = tonight();
+  $('cuNight').value = cuOn;
+  const put = (box, group) => $(box).innerHTML = CU_FIELDS.filter(f => f[2] === group).map(cuFieldHTML).join('');
+  put('cuTips', 'tips'); put('cuReport', 'report'); put('cuMore', 'more'); put('cuPdq', 'pdq'); put('cuCash', 'cash');
+  $('cuTips').insertAdjacentHTML('beforeend', `<div class="f"><span class="lbl">Card tips at close</span><div class="worked num" id="cuPmCard">–</div><p class="help">Whole day less 5pm</p></div>`);
+  const r = cuRec(cuOn);
+  document.querySelectorAll('[data-cu]').forEach(i => i.value = r.f[i.dataset.cu] ?? '');
+  if (r.by && [...$('cuBy').options].some(o => o.value === r.by)) $('cuBy').value = r.by;
+  const moreUsed = CU_FIELDS.filter(f => f[2] === 'more' && cuNum(r.f[f[0]]) != null).length;
+  $('cuMoreWrap').open = moreUsed > 0;
+  renderCuSide(); renderCuPast();
+}
+function renderCuSide(){
+  const r = cuRec(cuOn), c = cuCalc(r.f);
+  $('cuStatus').textContent = r.saved ? (r.at > r.saved ? 'Changed since it was saved' : 'Saved ' + niceNight(nightOf(r.saved)) + ' ' + timeOf(r.saved)) : r.at ? 'Not saved yet' : niceNight(cuOn);
+  $('cuPmCard').textContent = c.pmCard == null ? '–' : money(c.pmCard);
+  $('cuMoreCount').textContent = '(itison revenue, paid outs, staff produce, deposits, comps)';
+  const row = (label, val, cls = '', sub = '', big = false) => `<div class="cu-row${big ? ' big' : ''}"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><span class="num ${cls}">${val}</span></div>`;
+  const has = c.v('foodNet') != null || c.v('drinksNet') != null;
+  $('cuTotals').innerHTML =
+    row('Gross takings', has ? money(c.gross) : '–', has ? '' : 'mute', c.avg ? `Average spend ${money(c.avg)} · ${c.covers} covers` : '', true) +
+    row('Card machines', c.pdqTotal ? money(c.pdqTotal) : '–', c.pdqTotal ? '' : 'mute') +
+    row('Cash the till expects', has ? money(c.expected) : '–', has ? '' : 'mute', 'WS1 daily sub total') +
+    row('Cash counted', c.v('cash') == null ? '–' : money(c.v('cash')), c.v('cash') == null ? 'mute' : '') +
+    row('Overs / unders', overText(c.over), overCls(c.over), c.sheet == null ? '' : `${signed(c.sheet)} on the sheet`, true) +
+    row('Tips today', c.tips ? money(c.tips) : '–', c.tips ? '' : 'mute', 'Cash and card, AM and PM');
+
+  const out = [];
+  if (c.missing.length) out.push(resultHTML('warn', 'Still to fill in', esc(c.missing.map(k => k === 'pdq' ? 'the card machines' : CU_LABEL[k]).join(', ')) + '.'));
+  if (c.pmCard != null && c.pmCard < 0) out.push(resultHTML('bad', 'Card tips at 5pm are more than the whole day', 'One of the two card tips figures is typed wrong.'));
+  // Maitre'D's own figures, typed only to catch a mistyped line.
+  const tt = c.v('tillTotal');
+  if (tt != null && has) {
+    const d = cents(c.gross + (c.v('charity') || 0) - tt);   // rounding on the reading makes a few pence
+    out.push(Math.abs(d) <= 0.25 ? resultHTML('ok', 'The lines add up to the TOTAL', 'Food, Drinks, Misc and Discounts match the reading.')
+      : resultHTML('warn', `The lines are ${money(Math.abs(d))} ${d < 0 ? 'short of' : 'more than'} the TOTAL`, 'Check Food, Drinks, Misc and Discounts against the reading.'));
+  }
+  const cards = ['visa','mastercard','amex'].some(k => c.v(k) != null) ? cents(['visa','mastercard','amex'].reduce((s,k) => s + (c.v(k) || 0), 0)) : null;
+  if (cards != null && c.pdqTotal) {
+    const d = cents(c.pdqTotal - cards), dr = cents(c.pdqTotal - (c.v('pdqRefund') || 0) - cards);
+    out.push(d === 0 || dr === 0 ? resultHTML('ok', 'The slips match the reading', `${money(cards)} on Visa, Mastercard and Amex${dr === 0 && d !== 0 ? ', once the refunds are taken off' : ''}.`)
+      : resultHTML('warn', `The slips are ${money(Math.min(Math.abs(d), Math.abs(dr)))} ${(Math.abs(dr) < Math.abs(d) ? dr : d) < 0 ? 'short of' : 'more than'} the reading`, `Visa, Mastercard and Amex come to ${money(cards)}. A slip is probably typed wrong.`));
+  }
+  const tc = c.v('tillCash');
+  if (tc != null && has && c.pdqTotal) {
+    const d = cents(c.expected - tc);
+    out.push(Math.abs(d) <= 1 ? resultHTML('ok', "The sheet's sums match Maitre'D", `Both expect about ${money(tc)} cash.`)
+      : resultHTML('warn', `The sheet's sums are ${money(Math.abs(d))} away from Maitre'D's Cash`, `Maitre'D expects ${money(tc)} cash, the sheet ${c.expected < 0 ? '−' : ''}${money(Math.abs(c.expected))}. Often a line or slip typed wrong. Deposits or gift voucher sales can also explain it.`));
+  }
+  // Which itison line the logged vouchers end up on isn't settled yet, so either one matching counts.
+  const logged = cents(live().filter(v => v.night === cuOn).reduce((s,v) => s + v.value, 0)), itD = c.v('itDisc'), itR = c.v('itRev');
+  if (logged && itD == null && itR == null) out.push(resultHTML('warn', 'No itison line typed', `Voucher Desk logged ${money(logged)} of itison vouchers tonight. Look for the itison line on the reading.`));
+  if ((itD != null || itR != null) && (logged || itD || itR)) {
+    const hit = [[itD, 'itison £50 & £100 discount'], [itR, 'itison revenue']].find(([x]) => x != null && cents(x - logged) === 0);
+    out.push(hit ? resultHTML('ok', 'itison matches Voucher Desk', `${money(logged)} logged on the Itison page, the same as ${esc(hit[1])}.`)
+      : resultHTML('warn', 'itison differs from Voucher Desk', `Voucher Desk logged ${money(logged)}. The report says ${[[itD, 'discount'], [itR, 'revenue']].filter(([x]) => x != null).map(([x, n]) => `${money(x)} (${n})`).join(' and ')}. Check it on the End of shift page.`));
+  }
+  const gifts = cents(state.gifts.filter(g => g.night === cuOn && !g.cancelled).reduce((s,g) => s + g.amount, 0)), gs = c.v('giftSold');
+  if (gifts && gs == null) out.push(resultHTML('warn', 'Gift voucher sales not typed', `Voucher Desk sold ${money(gifts)} of gift vouchers tonight. Type it in Gift vouchers sold.`));
+  if (gs != null && (gifts || gs)) out.push(cents(gs - gifts) === 0 ? resultHTML('ok', 'Gift voucher sales match Voucher Desk', money(gifts) + ' sold on the Gift vouchers page.')
+    : resultHTML('warn', 'Gift voucher sales differ from Voucher Desk', `The report says ${money(gs)}, Voucher Desk sold ${money(gifts)}.`));
+  if (!c.missing.length && c.over != null) {
+    const a = Math.abs(c.over);
+    out.push(a < 5 ? resultHTML('ok', a === 0 ? 'Cash is spot on' : `Cash is ${overText(c.over)}`, 'Within £5.')
+      : resultHTML(a < 20 ? 'warn' : 'bad', `Cash is ${overText(c.over)}`, 'Check the slips and the report lines above before counting again.'));
+  }
+  const n = out.filter(h => !h.includes('result ok')).length;
+  $('cuCheckCount').textContent = n ? n + ' ' + plural(n, 'thing') : out.length ? 'All clear' : '';
+  $('cuChecks').innerHTML = out.join('') || '<div class="panel-body"><p class="help" style="margin:0">Checks show here as you type.</p></div>';
+
+  $('cuBlocks').innerHTML = CU_BLOCKS.map((b, i) => `<div class="cu-block"><span><b>${b.name}</b>Starts at ${esc(b.first)} · ${b.ids.length} ${plural(b.ids.length, 'line')}</span><button class="btn sm" type="button" data-cublock="${i}"><svg class="ic"><use href="#i-copy"/></svg>Copy</button></div>`).join('')
+    + `<div class="cu-block"><span><b>Tips sheet</b>Tonight's row, in the cash AM cell · 4 cells</span><button class="btn sm" type="button" data-cublock="tips"><svg class="ic"><use href="#i-copy"/></svg>Copy</button></div>`;
+}
+const cuCell = x => { const n = cuNum(x); return n == null ? '' : String(n); };
+function cuTipsRow(f){ const c = cuCalc(f); return [f.amCash, f.pmCash, f.amCard, c.pmCard].map(cuCell); }
+function renderCuPast(){
+  const nights = Object.keys(cu.nights).sort().reverse();
+  $('cuBody').innerHTML = nights.map(n => {
+    const r = cu.nights[n], c = cuCalc(r.f);
+    return `<tr data-cunight="${n}" class="${n === cuOn ? 'on' : ''}"><td>${niceNight(n)}</td><td class="r">${money(c.gross)}</td><td class="r">${money(c.pdqTotal)}</td><td class="r">${c.v('cash') == null ? '–' : money(c.v('cash'))}</td>
+      <td class="r ${c.over == null ? '' : Math.abs(c.over) < 5 ? 'yes' : 'no'}">${overText(c.over)}</td><td class="r">${money(c.tips)}</td><td class="r">${c.covers ?? '–'}</td><td>${esc(r.by || '–')}</td>
+      <td>${r.saved && r.at <= r.saved ? '<span class="pill ok">Saved</span>' : '<span class="pill mute">Not saved</span>'}</td></tr>`;
+  }).join('') || '<tr><td colspan="9" class="help">No cash-ups yet.</td></tr>';
+  $('cuSummary').textContent = nights.length ? `${nights.length} ${plural(nights.length, 'night')} on this laptop` : '';
+}
+document.addEventListener('input', e => {
+  const id = e.target.dataset && e.target.dataset.cu; if (!id) return;
+  const r = cu.nights[cuOn] = cuRec(cuOn);
+  r.f[id] = e.target.value; r.at = Date.now(); if (!r.by) r.by = $('cuBy').value;
+  cuStore(); renderCuSide(); renderCuPast();
+});
+$('cuBy').addEventListener('change', () => { const r = cu.nights[cuOn] = cuRec(cuOn); r.by = $('cuBy').value; pref('lastStaff', r.by); cuStore(); renderCuPast(); });
+$('cuNight').addEventListener('change', () => { if ($('cuNight').value) { cuOn = $('cuNight').value; renderCashup(); } });
+$('cuBody').addEventListener('click', e => { const tr = e.target.closest('[data-cunight]'); if (tr) { cuOn = tr.dataset.cunight; renderCashup(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+$('cuSave').addEventListener('click', () => {
+  const r = cu.nights[cuOn] = cuRec(cuOn), c = cuCalc(r.f);
+  if (!Object.values(r.f).some(x => cuNum(x) != null)) { toast('Nothing typed for this night yet.', 'warn'); return; }
+  r.by = $('cuBy').value; r.saved = r.at = Date.now(); cuStore(); renderCuSide(); renderCuPast();
+  toast(c.missing.length ? 'Saved, but some lines are still empty.' : 'Cash-up saved. Now fill in Excel.', c.missing.length ? 'warn' : 'ok');
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-cublock]'); if (!b) return;
+  const f = cuRec(cuOn).f;
+  if (b.dataset.cublock === 'tips') copyText(cuTipsRow(f).join('\t'), 'Tips row');
+  else { const blk = CU_BLOCKS[+b.dataset.cublock]; copyText(blk.ids.map(k => cuCell(f[k])).join('\n'), blk.name); }
+});
+$('cuFill').addEventListener('click', () => {
+  const r = cuRec(cuOn), c = cuCalc(r.f), [y,m,d] = cuOn.split('-').map(Number);
+  const values = {}; CU_FIELDS.forEach(([k]) => { const n = cuNum(r.f[k]); if (n != null && !CU_CHECK_ONLY.includes(k)) values[k] = n; });
+  if (!Object.keys(values).length) { toast('Nothing typed for this night yet.', 'warn'); return; }
+  const t = cuTipsRow(r.f).map(cuNum);
+  copyText(JSON.stringify({ kind: 'voucher-desk-cashup', v: 1, night: cuOn, weekEnding: weekEnding(cuOn), weekday: new Date(y, m-1, d).getDay(),
+    values, tips: { amCash: t[0], pmCash: t[1], amCard: t[2], pmCard: t[3] }, sheetOvers: c.sheet }), 'Cash-up for Excel');
+});
+$('cuCsv').addEventListener('click', () => {
+  const ids = CU_FIELDS.map(f => f[0]);
+  const head = ['Night', 'Cashed up by', 'Saved', ...ids.map(k => CU_LABEL[k]), 'Card tips at close', 'Gross', 'Card machines', 'Cash expected', 'Overs/unders on the sheet', 'Tips'];
+  const rows = Object.keys(cu.nights).sort().map(n => { const r = cu.nights[n], c = cuCalc(r.f);
+    return [n, r.by, r.saved ? new Date(r.saved).toISOString() : '', ...ids.map(k => cuCell(r.f[k])), c.pmCard ?? '', c.gross, c.pdqTotal, c.expected, c.sheet ?? '', c.tips]; });
+  const cell = x => /[",\n]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : String(x);
+  download('cash-ups.csv', [head, ...rows].map(r => r.map(cell).join(',')).join('\n'), 'text/csv');
 });
 
 /* ---------- History: check past nights against itison ---------- */

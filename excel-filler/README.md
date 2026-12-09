@@ -1,0 +1,51 @@
+# Fill Excel (Mac)
+
+Types the night's cash-up from Voucher Desk into the TAKINGS and DAILY TIPS spreadsheets, so nobody types it twice.
+Excel does the typing itself, so the files stay exactly as they are: numbers go into empty cells only, formulas are never touched, and nothing is saved until you save.
+
+## Setting it up (once per laptop)
+
+1. Open the **Shortcuts** app. Go to **Shortcuts → Settings → Advanced** and tick **Allow Running Scripts**.
+2. Press **+** to make a new shortcut. Name it **Fill Excel**.
+3. Search the actions for **Run JavaScript for Mac Automation** and add it.
+4. Delete the example code in the box. Open `Fill Excel.js` from this folder, copy all of it and paste it in.
+5. Open the shortcut's details (the **i** button) and turn on **Pin in Menu Bar**.
+
+The first time it runs, the Mac asks whether Shortcuts may control Microsoft Excel. Press **OK**.
+
+If Shortcuts isn't allowed on the laptop, use **Script Editor**:
+1. Make a new script and set the language to **JavaScript** (top left).
+2. Paste in `Fill Excel.js`.
+3. Use **File → Export…**, set File Format to **Application**, and save it as **Fill Excel** on the Desktop.
+
+## Every night
+
+1. In Voucher Desk, finish the **Cash-up** page and press **Save the cash-up**.
+2. Open the TAKINGS and DAILY TIPS files in Excel as usual. Make the week's tab first if it's a new week.
+3. In Voucher Desk, press **Copy for the Excel filler**.
+4. Run **Fill Excel** from the menu bar.
+5. It says which tabs and how many cells it will fill, and anything it left alone. Press **Fill**.
+6. It checks that the sheet's own overs/unders matches Voucher Desk's. Look over the sheet, then save as usual (⌘S).
+
+## What it will never do
+
+- Write over a number that's already there. It lists those cells and leaves them alone.
+- Touch a cell with a formula.
+- Save the file. If anything looks wrong, close the file without saving.
+- Run on its own. It only runs when you start it, and only with what you copied from Voucher Desk.
+
+## How it finds the cells
+
+- **The tab:** the week-ending date, like `13.12.26`.
+- **TAKINGS:** the day's column comes from the day names at the top (MON, TUES…). Each line is found by its name in column B, like "LESS PDQ 4" or "AMEX". A new row won't confuse it.
+- **DAILY TIPS:** the day's row comes from the day names in column B. Cash AM, cash PM, card AM and card PM go under the CASH and CARD headings.
+
+## Testing a change to it
+
+Only ever on copies of the files, never the real ones:
+
+```
+osascript -l JavaScript "Fill Excel.js" cash-up.json -test
+```
+
+The second argument limits it to open workbooks whose name contains that text, such as `takings-test.xlsx` and `tips-test.xlsx`. Without the clipboard, `cash-up.json` is what "Copy for the Excel filler" would have copied.

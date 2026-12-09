@@ -23,10 +23,14 @@ Deploy previews use a separate test store, so trying a change never touches the 
 History → Download as spreadsheet gives managers a CSV that opens in Excel.
 
 ## How the end of shift check works
-- Compares the logged total against the itison total on the Waiter Mate end-of-day report.
+- Compares the logged total against the itison total on the Maitre'D end-of-day report.
 - Optional: paste the itison Hub's redemptions list (select all, copy, paste). Every logged code is searched for in that text, whatever its layout, and any code that's missing gets flagged.
 
+## Cash-up
+The **Cash-up** tab is where the supervisor types the night's figures: the final Maitre'D reading, the six card machine slips and the tips. Voucher Desk does the sums the TAKINGS sheet does, checks them against its own itison and gift voucher records, and shows overs/unders as you type.
+The Excel sheets stay the record and don't change. `excel-filler/` has a small Mac script that has Excel type the numbers into the open TAKINGS and DAILY TIPS files (see its README). Cash-ups are saved on that laptop only. They aren't synced or put in the backup file.
+
 ## Limits
-- itison and Waiter Mate don't offer public APIs, so nothing is pulled from them automatically. Ask the itison account manager about a CSV export or API.
+- itison and Maitre'D don't offer public APIs, so nothing is pulled from them automatically. Ask the itison account manager about a CSV export or API.
 - Without sync, one laptop only: a second device would have its own separate log. With sync, gift vouchers can only be sold while the laptop is online.
 - A "night" runs from 5am to 5am, so a 1am close still counts as the night before.
