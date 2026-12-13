@@ -2043,17 +2043,26 @@ function renderCuSide(){
   }
   const CARD_LINES = ['visa','mastercard','amex','offline'];
   const cards = CARD_LINES.some(k => c.v(k) != null) ? cents(CARD_LINES.reduce((s,k) => s + (c.v(k) || 0), 0)) : null;
-  if (cards != null && c.pdqTotal) {
-    const d = cents(c.pdqTotal - cards), dr = cents(c.pdqTotal - (c.v('pdqRefund') || 0) - cards), dd = Math.abs(dr) < Math.abs(d) ? dr : d;
-    const hint = cuGapHint(c, dd, true);
-    out.push(d === 0 || dr === 0 ? resultHTML('ok', 'The slips match the reading', `${money(cards)} on Visa, Mastercard, Amex and Offline Card${dr === 0 && d !== 0 ? ', once the refunds are taken off' : ''}.`)
-      : resultHTML('warn', `The slips are ${money(Math.abs(dd))} ${dd < 0 ? 'short of' : 'more than'} the reading`, `Visa, Mastercard, Amex and Offline Card come to ${money(cards)}. ${hint || 'A slip is probably typed wrong.'}`));
-  }
   const tc = c.v('tillCash');
-  if (tc != null && has && c.pdqTotal) {
-    const d = cents(c.expected - tc);
-    out.push(Math.abs(d) <= 1 ? resultHTML('ok', "The sheet's sums match Maitre'D", `Both expect about ${money(tc)} cash.`)
-      : resultHTML('warn', `The sheet's sums are ${money(Math.abs(d))} away from Maitre'D's Cash`, `Maitre'D expects ${money(tc)} cash, the sheet ${c.expected < 0 ? '−' : ''}${money(Math.abs(c.expected))}. ${cuGapHint(c, d, false) || 'Often a line or slip typed wrong. Deposits or gift voucher sales can also explain it.'}`));
+  let slipGap = null, slipOk = false, viaRefund = false;
+  if (cards != null && c.pdqTotal) {
+    const d = cents(c.pdqTotal - cards), dr = cents(c.pdqTotal - (c.v('pdqRefund') || 0) - cards);
+    slipOk = d === 0 || dr === 0; viaRefund = d !== 0 && dr === 0; slipGap = Math.abs(dr) < Math.abs(d) ? dr : d;
+  }
+  const cashGap = tc != null && has && c.pdqTotal ? cents(c.expected - tc) : null;
+  // The same gap both ways (slips over the reading, Maitre'D's Cash too high by as much) means a payment was put through the
+  // till as the wrong kind: Excel goes by the slips, so the sheet is still right.
+  const mirrored = !slipOk && slipGap != null && cashGap != null && Math.abs(slipGap) >= 1 && Math.abs(slipGap + cashGap) <= 0.5;
+  const mirrorHint = !mirrored ? '' : slipGap > 0
+    ? `Maitre'D's Cash is about ${money(Math.abs(slipGap))} too high as well, so about ${money(Math.abs(slipGap))} was probably paid by card but put through the till as cash. If so, the sheet is right.`
+    : `Maitre'D's Cash is about ${money(Math.abs(slipGap))} too low as well, so about ${money(Math.abs(slipGap))} was probably paid in cash but put through the till as card. If so, the sheet is right.`;
+  if (slipGap != null) {
+    out.push(slipOk ? resultHTML('ok', 'The slips match the reading', `${money(cards)} on Visa, Mastercard, Amex and Offline Card${viaRefund ? ', once the refunds are taken off' : ''}.`)
+      : resultHTML('warn', `The slips are ${money(Math.abs(slipGap))} ${slipGap < 0 ? 'short of' : 'more than'} the reading`, `Visa, Mastercard, Amex and Offline Card come to ${money(cards)}. ${cuGapHint(c, slipGap, true) || mirrorHint || 'A slip is probably typed wrong.'}`));
+  }
+  if (cashGap != null) {
+    out.push(Math.abs(cashGap) <= 1 ? resultHTML('ok', "The sheet's sums match Maitre'D", `Both expect about ${money(tc)} cash.`)
+      : resultHTML('warn', `The sheet's sums are ${money(Math.abs(cashGap))} away from Maitre'D's Cash`, `Maitre'D expects ${money(tc)} cash, the sheet ${c.expected < 0 ? '−' : ''}${money(Math.abs(c.expected))}. ${cuGapHint(c, cashGap, false) || (mirrored ? 'The slips are out by the same amount: see above.' : 'Often a line or slip typed wrong. Deposits or gift voucher sales can also explain it.')}`));
   }
   // Which itison line the logged vouchers end up on isn't settled yet, so either one matching counts.
   const logged = cents(live().filter(v => v.night === cuOn).reduce((s,v) => s + v.value, 0)), itD = c.v('itDisc'), itR = c.v('itRev');
@@ -2065,7 +2074,7 @@ function renderCuSide(){
   }
   const gifts = cents(state.gifts.filter(g => g.night === cuOn && !g.cancelled).reduce((s,g) => s + g.amount, 0)), gs = c.v('giftSold');
   if (gifts && gs == null) out.push(resultHTML('warn', 'Gift voucher sales not typed', `Voucher Desk sold ${money(gifts)} of gift vouchers tonight. Type it in GIFT CERTIFICATE.`));
-  if (gs != null && (gifts || gs)) out.push(cents(gs - gifts) === 0 ? resultHTML('ok', 'Gift voucher sales match Voucher Desk', money(gifts) + ' sold on the Gift vouchers page.')
+  if (gs != null && (gifts || gs) && state.gifts.length) out.push(cents(gs - gifts) === 0 ? resultHTML('ok', 'Gift voucher sales match Voucher Desk', money(gifts) + ' sold on the Gift vouchers page.')
     : resultHTML('warn', 'Gift voucher sales differ from Voucher Desk', `The report says ${money(gs)}, Voucher Desk sold ${money(gifts)}.`));
   if (!c.missing.length && c.over != null) {
     const a = Math.abs(c.over);
