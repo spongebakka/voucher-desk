@@ -9,9 +9,12 @@ Excel does the typing itself, so the files stay exactly as they are: numbers go 
 2. Press **+** to make a new shortcut. Name it **Fill Excel**.
 3. Search the actions for **Run JavaScript for Mac Automation** and add it.
 4. Delete the example code in the box. Open `Fill Excel.js` from this folder, copy all of it and paste it in.
-5. Open the shortcut's details (the **i** button) and turn on **Pin in Menu Bar**.
+5. Open the shortcut's details (the **i** button) and check **Show in Spotlight** is on. Optional: **Add Keyboard Shortcut** (e.g. ⌃⌥⌘F). Some Macs also offer **Pin in Menu Bar** there; newer ones don't.
+6. Close the window. It saves itself.
 
 The first time it runs, the Mac asks whether Shortcuts may control Microsoft Excel. Press **OK**.
+
+When `Fill Excel.js` changes, paste the new version into the shortcut's code box (⌘A, then paste).
 
 If Shortcuts isn't allowed on the laptop, use **Script Editor**:
 1. Make a new script and set the language to **JavaScript** (top left).
@@ -23,7 +26,7 @@ If Shortcuts isn't allowed on the laptop, use **Script Editor**:
 1. In Voucher Desk, finish the **Cash-up** page and press **Save the cash-up**.
 2. Open the TAKINGS and DAILY TIPS files in Excel as usual. Make the week's tab first if it's a new week.
 3. In Voucher Desk, press **Copy for the Excel filler**.
-4. Run **Fill Excel** from the menu bar.
+4. Press **⌘ Space**, type **Fill Excel** and press **Enter** (or use its keyboard shortcut).
 5. It says which tabs and how many cells it will fill, and anything it left alone. Press **Fill**.
 6. It checks that the sheet's own overs/unders matches Voucher Desk's. Look over the sheet, then save as usual (⌘S).
 
