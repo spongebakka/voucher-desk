@@ -55,12 +55,13 @@ function run(argv) {
   }
 
   const plan = [], problems = [], missing = [];
+  let same = 0;   // cells that already hold Voucher Desk's number
   const cellNow = (ws, addr) => { const r = ws.ranges[addr]; return { formula: String(r.formula() == null ? '' : r.formula()), value: r.value() }; };
   const want = (book, addr, val, what) => {
     const now = cellNow(book.ws, addr);
     if (now.formula.startsWith('=')) { problems.push(`${what}: ${addr} has a formula, left alone`); return; }
     const empty = now.value === '' || now.value == null;
-    if (!empty && Math.abs(Number(now.value) - val) < 0.005) return;   // already there
+    if (!empty && Math.abs(Number(now.value) - val) < 0.005) { same++; return; }   // already there
     if (!empty) { problems.push(`${what}: ${addr} already says ${now.value}, Voucher Desk says ${val}`); return; }
     plan.push({ book, addr, val, what });
   };
@@ -112,7 +113,7 @@ function run(argv) {
 
   // 5. Check with the person, then fill.
   const where = [takings && `TAKINGS, tab ${takings.name}`, tips && `DAILY TIPS, tab ${tips.name}`].filter(Boolean).join('\n');
-  let msg = `Fill ${day.toLowerCase()} ${nice}?\n\n${where}\n\n${plan.length} empty ${plan.length === 1 ? 'cell' : 'cells'} to fill.`;
+  let msg = `Fill ${day.toLowerCase()} ${nice}?\n\n${where}\n\n${plan.length} empty ${plan.length === 1 ? 'cell' : 'cells'} to fill.${same ? `\n${same} ${same === 1 ? 'cell already says' : 'cells already say'} the same as Voucher Desk.` : ''}`;
   if (!takings) msg += '\n\nThe TAKINGS file isn\'t open, so only tips will be filled.';
   if (!tips) msg += '\n\nThe DAILY TIPS file isn\'t open, so only takings will be filled.';
   if (missing.length) msg += `\n\nLines not found in the sheet: ${missing.join(', ')}.`;
