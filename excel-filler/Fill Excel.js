@@ -126,10 +126,13 @@ function run(argv) {
   // 6. Excel's own overs/unders should match Voucher Desk's.
   let after = `Filled ${plan.length} ${plan.length === 1 ? 'cell' : 'cells'}. Nothing is saved yet: look it over, then save as usual (⌘S).`;
   if (oversAddr && data.sheetOvers != null) {
-    const v = Number(takings.ws.ranges[oversAddr].value());
+    // Excel may not have worked the formulas out yet straight after the typing: ask it to, then give it a moment.
+    try { Excel.calculate(); } catch (e) {}
+    let v = NaN;
+    for (let i = 0; i < 8; i++) { delay(0.5); v = Number(takings.ws.ranges[oversAddr].value()); if (Math.abs(v - data.sheetOvers) < 0.005) break; }
     after += Math.abs(v - data.sheetOvers) < 0.005
       ? `\n\nOvers/unders on the sheet: ${v.toFixed(2)}. Matches Voucher Desk.`
-      : `\n\nCareful: the sheet's overs/unders is ${v.toFixed(2)} but Voucher Desk worked out ${data.sheetOvers.toFixed(2)}. Something on the sheet is different. Check before saving.`;
+      : `\n\nCareful: the sheet's overs/unders (${oversAddr}) is ${v.toFixed(2)} but Voucher Desk worked out ${data.sheetOvers.toFixed(2)}. Something on the sheet is different. Check before saving.`;
   }
   tell(after);
   return 'filled ' + plan.length;
