@@ -1157,8 +1157,8 @@ td.c,th.c{text-align:center}
             <li><div>Type the tips. <b>Card tips at 5pm</b> is <b>TIPS DUE</b> on the 5pm reading.<small>Card tips at close works itself out.</small></div></li>
             <li><div>Type the final Maitre'D reading, top to bottom. Each box has the same name as its line on the paper.<small>Leave a box empty if the line isn't on the reading. Covers come from SevenRooms on the iPad, not the reading.</small></div></li>
             <li><div>For each card machine slip, type the <b>SALE Amount</b> under <b>Total Sales</b>. Add up any <b>REFUND</b> amounts into <b>Refunds</b>.</div></li>
-            <li><div>Type the cash takings.</div></li>
-            <li><div>Look at <b>To look at</b> on the right. Green means all good. Fix anything orange or red first.</div></li>
+            <li><div>Type the cash takings. On the sheet it's <b>WS1 CASH LODGEMENT</b>.</div></li>
+            <li><div>Look at <b>To look at</b> on the right. Green means all good. Fix anything orange or red first.<small>Orange doesn't always mean a typo. If it says a gap is the same as a line, like Staff Produce, the till was told the wrong payment. Excel is still right.</small></div></li>
             <li><div>Press <span class="ui blue">Save the cash-up</span>.</div></li>
             <li><div>Open the TAKINGS and DAILY TIPS files in Excel. Press <span class="ui">Copy for the Excel filler</span>, then run <b>Fill Excel</b> from the menu bar.</div></li>
             <li><div>Fill Excel says what it will fill. Press <span class="ui">Fill</span>, check the sheet, then save it as usual.</div></li>
@@ -1940,19 +1940,21 @@ const CU_FIELDS = [   // [id, label, group, help]
   ['charity', 'Misc', 'report', 'The charity £1s'], ['discount', 'Discounts', 'report', 'Lines under VAT, e.g. staff 25%. Add them up'],
   ['itDisc', 'itison £50 & £100 discount', 'report', 'Only if it is on the reading'], ['tillTotal', 'TOTAL', 'report', 'Checks the lines above'],
   ['visa', 'Visa', 'report', 'Checks the card slips'], ['mastercard', 'Mastercard', 'report', 'Checks the card slips'],
-  ['amex', 'Amex', 'report', 'On the sheet, not in the sums'], ['giftRedeemed', 'Gift Card', 'report', 'Our gift vouchers spent'],
+  ['amex', 'Amex', 'report', 'On the sheet, not in the sums'], ['giftRedeemed', 'Spoonity Gift Card', 'report', 'Our gift vouchers spent'],
+  ['offline', 'Offline Card', 'report', 'The unlinked card machine. Checks the slips'],
+  ['paidOut', 'PAID OUT', 'report', 'All the paid out lines, added up'], ['staffProduce', 'Staff Produce', 'report', 'Staff produce paid in'],
+  ['giftSold', 'GIFT CERTIFICATE', 'report', 'Our gift vouchers sold'],
   ['tillCash', 'Cash', 'report', 'Checks the sheet\'s sums'], ['pdqTips', 'TIPS DUE', 'report', 'Card tips, whole day'],
-  ['covers', 'Covers', 'report', 'From SevenRooms on the iPad, not the reading'], ['giftSold', 'Gift vouchers sold', 'report', 'From the Gift vouchers page'],
-  ['itRev', 'itison revenue', 'more'], ['paidOut', 'Paid outs', 'more'], ['staffProduce', 'Staff produce paid in', 'more'],
-  ['depositsPaid', 'Deposits paid', 'more'], ['depositRedeemed', 'Deposits redeemed', 'more'], ['comped', 'Vouchers comped', 'more'],
+  ['covers', 'Covers', 'report', 'From SevenRooms on the iPad, not the reading'],
+  ['itRev', 'itison revenue', 'more'], ['depositsPaid', 'Deposits paid', 'more'], ['depositRedeemed', 'Deposits redeemed', 'more'], ['comped', 'Vouchers comped', 'more'],
   ['pdq1', 'PDQ 1', 'pdq'], ['pdq2', 'PDQ 2', 'pdq'], ['pdq3', 'PDQ 3', 'pdq'], ['pdq4', 'PDQ 4', 'pdq'], ['pdq5', 'PDQ 5', 'pdq'], ['pdq6', 'PDQ 6', 'pdq'],
   ['pdqRefund', 'Refunds', 'pdq', 'REFUND Amount on all six, added up'],
-  ['cash', 'Cash takings', 'cash', 'What is left once each till is back to its float']
+  ['cash', 'Cash takings', 'cash', 'What is left once each till is back to its float. WS1 CASH LODGEMENT on the sheet']
 ];
 const CU_LABEL = Object.fromEntries(CU_FIELDS.map(f => [f[0], f[1]]));
 const CU_PDQ = ['pdq1','pdq2','pdq3','pdq4','pdq5','pdq6'];
 const CU_NEEDED = ['amCard','foodNet','drinksNet','pdqTips','cash'];
-const CU_CHECK_ONLY = ['tillTotal','visa','mastercard','tillCash'];   // only for checks: not on the sheet
+const CU_CHECK_ONLY = ['tillTotal','visa','mastercard','offline','tillCash'];   // only for checks: not on the sheet
 // Typed lines of the TAKINGS sheet that sit next to each other, top to bottom, so each block is one safe paste.
 const CU_BLOCKS = [
   { name: 'Food and drinks', first: 'WS 1 FOOD NET', ids: ['foodNet','drinksNet'] },
@@ -2003,11 +2005,20 @@ function renderCashup(){
   $('cuMoreWrap').open = moreUsed > 0;
   renderCuSide(); renderCuPast();
 }
+// A gap that's the same as one line is rarely a typo: usually that line was paid one way and put through the till another.
+// slips: the gap is card slips vs the reading's card lines; otherwise the sheet's sums vs Maitre'D's Cash (a few pence of rounding).
+function cuGapHint(c, gap, slips){
+  const near = x => x >= 1 && Math.abs(Math.abs(gap) - x) <= (slips ? 0.005 : 0.5);
+  const sp = c.v('staffProduce');
+  if (sp && near(sp) && (slips ? gap > 0 : gap < 0)) return `That's the same as Staff Produce (${money(sp)}): it was probably paid by card but put through the till as cash. If so, the sheet is right.`;
+  const line = ['staffProduce','giftSold','paidOut','depositsPaid','depositRedeemed','giftRedeemed','comped','pdqRefund','itRev'].find(k => near(c.v(k) || 0));
+  return line ? `That's the same as ${esc(CU_LABEL[line])} (${money(c.v(line))}). Check how it was put through the till.` : '';
+}
 function renderCuSide(){
   const r = cuRec(cuOn), c = cuCalc(r.f);
   $('cuStatus').textContent = r.saved ? (r.at > r.saved ? 'Changed since it was saved' : 'Saved ' + niceNight(nightOf(r.saved)) + ' ' + timeOf(r.saved)) : r.at ? 'Not saved yet' : niceNight(cuOn);
   $('cuPmCard').textContent = c.pmCard == null ? '–' : money(c.pmCard);
-  $('cuMoreCount').textContent = '(itison revenue, paid outs, staff produce, deposits, comps)';
+  $('cuMoreCount').textContent = '(itison revenue, deposits, comps)';
   const row = (label, val, cls = '', sub = '', big = false) => `<div class="cu-row${big ? ' big' : ''}"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><span class="num ${cls}">${val}</span></div>`;
   const has = c.v('foodNet') != null || c.v('drinksNet') != null;
   $('cuTotals').innerHTML =
@@ -2028,17 +2039,19 @@ function renderCuSide(){
     out.push(Math.abs(d) <= 0.25 ? resultHTML('ok', 'The lines add up to the TOTAL', 'Food, Drinks, Misc and Discounts match the reading.')
       : resultHTML('warn', `The lines are ${money(Math.abs(d))} ${d < 0 ? 'short of' : 'more than'} the TOTAL`, 'Check Food, Drinks, Misc and Discounts against the reading.'));
   }
-  const cards = ['visa','mastercard','amex'].some(k => c.v(k) != null) ? cents(['visa','mastercard','amex'].reduce((s,k) => s + (c.v(k) || 0), 0)) : null;
+  const CARD_LINES = ['visa','mastercard','amex','offline'];
+  const cards = CARD_LINES.some(k => c.v(k) != null) ? cents(CARD_LINES.reduce((s,k) => s + (c.v(k) || 0), 0)) : null;
   if (cards != null && c.pdqTotal) {
-    const d = cents(c.pdqTotal - cards), dr = cents(c.pdqTotal - (c.v('pdqRefund') || 0) - cards);
-    out.push(d === 0 || dr === 0 ? resultHTML('ok', 'The slips match the reading', `${money(cards)} on Visa, Mastercard and Amex${dr === 0 && d !== 0 ? ', once the refunds are taken off' : ''}.`)
-      : resultHTML('warn', `The slips are ${money(Math.min(Math.abs(d), Math.abs(dr)))} ${(Math.abs(dr) < Math.abs(d) ? dr : d) < 0 ? 'short of' : 'more than'} the reading`, `Visa, Mastercard and Amex come to ${money(cards)}. A slip is probably typed wrong.`));
+    const d = cents(c.pdqTotal - cards), dr = cents(c.pdqTotal - (c.v('pdqRefund') || 0) - cards), dd = Math.abs(dr) < Math.abs(d) ? dr : d;
+    const hint = cuGapHint(c, dd, true);
+    out.push(d === 0 || dr === 0 ? resultHTML('ok', 'The slips match the reading', `${money(cards)} on Visa, Mastercard, Amex and Offline Card${dr === 0 && d !== 0 ? ', once the refunds are taken off' : ''}.`)
+      : resultHTML('warn', `The slips are ${money(Math.abs(dd))} ${dd < 0 ? 'short of' : 'more than'} the reading`, `Visa, Mastercard, Amex and Offline Card come to ${money(cards)}. ${hint || 'A slip is probably typed wrong.'}`));
   }
   const tc = c.v('tillCash');
   if (tc != null && has && c.pdqTotal) {
     const d = cents(c.expected - tc);
     out.push(Math.abs(d) <= 1 ? resultHTML('ok', "The sheet's sums match Maitre'D", `Both expect about ${money(tc)} cash.`)
-      : resultHTML('warn', `The sheet's sums are ${money(Math.abs(d))} away from Maitre'D's Cash`, `Maitre'D expects ${money(tc)} cash, the sheet ${c.expected < 0 ? '−' : ''}${money(Math.abs(c.expected))}. Often a line or slip typed wrong. Deposits or gift voucher sales can also explain it.`));
+      : resultHTML('warn', `The sheet's sums are ${money(Math.abs(d))} away from Maitre'D's Cash`, `Maitre'D expects ${money(tc)} cash, the sheet ${c.expected < 0 ? '−' : ''}${money(Math.abs(c.expected))}. ${cuGapHint(c, d, false) || 'Often a line or slip typed wrong. Deposits or gift voucher sales can also explain it.'}`));
   }
   // Which itison line the logged vouchers end up on isn't settled yet, so either one matching counts.
   const logged = cents(live().filter(v => v.night === cuOn).reduce((s,v) => s + v.value, 0)), itD = c.v('itDisc'), itR = c.v('itRev');
@@ -2049,7 +2062,7 @@ function renderCuSide(){
       : resultHTML('warn', 'itison differs from Voucher Desk', `Voucher Desk logged ${money(logged)}. The report says ${[[itD, 'discount'], [itR, 'revenue']].filter(([x]) => x != null).map(([x, n]) => `${money(x)} (${n})`).join(' and ')}. Check it on the End of shift page.`));
   }
   const gifts = cents(state.gifts.filter(g => g.night === cuOn && !g.cancelled).reduce((s,g) => s + g.amount, 0)), gs = c.v('giftSold');
-  if (gifts && gs == null) out.push(resultHTML('warn', 'Gift voucher sales not typed', `Voucher Desk sold ${money(gifts)} of gift vouchers tonight. Type it in Gift vouchers sold.`));
+  if (gifts && gs == null) out.push(resultHTML('warn', 'Gift voucher sales not typed', `Voucher Desk sold ${money(gifts)} of gift vouchers tonight. Type it in GIFT CERTIFICATE.`));
   if (gs != null && (gifts || gs)) out.push(cents(gs - gifts) === 0 ? resultHTML('ok', 'Gift voucher sales match Voucher Desk', money(gifts) + ' sold on the Gift vouchers page.')
     : resultHTML('warn', 'Gift voucher sales differ from Voucher Desk', `The report says ${money(gs)}, Voucher Desk sold ${money(gifts)}.`));
   if (!c.missing.length && c.over != null) {
