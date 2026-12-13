@@ -90,7 +90,11 @@ function run(argv) {
         want(takings, colName(col) + (r + 1), val, 'TAKINGS ' + g[r][1].toLowerCase());
       }
       const o = rowOf(/OVERS UNDERS/);
-      if (o >= 0) oversAddr = colName(col) + (o + 1);
+      if (o >= 0) {
+        oversAddr = colName(col) + (o + 1);
+        // It should be a formula (sub total less cash lodgement less closing cash). Once one went missing in a copy.
+        if (!cellNow(takings.ws, oversAddr).formula.startsWith('=')) { problems.push(`TAKINGS overs unders: ${oversAddr} has no formula. It may have been deleted, so the sheet won't work out the overs`); oversAddr = null; }
+      }
     }
   }
 
