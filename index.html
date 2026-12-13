@@ -1942,7 +1942,7 @@ const CU_FIELDS = [   // [id, label, group, help]
   ['visa', 'Visa', 'report', 'Checks the card slips'], ['mastercard', 'Mastercard', 'report', 'Checks the card slips'],
   ['amex', 'Amex', 'report', 'On the sheet, not in the sums'], ['giftRedeemed', 'Spoonity Gift Card', 'report', 'Our gift vouchers spent'],
   ['offline', 'Offline Card', 'report', 'The unlinked card machine. Checks the slips'],
-  ['paidOut', 'PAID OUT', 'report', 'All the paid out lines, added up'], ['staffProduce', 'Staff Produce', 'report', 'Staff produce paid in'],
+  ['paidOut', 'PAID OUT #1', 'report'], ['paidOut2', 'PAID OUT #2', 'report', 'Only if it is on the reading'], ['staffProduce', 'Staff Produce Paid In', 'report'],
   ['giftSold', 'GIFT CERTIFICATE', 'report', 'Our gift vouchers sold'],
   ['tillCash', 'Cash', 'report', 'Checks the sheet\'s sums'], ['pdqTips', 'TIPS DUE', 'report', 'Card tips, whole day'],
   ['covers', 'Covers', 'report', 'From SevenRooms on the iPad, not the reading'],
@@ -1970,13 +1970,15 @@ function cuStore(){ try { localStorage.setItem(CU_KEY, JSON.stringify(cu)); } ca
 const cuRec = n => cu.nights[n] || { f: {}, by: '', at: 0, saved: 0 };
 const cuNum = x => { if (x == null || String(x).trim() === '') return null; const n = parseFloat(x); return isFinite(n) ? n : null; };
 const weekEnding = n => { const [y,m,d] = n.split('-').map(Number); const t = new Date(y, m-1, d); t.setDate(t.getDate() + (7 - t.getDay()) % 7); return pad(t.getDate()) + '.' + pad(t.getMonth()+1) + '.' + String(t.getFullYear()).slice(2); };
+// The sheet has one paid out line: PAID OUT #1 and #2 on the reading go on it together.
+const cuSheet = (f, k) => k === 'paidOut' ? (cuNum(f.paidOut) == null && cuNum(f.paidOut2) == null ? null : cents((cuNum(f.paidOut) || 0) + (cuNum(f.paidOut2) || 0))) : k === 'paidOut2' ? null : cuNum(f[k]);
 const signed = n => (n < 0 ? '−' : '') + Math.abs(n).toFixed(2);
 
 function cuCalc(f){
   const v = k => cuNum(f[k]), z = k => cuNum(f[k]) || 0;
   const gross = cents(z('foodNet')*1.2 - z('discount') - z('itDisc') + z('drinksNet')*1.2);
   const pdqTotal = cents(CU_PDQ.reduce((s,k) => s + z(k), 0));
-  const expected = cents(gross + z('charity') + z('giftSold') + z('staffProduce') + z('depositsPaid') - z('paidOut') - z('itRev')
+  const expected = cents(gross + z('charity') + z('giftSold') + z('staffProduce') + z('depositsPaid') - z('paidOut') - z('paidOut2') - z('itRev')
     - pdqTotal + z('pdqRefund') + z('pdqTips') - z('comped') - z('giftRedeemed') - z('depositRedeemed'));   // WS1 DAILY SUB TOTAL
   const sheet = v('cash') == null ? null : cents(expected - v('cash'));   // WS1 OVERS UNDERS: minus means more cash than expected
   const pmCard = v('pdqTips') == null || v('amCard') == null ? null : cents(v('pdqTips') - v('amCard'));
@@ -2011,7 +2013,7 @@ function cuGapHint(c, gap, slips){
   const near = x => x >= 1 && Math.abs(Math.abs(gap) - x) <= (slips ? 0.005 : 0.5);
   const sp = c.v('staffProduce');
   if (sp && near(sp) && (slips ? gap > 0 : gap < 0)) return `That's the same as Staff Produce (${money(sp)}): it was probably paid by card but put through the till as cash. If so, the sheet is right.`;
-  const line = ['staffProduce','giftSold','paidOut','depositsPaid','depositRedeemed','giftRedeemed','comped','pdqRefund','itRev'].find(k => near(c.v(k) || 0));
+  const line = ['staffProduce','giftSold','paidOut','paidOut2','depositsPaid','depositRedeemed','giftRedeemed','comped','pdqRefund','itRev'].find(k => near(c.v(k) || 0));
   return line ? `That's the same as ${esc(CU_LABEL[line])} (${money(c.v(line))}). Check how it was put through the till.` : '';
 }
 function renderCuSide(){
@@ -2078,6 +2080,7 @@ function renderCuSide(){
     + `<div class="cu-block"><span><b>Tips sheet</b>Tonight's row, in the cash AM cell · 4 cells</span><button class="btn sm" type="button" data-cublock="tips"><svg class="ic"><use href="#i-copy"/></svg>Copy</button></div>`;
 }
 const cuCell = x => { const n = cuNum(x); return n == null ? '' : String(n); };
+const cuSheetCell = (f, k) => { const n = cuSheet(f, k); return n == null ? '' : String(n); };
 function cuTipsRow(f){ const c = cuCalc(f); return [f.amCash, f.pmCash, f.amCard, c.pmCard].map(cuCell); }
 function renderCuPast(){
   const nights = Object.keys(cu.nights).sort().reverse();
@@ -2108,11 +2111,11 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-cublock]'); if (!b) return;
   const f = cuRec(cuOn).f;
   if (b.dataset.cublock === 'tips') copyText(cuTipsRow(f).join('\t'), 'Tips row');
-  else { const blk = CU_BLOCKS[+b.dataset.cublock]; copyText(blk.ids.map(k => cuCell(f[k])).join('\n'), blk.name); }
+  else { const blk = CU_BLOCKS[+b.dataset.cublock]; copyText(blk.ids.map(k => cuSheetCell(f, k)).join('\n'), blk.name); }
 });
 $('cuFill').addEventListener('click', () => {
   const r = cuRec(cuOn), c = cuCalc(r.f), [y,m,d] = cuOn.split('-').map(Number);
-  const values = {}; CU_FIELDS.forEach(([k]) => { const n = cuNum(r.f[k]); if (n != null && !CU_CHECK_ONLY.includes(k)) values[k] = n; });
+  const values = {}; CU_FIELDS.forEach(([k]) => { const n = cuSheet(r.f, k); if (n != null && !CU_CHECK_ONLY.includes(k)) values[k] = n; });
   if (!Object.keys(values).length) { toast('Nothing typed for this night yet.', 'warn'); return; }
   const t = cuTipsRow(r.f).map(cuNum);
   copyText(JSON.stringify({ kind: 'voucher-desk-cashup', v: 1, night: cuOn, weekEnding: weekEnding(cuOn), weekday: new Date(y, m-1, d).getDay(),
