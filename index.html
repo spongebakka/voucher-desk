@@ -312,19 +312,19 @@ a.code-chip .ic{width:12px;height:12px}
 .cu-more summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--ink-2)}
 .cu-more .fields{margin-top:14px}
 .cu-blocks{display:grid;gap:8px;margin-top:10px}
-.cu-photo{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
-.cu-photo .textarea{min-height:64px}
-.cu-photo .banner{margin:12px 0 0}
+.cu-qr-row{display:flex;gap:24px;align-items:center}
+.cu-qr{flex:none;width:156px;height:156px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm)}
+.cu-qr img{display:block;width:100%;height:100%}
+.cu-qr-steps{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--ink-2);font-size:14px}
+.cu-qr-steps li::marker{color:var(--accent-text);font-weight:600}
+#cuQrNote .btn{margin-left:auto}
+#cuPasteOut .banner{margin:12px 0 0}
 .cu-found{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;margin:14px 0;font-size:14px}
 .cu-found div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:4px}
 .cu-found .num{font-weight:600}
 .cu-found small{color:var(--warn);font-weight:500;margin-left:6px}
 .cu-found .doubt span:first-child::after{content:'check';margin-left:8px;padding:1px 7px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:11px;font-weight:600}
 .cu-photo-btns{display:flex;gap:8px;margin-top:12px}
-.cu-unread{margin-top:12px;font-size:13px;color:var(--ink-2)}
-.cu-unread summary{cursor:pointer}
-.cu-unread p{margin:10px 0 0}
-.cu-unread pre{white-space:pre-wrap;font-size:12px;background:var(--surface-2);border-radius:var(--r-sm);padding:10px;max-height:200px;overflow:auto;margin:8px 0 0}
 .cu-block{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
 .cu-block b{color:var(--ink);font-weight:600;display:block}
 .f .worked{height:var(--h);display:flex;align-items:center;font-weight:600;font-variant-numeric:tabular-nums}
@@ -731,18 +731,27 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
     <div class="cu-layout">
       <div class="stack">
         <div class="panel">
+          <div class="panel-head"><h2>Fill in from photos</h2><span class="sub">The reading and the card slips, from any phone</span></div>
+          <div class="panel-body">
+            <div class="cu-qr-row">
+              <div class="cu-qr" id="cuQr" hidden></div>
+              <ol class="cu-qr-steps" id="cuQrSteps" hidden>
+                <li>Point any phone's camera at this code. Tap the link.</li>
+                <li>Take a photo of the reading. Then one of each card slip.</li>
+                <li>The numbers show up here. Check them against the paper, then press <b>Fill these in</b>.</li>
+              </ol>
+            </div>
+            <div id="cuQrNote" hidden></div>
+            <div id="cuPasteOut" hidden></div>
+          </div>
+        </div>
+        <div class="panel">
           <div class="panel-head"><h2>Tips</h2><span class="sub">5pm reading and the tips box</span></div>
           <div class="panel-body"><div class="fields compact cu-four" id="cuTips"></div></div>
         </div>
         <div class="panel">
           <div class="panel-head"><h2>Maitre'D report</h2><span class="sub">The final reading, top to bottom</span></div>
           <div class="panel-body">
-            <div class="cu-photo">
-              <div class="f"><label for="cuPaste">Fill in from a photo</label>
-                <textarea class="textarea" id="cuPaste" rows="2" placeholder="Click here and press ⌘V" autocomplete="off" spellcheck="false"></textarea>
-                <p class="help" id="cuPasteHelp"></p></div>
-              <div id="cuPasteOut" hidden></div>
-            </div>
             <div class="fields compact" id="cuReport"></div>
             <details class="cu-more" id="cuMoreWrap"><summary>More lines <span id="cuMoreCount"></span></summary><div class="fields compact" id="cuMore"></div></details>
           </div>
@@ -1205,10 +1214,10 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <li><div>Click <span class="ui">Cash-up</span> at the top. Check <b>Night</b> is tonight and choose your name.</div></li>
             <li><div>Type the tips. <b>Card tips at 5pm</b> is <b>TIPS DUE</b> on the 5pm reading.<small>Card tips at close works itself out.</small></div></li>
             <li><div>Type the final Maitre'D reading, top to bottom. Each box has the same name as its line on the paper.<small>Leave a box empty if the line isn't on the reading. Covers come from SevenRooms on the iPad, not the reading.</small></div></li>
-            <li><div>Quicker: on the iPhone, open <b>Camera</b> and point it at the reading. Tap the text icon, then <b>Copy All</b>. On the laptop, click <b>Fill in from a photo</b> and press <b>⌘V</b>. Check the numbers, then press <span class="ui blue">Fill these in</span>.<small>If it can't make the numbers add up, it says so and fills nothing. Type those boxes by hand.</small></div></li>
-            <li><div>Or, with the <b>Cash-up</b> shortcut on the iPhone: tap it and take the photos. One photo of the whole reading is best. If it doesn't fit, take two. Let them overlap a few lines. Keep the Cash-up page open on the laptop. The numbers show up by themselves. Press <span class="ui blue">Fill these in</span>.</div></li>
-            <li><div>Or, on any phone: open <b>voucher-desk.netlify.app/photo</b>. Press <b>Take a photo</b> for the reading, then once for each card slip. The numbers show up on the laptop. Boxes marked <b>check</b> didn't add up: look at the paper.<small>The first time, type the sync passcode on the phone. The manager has to switch photo reading on first.</small></div></li>
-            <li><div>For each card machine slip, type the <b>SALE Amount</b> under <b>Total Sales</b>. Add up any <b>REFUND</b> amounts into <b>Refunds</b>.</div></li>
+            <li><div>Quicker, with any phone: point its camera at the QR code at the top of the Cash-up page. Tap the link.</div></li>
+            <li><div>Take a photo of the reading. Then one of each card slip. Hold the phone straight over the paper. If it's dark, turn the flash on.<small>If the phone says <b>Take this one again</b>, do that.</small></div></li>
+            <li><div>The numbers show up on the laptop. Check them against the paper. Boxes marked <b>check</b> didn't add up: look at those closely. Then press <span class="ui blue">Fill these in</span>.</div></li>
+            <li><div>Anything not filled in: type it by hand. For each card machine slip, it's the <b>SALE Amount</b> under <b>Total Sales</b>. Add up any <b>REFUND</b> amounts into <b>Refunds</b>.</div></li>
             <li><div>Type the cash takings. On the sheet it's <b>WS1 CASH LODGEMENT</b>.</div></li>
             <li><div>Look at <b>To look at</b> on the right. Green means all good. Fix anything orange or red first.<small>Orange doesn't always mean a typo. If it says a gap is the same as a line, like Staff Produce, the till was told the wrong payment. Excel is still right.</small></div></li>
             <li><div>Press <span class="ui blue">Save the cash-up</span>.</div></li>
@@ -2099,13 +2108,10 @@ function cuCalc(f){
 const overText = o => o == null ? '–' : o === 0 ? 'Spot on' : money(Math.abs(o)) + (o > 0 ? ' over' : ' under');
 const overCls = o => o == null ? 'mute' : Math.abs(o) < 5 ? 'good' : Math.abs(o) < 20 ? 'warnc' : 'badc';
 
-/* ---------- Cash-up: reading the Maitre'D report from a photo's text ----------
-   The iPhone's Live Text ("Copy All") gives the right words and numbers, but not always next to each other: a block of labels
-   can come before its numbers, or a number before its label. What stays put is the order of the numbers. So the numbers are
-   placed by the reading's own sums, which only fit one way:
-     payments (signed) = SUB-TOTAL, SUB-TOTAL − TIPS DUE = TOTAL (printed twice), Food + Drinks + Misc = NET SALES.
-   If the sums don't fit, nothing is guessed. */
-const RD_TENDER = [   // [field, the line's name without its count]; an unknown name still takes its place in the order
+/* ---------- Cash-up: photos from a phone, read by Claude ----------
+   The Cash-up page shows a QR code (/api/pair). Any phone that scans it opens photo.html and can send photos for 12 hours;
+   /api/photo has Claude read each one, and what it read waits in /api/inbox for this page to take. */
+const RD_TENDER = [   // [field, the payment line's name as printed, without its count]; an unknown name is listed, not filled
   ['visa', /^visa\b/i], ['mastercard', /^master\s*card/i], ['amex', /^(amex|american express)/i],
   ['giftRedeemed', /spoonity|gift\s*card/i], ['offline', /^.ffline/i],
   ['paidOut2', /^paid\s*out\s*#?\s*2/i], ['paidOut', /^paid\s*out/i],
@@ -2113,163 +2119,11 @@ const RD_TENDER = [   // [field, the line's name without its count]; an unknown 
 ];
 const RD_TAKEN_OFF = ['staffProduce', 'giftSold'];   // printed with a minus: paid in, not a payment
 const RD_SIGNED = ['tillCash'];   // can really be minus: at 5pm, a paid out taken from the till before any cash came in
-const RD_NOT_TENDER = /^(net\s*deposit|tips\s*due|total|sub-?\s*total|net\s*sales|vat\b)/i;
-const rdLines = text => String(text || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-function rdAmounts(lines){   // every money amount, in order: { v (signed), line }
-  const nums = [];
-  lines.forEach((s, i) => {
-    // Misreads seen on real photos: "1616. 15-" (a space after the point) and "19900,50" (a comma for the point).
-    s = s.replace(/(\d)\.\s+(\d{2})(?!\d)/g, '$1.$2').replace(/(\d),(\d{2})(-?)(?=\s|$)/g, '$1.$2$3');
-    for (const m of s.matchAll(/(?:^|\s)([\dOo]{1,3}(?:,\d{3})+|[\dOo]+)\.([\dOo]{2})(-?)(?=\s|$)/g)) {
-      const v = parseFloat((m[1] + '.' + m[2]).replace(/[Oo]/g, '0').replace(/,/g, ''));
-      if (/\d/.test(m[1])) nums.push({ v: m[3] ? -v : v, line: i });
-    }
-  });
-  return nums;
-}
-// Two photos that overlap, joined into one text: the amounts at the bottom of the first are the same as the ones at the
-// top of the second (a half-cut line at either edge may be missed, then at least 2 in a row). With no overlap, just one
-// after the other (they may simply meet).
-// A wrong join can't fill anything wrong: the joined text still has to pass the reading's sums.
-function rdJoin(a, b){
-  const la = rdLines(a), lb = rdLines(b), na = rdAmounts(la), nb = rdAmounts(lb);
-  let best = null;
-  for (let dropA = 0; dropA <= 2; dropA++) for (let dropB = 0; dropB <= 2; dropB++) {
-    const A = na.slice(0, na.length - dropA), B = nb.slice(dropB);
-    for (let k = Math.min(A.length, B.length); k >= (dropA || dropB ? 2 : 1); k--) {
-      if (A.slice(-k).every((n, i) => Math.abs(n.v - B[i].v) < 0.005)) { if (!best || k > best.k) best = { k, line: B[k - 1].line }; break; }
-    }
-  }
-  if (!best) return la.concat(lb).join('\n');   // no overlap: maybe they just meet (the sums will tell)
-  if (best.line >= lb.length - 1) return null;
-  // Names the second photo printed before the join (Live Text can put a block's names before its amounts) and the first
-  // photo doesn't have come along too, in their order.
-  const withAmount = new Set(nb.map(n => n.line)), inA = new Set(la);
-  const names = lb.slice(0, best.line + 1).filter((s, i) => !withAmount.has(i) && !inA.has(s));
-  return la.concat(names, lb.slice(best.line + 1)).join('\n');
-}
-function readReading(text){
-  const lines = rdLines(text);
-  // A line's name without its count or amounts: "46 Visa" and "7 Visa 888.13" → "Visa" (Live Text reads a 0 count as "O").
-  // Live Text sometimes keeps a name and its amount on one line, sometimes not, so names are always read this way.
-  const name = s => s.replace(/(^|\s)[\dOo]+[.,]\s?[\dOo]{2}-?(?=\s|$)/g, ' ').replace(/^[\dOo]+\s+/, '').replace(/\s+/g, ' ').trim();
-  const isLabel = s => /[a-z]{2}/i.test(name(s)) && !/^\d+:\d\d$/.test(s);
-  const nums = rdAmounts(lines);
-  const eq = (a, b) => Math.abs(a - b) < 0.005;
-  const sum = arr => cents(arr.reduce((s, n) => s + n.v, 0));
-  const out = { values: {}, found: [], problems: [], unknown: [] };
-  const put = (field, label, v) => { v = cents(RD_SIGNED.includes(field) ? v : Math.abs(v)); out.values[field] = v; out.found.push({ field, label, v }); };
-
-  // 1. The bottom: SUB-TOTAL, TIPS DUE (minus), TOTAL, with the payments just before, added up to SUB-TOTAL.
-  //    The payments start after the first TOTAL; a photo that starts at Visa has no first TOTAL, so then the run of
-  //    amounts just before SUB-TOTAL that adds up to it, to the penny, is the payments.
-  let k = -1, j = -1, payFrom = -1;
-  for (let b = nums.length - 3; b >= 0 && j < 0; b--) {
-    const sub = nums[b].v, tips = nums[b+1].v, tot = nums[b+2].v;
-    if (sub <= 0 || tips > 0 || tot <= 0 || !eq(sub + tips, tot)) continue;
-    for (let a = b - 1; a >= 0; a--) if (eq(nums[a].v, tot) && eq(sum(nums.slice(a + 1, b)), sub)) { k = a; j = b; payFrom = a + 1; break; }
-    if (j < 0) for (let a = b - 1; a >= 0; a--) if (eq(sum(nums.slice(a, b)), sub)) { j = b; payFrom = a; break; }
-  }
-  const hasBottom = lines.some(s => /^(sub-?\s*total|tips\s*due)/i.test(name(s)));
-  const hasTop = lines.some(s => /^(food|drinks)$/i.test(name(s)));
-  if (j < 0) { if (hasBottom) out.problems.push("Couldn't read Visa to TIPS DUE: they didn't add up to the SUB-TOTAL. Take the photo again, or type them by hand."); }
-  else {
-    put('tillTotal', 'TOTAL', nums[j+2].v);
-    put('pdqTips', 'TIPS DUE', nums[j+1].v);
-    // 2. The payment lines' names. If each amount has its name on the same line, that's it. Otherwise the names are
-    //    the lines between the first TOTAL and SUB-TOTAL, in order (or the last ones before SUB-TOTAL, if the photo
-    //    starts below the first TOTAL).
-    const pays = nums.slice(payFrom, j);
-    const first = lines.findIndex(s => /^total$/i.test(name(s)));
-    const subAt = lines.findIndex(s => /^sub-?\s*total/i.test(name(s)));
-    const sameLine = pays.every(n => isLabel(lines[n.line]) && !RD_NOT_TENDER.test(name(lines[n.line])))
-      && new Set(pays.map(n => n.line)).size === pays.length;
-    let names = sameLine ? pays.map(n => name(lines[n.line]))
-      : subAt < 0 ? [] : lines.slice(first >= 0 && first < subAt ? first + 1 : 0, subAt).filter(isLabel).map(name).filter(s => !RD_NOT_TENDER.test(s));
-    if (!sameLine) names = [...new Set(names)];   // a name twice means two photos joined where they overlap
-    if (!sameLine && (first < 0 || first > subAt) && names.length > pays.length) names = names.slice(-pays.length);
-    if (names.length !== pays.length) out.problems.push(`The payment lines didn't line up (${names.length} names, ${pays.length} amounts). Type Visa to Cash by hand.`);
-    else {
-      // A line that can't have that sign (e.g. Visa with a minus) is left out and said; the rest are still filled.
-      names.forEach((s, i) => {
-        const f = (RD_TENDER.find(([, re]) => re.test(s)) || [])[0], v = pays[i].v;
-        if (!f) return out.unknown.push({ label: s, v });
-        if (!RD_SIGNED.includes(f) && (RD_TAKEN_OFF.includes(f) ? v > 0 : v < 0)) { out.problems.push(`${s} came out as ${v}, which can't be right. Type it by hand.`); return; }
-        put(f, s, v);
-      });
-    }
-  }
-
-  // 3. Food, Drinks, Misc: a run of amounts that adds up to NET SALES (printed again further down), and that also gives
-  //    the TOTAL: Food × 1.2 + Drinks × 1.2 + Misc − discount lines (between VAT and TOTAL) = TOTAL, to within £1.
-  //    That second sum stops a look-alike run (the charity item above is the same as Misc) from being taken.
-  //    The amount just after NET SALES must also be the VAT (a sixth of Food × 1.2 + Drinks × 1.2, before or after discounts):
-  //    on a reading with no discounts, NET SALES + VAT = TOTAL, so an earlier 1416.63 (CUSTOMERS) once made NET SALES
-  //    look like a discount and the VAT look like the TOTAL.
-  const absSum = arr => cents(arr.reduce((s, n) => s + Math.abs(n.v), 0));
-  const findDepts = depts => {
-    const end = k >= 0 ? k : payFrom >= 0 ? payFrom : nums.length;
-    for (let p = end - depts.length; p >= 0; p--) {   // nearest NET SALES first
-      const run = nums.slice(p, p + depts.length);
-      if (run.some(n => n.v <= 0)) continue;
-      const by = {}; depts.forEach((d, i) => by[d] = run[i].v);
-      if (by.misc != null && (by.misc > (by.food ?? Infinity) || by.misc > (by.drinks ?? Infinity))) continue;
-      const net = sum(run), gross = cents((by.food || 0) * 1.2 + (by.drinks || 0) * 1.2 + (by.misc || 0));
-      for (let q = p + depts.length; q < end; q++) {
-        if (!eq(nums[q].v, net) || q + 1 >= nums.length) continue;
-        const vatable = ((by.food || 0) + (by.drinks || 0)) * 1.2, vat = nums[q + 1].v;
-        for (const t of (k >= 0 ? [k] : [q + 2, q + 3, q + 4, q + 5, q + 6])) {
-          if (t < q + 2 || t >= (k >= 0 ? k + 1 : end)) continue;
-          const disc = absSum(nums.slice(q + 2, t));
-          if (Math.abs(gross - disc - nums[t].v) <= 1 && (Math.abs(vat - vatable / 6) <= 1 || Math.abs(vat - (vatable - disc) / 6) <= 1)) return { by, disc, total: nums[t].v };
-        }
-        // The photo ends at VAT (TOTAL cut off): the VAT alone still checks them. Any discount lines would be cut off too.
-        if (q + 2 === end && k < 0 && payFrom < 0 && Math.abs(vat - vatable / 6) <= 0.05) return { by, disc: 0, total: null };
-      }
-    }
-    return null;
-  };
-  const labelled = [...new Set(lines.map(name).filter(s => /^(food|drinks|misc)$/i.test(s)).map(s => s.toLowerCase()))];
-  const tries = [labelled, ['food', 'drinks', 'misc'], ['food', 'drinks']].filter((t, i, all) => t.length >= 2 && all.findIndex(x => x.join() === t.join()) === i);
-  let hit = null;
-  for (const t of tries) if ((hit = findDepts(t))) break;
-  if (!hit) { if (hasTop || !out.found.length) out.problems.push("Couldn't read Food, Drinks and Misc so that they add up to the TOTAL. Take the photo again, or type them by hand."); }
-  else {
-    const names = { food: ['foodNet', 'Food'], drinks: ['drinksNet', 'Drinks'], misc: ['charity', 'Misc'] };
-    Object.entries(hit.by).forEach(([d, v]) => put(names[d][0], names[d][1], v));
-    if (hit.disc) put('discount', 'Discounts', hit.disc);
-    if (j < 0 && hit.total != null) put('tillTotal', 'TOTAL', hit.total);
-  }
-  return out;
-}
-
 // What the photos so far have found, until it's filled in or cleared. Several photos add up: a later one wins a box.
 let cuRead = null;
-function cuReadText(text){   // one photo's text: the Maitre'D reading, or (not yet) a card slip
-  const reading = /sub-?\s*total|tips\s*due|net\s*sales|head\s*server|^\s*[\dOo]*\s*(food|drinks)(\s+[\d.,]+)?\s*$/im.test(text);
-  if (!reading || /payfacto|end of day|total\s*sales/i.test(text) && !/net\s*sales|sub-?\s*total/i.test(text)) return { found: [], unknown: [], problems: [], unread: true };
-  const r = readReading(text);
-  if (!r.found.length && !r.problems.length) r.problems.push("Couldn't read anything in this photo. Take it again, closer and flat.");
-  return r;
-}
-function cuTake(text, phone){
-  const before = cuRead ? cuRead.texts.filter(t => t.text && !t.slip).map(t => t.text) : [];
-  cuMerge(cuReadText(text), { text }, phone);
-  // Photos that overlap but each cut through a block (e.g. the top one ends at Amex, the bottom one starts at Mastercard):
-  // read them joined into one as well. Only boxes no photo filled are added, and each still had to pass the sums.
-  for (const old of before.reverse()) for (const joined of [rdJoin(old, text), rdJoin(text, old)]) {
-    if (!joined) continue;
-    const r = readReading(joined);
-    r.found.forEach(x => { if (!cuRead.found[x.field]) cuRead.found[x.field] = x; });
-    if (cuRead.found.pdqTips && cuRead.found.visa) cuRead.problems = cuRead.problems.filter(p => !/^(Couldn't read Visa|The payment lines)/.test(p));
-    if (cuRead.found.foodNet) cuRead.problems = cuRead.problems.filter(p => !/^Couldn't read Food/.test(p));
-  }
-  if (!cuRead.problems.length) cuRead.texts.forEach(t => { if (!t.slip) t.ok = true; });
-}
-function cuMerge(r, from, phone){
-  cuRead = cuRead || { found: {}, problems: [], unknown: [], unread: [], texts: [], phone: 0, refunds: {} };
-  cuRead.texts.push({ ...from, ok: !r.unread && !r.problems.length, slip: !!r.unread });
-  if (phone) cuRead.phone++;
+function cuMerge(r){
+  cuRead = cuRead || { found: {}, problems: [], unknown: [], phone: 0, refunds: {} };
+  cuRead.phone++;
   Object.assign(cuRead.refunds, r.refunds || {});
   const refunds = Object.values(cuRead.refunds);
   if (refunds.length) r.found.push({ field: 'pdqRefund', label: 'Refunds', v: cents(refunds.reduce((a, b) => a + b, 0)), merged: true });
@@ -2279,7 +2133,6 @@ function cuMerge(r, from, phone){
     cuRead.found[x.field] = x;
   });
   cuRead.problems.push(...r.problems); cuRead.unknown.push(...r.unknown);
-  if (r.unread) cuRead.unread.push(from.text);
 }
 
 /* What Claude read from a photo sent from the phone page (photo.html → /api/photo): the numbers as printed, next to their names.
@@ -2337,38 +2190,31 @@ function cuFromClaude(read){
 }
 function cuTakeClaude(read){
   const r = cuFromClaude(read);
-  cuMerge(r, { claude: true }, true);
+  cuMerge(r);
 }
 function renderCuPaste(){
   const box = $('cuPasteOut'), f = cuRec(cuOn).f;
-  $('cuPasteHelp').innerHTML = sync && sync.pass
-    ? `Or take the photos on a phone at <b>${esc(location.host)}/photo</b> (or the iPhone's <b>Cash-up</b> shortcut): they show up here by themselves.`
-    : 'On the iPhone: open Camera, point it at the reading, tap the text icon, then Copy All.';
   if (!cuRead) { box.hidden = true; box.innerHTML = ''; return; }
   const order = CU_FIELDS.map(f => f[0]);
   const found = Object.values(cuRead.found).sort((a, b) => order.indexOf(a.field) - order.indexOf(b.field));
   const rows = found.map(x => { const was = cuNum(f[x.field]); return `<div${x.doubt ? ' class="doubt"' : ''}><span>${esc(CU_LABEL[x.field])}</span><span class="num">${x.v < 0 ? '−' : ''}${money(Math.abs(x.v))}${was != null && cents(was - x.v) !== 0 ? `<small>was ${was < 0 ? '−' : ''}${money(Math.abs(was))}</small>` : ''}</span></div>`; }).join('');
-  const n = cuRead.unread.length;
   box.hidden = false;
   box.innerHTML = (cuRead.phone ? `<p class="help" style="margin-top:12px"><b>From the phone:</b> ${cuRead.phone} ${plural(cuRead.phone, 'photo')}.</p>` : '')
     + cuRead.problems.map(p => `<div class="banner warn">${icon('alert')}<span>${esc(p)}</span></div>`).join('')
-    + (n ? `<p class="help" style="margin-top:12px">${n} ${plural(n, 'photo')} not read. Card slips are only read from the photo page (${esc(location.host)}/photo): type them by hand.</p>` : '')
-    + (cuRead.texts.some(t => !t.ok && t.text) ? `<details class="cu-unread"><summary>See what the iPhone read</summary>${cuRead.texts.map((t, i) => t.ok || !t.text ? '' : `<p><b>Photo ${i + 1}</b> · ${t.slip ? 'not read' : 'not fully read'}</p><pre>${esc(t.text)}</pre>`).join('')}</details>` : '')
     + (rows ? `<div class="cu-found">${rows}</div>` : '')
     + (cuRead.unknown.length ? `<p class="help">Not filled in: ${cuRead.unknown.map(u => `${esc(u.label)} ${money(Math.abs(u.v))}`).join(', ')}. Type ${cuRead.unknown.length === 1 ? 'it' : 'them'} in the right box by hand.</p>` : '')
     + `<div class="cu-photo-btns">${rows ? `<button class="btn primary" type="button" id="cuPasteFill">Fill these in</button>` : ''}<button class="btn" type="button" id="cuPasteClear">Clear</button></div>`;
 }
-$('cuPaste').addEventListener('input', () => { const t = $('cuPaste').value.trim(); cuRead = null; if (t) cuTake(t); renderCuPaste(); });
 $('cuPasteOut').addEventListener('click', e => {
-  if (e.target.closest('#cuPasteClear')) { cuRead = null; $('cuPaste').value = ''; renderCuPaste(); return; }
+  if (e.target.closest('#cuPasteClear')) { cuRead = null; renderCuPaste(); return; }
   if (!e.target.closest('#cuPasteFill') || !cuRead) return;
   const r = cu.nights[cuOn] = cuRec(cuOn), found = Object.values(cuRead.found);
   found.forEach(x => { r.f[x.field] = String(x.v); const i = $('cu-' + x.field); if (i) i.value = String(x.v); });
   r.at = Date.now(); if (!r.by) r.by = $('cuBy').value;
-  cuRead = null; $('cuPaste').value = ''; renderCuPaste(); cuStore(); renderCuSide(); renderCuPast();
+  cuRead = null; renderCuPaste(); cuStore(); renderCuSide(); renderCuPast();
   toast(`Filled in ${found.length} ${plural(found.length, 'box', 'boxes')} from the photos. Check them against the paper.`, 'ok');
 });
-// Photos from the iPhone's "Cash-up" shortcut wait in /api/inbox (only their text, deleted as soon as it's taken).
+// What was read off the phone's photos waits in /api/inbox (only the numbers, deleted as soon as it's taken).
 // Asked every 4 s while the Cash-up page is open on a laptop connected to sync, so the passcode is already here.
 let inboxBusy = false;
 async function pollInbox(){
@@ -2377,15 +2223,49 @@ async function pollInbox(){
   try {
     const res = await fetch('/api/inbox?take=1', { method: 'POST', cache: 'no-store', headers: { 'x-vd-passcode': sync.pass } });
     const d = res.ok ? await res.json() : null;
-    if (d && d.items && d.items.length) {
-      d.items.forEach(i => { let j = null; try { j = JSON.parse(i.text); } catch(e){} if (j && j.kind === 'vd-photo' && j.read) cuTakeClaude(j.read); else cuTake(i.text, true); });
+    const reads = ((d && d.items) || []).map(i => { try { return JSON.parse(i.text); } catch(e){ return null; } }).filter(j => j && j.kind === 'vd-photo' && j.read);
+    if (reads.length) {
+      reads.forEach(j => cuTakeClaude(j.read));
       renderCuPaste();
-      toast(`${d.items.length} ${plural(d.items.length, 'photo')} from the phone. Check, then press Fill these in.`, 'ok');
+      toast(`${reads.length} ${plural(reads.length, 'photo')} from the phone. Check, then press Fill these in.`, 'ok');
     }
   } catch(e){}
   inboxBusy = false;
 }
 setInterval(pollInbox, 4000);
+// The QR code any phone scans to send photos (no passcode, app or shortcut on the phone). A new one is made when the
+// Cash-up page opens, and again when it has under an hour left (each lasts 12 hours).
+let cuPair = null, cuPairBusy = false;
+async function renderCuQr(force){
+  const qr = $('cuQr'), note = $('cuQrNote'), steps = $('cuQrSteps');
+  const say = (html, cls = 'banner') => { note.className = cls; note.innerHTML = html; note.hidden = !html; };
+  if (!sync || !sync.pass) {
+    qr.hidden = steps.hidden = true;
+    return say(`${icon('alert')}<span>To send photos from a phone, connect this laptop first in Settings → Sync laptops.</span><button class="btn" type="button" data-goto="settings" data-sec="sync">Open Settings</button>`, 'banner warn');
+  }
+  const show = () => {
+    qr.hidden = steps.hidden = false;
+    if (qr.dataset.url !== cuPair.url) { qr.innerHTML = `<img alt="QR code for the phone" src="data:image/svg+xml,${encodeURIComponent(cuPair.svg)}">`; qr.dataset.url = cuPair.url; }
+    say(cuPair.reader ? '' : `${icon('alert')}<span>Photo reading isn't switched on yet. The manager adds the Anthropic key in Netlify.</span>`, 'banner warn');
+  };
+  const fresh = cuPair && cuPair.until - Date.now() > 3600e3;
+  if (fresh) show();
+  // Asked again when it's running out, and (once a minute at most) while photo reading isn't switched on yet.
+  if (!force && fresh && (cuPair.reader || Date.now() - cuPair.got < 60e3)) return;
+  if (cuPairBusy) return;
+  cuPairBusy = true;
+  try {
+    const res = await fetch('/api/pair', { method: 'POST', cache: 'no-store', headers: { 'x-vd-passcode': sync.pass } });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.svg) throw new Error(d.error || res.status);
+    cuPair = { ...d, got: Date.now() };
+    show();
+  } catch(e){
+    if (!fresh) { qr.hidden = steps.hidden = true; say(`${icon('alert')}<span>Couldn't make the QR code. Check the internet.</span><button class="btn" type="button" id="cuQrAgain">Try again</button>`, 'banner warn'); }
+  }
+  cuPairBusy = false;
+}
+$('cuQrNote').addEventListener('click', e => { if (e.target.closest('#cuQrAgain')) renderCuQr(true); });
 function cuFieldHTML([id, label, , help]){
   const isCount = id === 'covers';
   const input = `<input class="input num" id="cu-${id}" data-cu="${id}" type="number" step="${isCount ? 1 : 0.01}"${RD_SIGNED.includes(id) ? '' : ' min="0"'} inputmode="decimal" placeholder="${isCount ? '0' : '0.00'}" autocomplete="off">`;
@@ -2402,7 +2282,7 @@ function renderCashup(){
   if (r.by && [...$('cuBy').options].some(o => o.value === r.by)) $('cuBy').value = r.by;
   const moreUsed = CU_FIELDS.filter(f => f[2] === 'more' && cuNum(r.f[f[0]]) != null).length;
   $('cuMoreWrap').open = moreUsed > 0;
-  renderCuPaste();
+  renderCuPaste(); renderCuQr();
   renderCuSide(); renderCuPast();
 }
 // A gap that's the same as one line is rarely a typo: usually that line was paid one way and put through the till another.
@@ -2506,7 +2386,7 @@ document.addEventListener('input', e => {
   cuStore(); renderCuSide(); renderCuPast();
 });
 $('cuBy').addEventListener('change', () => { const r = cu.nights[cuOn] = cuRec(cuOn); r.by = $('cuBy').value; pref('lastStaff', r.by); cuStore(); renderCuPast(); });
-const cuForget = () => { cuRead = null; $('cuPaste').value = ''; };   // what the photos found belongs to the night on screen
+const cuForget = () => { cuRead = null; };   // what the photos found belongs to the night on screen
 $('cuNight').addEventListener('change', () => { if ($('cuNight').value) { cuOn = $('cuNight').value; cuForget(); renderCashup(); } });
 $('cuBody').addEventListener('click', e => { const tr = e.target.closest('[data-cunight]'); if (tr) { cuOn = tr.dataset.cunight; cuForget(); renderCashup(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
 $('cuSave').addEventListener('click', () => {

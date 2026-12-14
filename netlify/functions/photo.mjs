@@ -3,13 +3,15 @@
 // The photo itself is never stored: it is sent to Claude, read, and forgotten. Only the numbers wait in the inbox,
 // and the laptop deletes them the moment it takes them (or after an hour).
 // Needs two environment variables in Netlify: VD_PASSCODE (same as sync) and ANTHROPIC_API_KEY.
-// Without ANTHROPIC_API_KEY it answers "not-set-up" and nothing is sent anywhere.
+// Without ANTHROPIC_API_KEY it answers "no-key" and nothing is sent anywhere.
+// A phone gets in with the key from the laptop's QR code (x-vd-pair, see pair.mjs), or the sync passcode.
 //
-//   POST /api/photo   body: the photo (image/jpeg, png or webp), header x-vd-passcode
-//                     answers { ok, kind: 'reading' | 'slip' | 'other', summary }
+//   POST /api/photo   body: the photo (image/jpeg, png or webp), header x-vd-pair or x-vd-passcode
+//                     answers { ok, kind: 'reading' | 'slip' | 'other', summary, retake (why to take it again, or null) }
 import Anthropic from '@anthropic-ai/sdk';
 import { getStore } from '@netlify/blobs';
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { pairOk } from './pair.mjs';
 
 export const config = { path: '/api/photo' };
 
@@ -24,9 +26,10 @@ const nullable = t => ({ anyOf: [t, { type: 'null' }] });
 const num = nullable({ type: 'number' });
 export const SCHEMA = {
   type: 'object', additionalProperties: false,
-  required: ['kind', 'reading', 'slip', 'note'],
+  required: ['kind', 'sharp', 'reading', 'slip', 'note'],
   properties: {
     kind: { type: 'string', enum: ['reading', 'slip', 'other'] },
+    sharp: { type: 'boolean' },
     reading: nullable({
       type: 'object', additionalProperties: false,
       required: ['food', 'drinks', 'misc', 'netSales', 'discounts', 'total', 'payments', 'subTotal', 'tipsDue'],
@@ -63,15 +66,18 @@ It is one of:
    - sale: the SALE amount under the totals (all sales, including tips). refund: the REFUND amount (0 if printed as 0, null if not shown).
 3. "other": anything else.
 
-Fill "reading" only for a reading and "slip" only for a slip; the other is null. In "note", say in a few plain words anything you were unsure of (or "").`;
+Fill "reading" only for a reading and "slip" only for a slip; the other is null.
+"sharp": false if any number you would need is blurred, too dark, glared or cut off at the edge, so that you aren't sure of every digit; true otherwise. A photo showing only part of the reading can still be sharp.
+In "note", say in a few plain words anything you were unsure of (or "").`;
 
 export default async (req, context) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   const pass = env('VD_PASSCODE'), key = env('ANTHROPIC_API_KEY');
   if (!pass) return json({ error: 'not-set-up' }, 503);
-  if (!timingSafeEqual(digest(req.headers.get('x-vd-passcode') || ''), digest(pass))) {
+  const pair = req.headers.get('x-vd-pair');
+  if (pair ? !(await pairOk(context, pair)) : !timingSafeEqual(digest(req.headers.get('x-vd-passcode') || ''), digest(pass))) {
     await new Promise(r => setTimeout(r, 600));   // slows down guessing
-    return json({ error: 'passcode' }, 401);
+    return json({ error: pair ? 'pair' : 'passcode' }, 401);
   }
   if (!key) return json({ error: 'no-key' }, 503);
   const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
@@ -92,7 +98,7 @@ export default async (req, context) => {
 
   const now = Date.now();
   await store.set(`${String(now).padStart(15, '0')}-${Math.random().toString(36).slice(2, 8)}`, JSON.stringify({ kind: 'vd-photo', v: 1, read }));
-  return json({ ok: true, kind: read.kind, summary: summary(read) });
+  return json({ ok: true, kind: read.kind, summary: summary(read), retake: retake(read) });
 };
 
 export async function readPhoto(client, photo, type){
@@ -121,4 +127,24 @@ export function summary(r){
     return `Maitre'D reading: ${n} lines read`;
   }
   return "Couldn't see a reading or a card slip in this photo";
+}
+
+// Told on the phone straight away, so the photo can be taken again there and then. The laptop still gets what was read
+// (with a "check" mark on anything that doesn't add up), and a better photo afterwards replaces it.
+const near = (a, b, by = 0.005) => Math.abs(a - b) <= by;
+export function retake(r){
+  const hold = 'Hold the phone straight over the paper and keep still. If it\'s dark, turn the flash on.';
+  if (r.kind === 'other') return "Couldn't see a reading or a card slip. Take it again, closer.";
+  if (r.sharp === false) return 'Some numbers are blurry or cut off. Take it again. ' + hold;
+  if (r.kind === 'slip' && r.slip && r.slip.sale == null) return "Couldn't read the sales on this slip. Take it again. " + hold;
+  const d = r.kind === 'reading' && r.reading;
+  if (d) {
+    const pays = (d.payments || []).filter(p => p.amount != null), disc = (d.discounts || []).reduce((s, x) => s + Math.abs(x.amount || 0), 0);
+    const bad = (pays.length && d.subTotal != null && !near(pays.reduce((s, p) => s + p.amount, 0), d.subTotal))
+      || (d.subTotal != null && d.tipsDue != null && d.total != null && !near(d.subTotal - Math.abs(d.tipsDue), d.total))
+      || (d.food != null && d.drinks != null && d.netSales != null && !near(d.food + d.drinks + (d.misc || 0), d.netSales))
+      || (d.food != null && d.drinks != null && d.total != null && !near(d.food * 1.2 + d.drinks * 1.2 + (d.misc || 0) - disc, d.total, 1));
+    if (bad) return "Some numbers don't add up. Take it again. " + hold;
+  }
+  return null;
 }

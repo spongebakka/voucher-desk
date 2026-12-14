@@ -4,6 +4,7 @@
   "description": "Only for the functions in netlify/functions. The app itself (index.html, photo.html) has no dependencies or build step.",
   "dependencies": {
     "@anthropic-ai/sdk": "1.17.0",
-    "@netlify/blobs": "10.7.0"
+    "@netlify/blobs": "10.7.0",
+    "qrcode": "1.5.4"
   }
 }

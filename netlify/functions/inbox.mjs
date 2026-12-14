@@ -1,17 +1,15 @@
-// Voucher Desk inbox: hands the text of a photo from the iPhone to the laptop doing the cash-up.
-// The iPhone's "Cash-up" shortcut reads each photo on the phone (Apple's own text reading) and sends only the text here.
-// The laptop's Cash-up page asks every few seconds, and each text is deleted the moment the laptop takes it.
-// Nothing is kept: a text nobody takes is thrown away after an hour. Same passcode as sync (VD_PASSCODE).
+// Voucher Desk inbox: hands what Claude read off a cash-up photo (photo.mjs) to the laptop doing the cash-up.
+// The laptop's Cash-up page asks every few seconds, and each item is deleted the moment the laptop takes it.
+// Nothing is kept: an item nobody takes is thrown away after an hour. Same passcode as sync (VD_PASSCODE).
 // Production uses the "voucher-desk-inbox" store, deploy previews "voucher-desk-inbox-test".
 //
-//   POST /api/inbox          body: the text, or JSON { "text": "…" }   (the iPhone)
 //   POST /api/inbox?take=1   answers { items: [{ at, text }] } and deletes them   (the laptop)
 import { getStore } from '@netlify/blobs';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 export const config = { path: '/api/inbox' };
 
-const MAX_TEXT = 20000, MAX_ITEMS = 40, KEEP_MS = 3600e3;
+const KEEP_MS = 3600e3;
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const digest = s => createHash('sha256').update(String(s)).digest();
 const env = k => (globalThis.Netlify?.env?.get(k)) ?? process.env[k];
@@ -40,13 +38,5 @@ export default async (req, context) => {
     return json({ ok: true, items });
   }
 
-  let text = await req.text();
-  if ((req.headers.get('content-type') || '').includes('json')) { try { text = JSON.parse(text).text; } catch { return json({ error: 'bad-json' }, 400); } }
-  text = String(text || '').trim();
-  if (!text) return json({ error: 'empty' }, 400);
-  if (text.length > MAX_TEXT) return json({ error: 'too-long' }, 413);
-  const { blobs } = await store.list();
-  if (blobs.length >= MAX_ITEMS) return json({ error: 'full' }, 429);
-  await store.set(`${String(now).padStart(15, '0')}-${Math.random().toString(36).slice(2, 8)}`, text);
-  return json({ ok: true });
+  return json({ error: 'take-only' }, 400);   // photos come in through /api/photo
 };
