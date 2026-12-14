@@ -23,12 +23,11 @@ If Shortcuts isn't allowed on the laptop, use **Script Editor**:
 
 ## Every night
 
-1. In Voucher Desk, finish the **Cash-up** page and press **Save the cash-up**.
-2. Open the TAKINGS and DAILY TIPS files in Excel as usual. Make the week's tab first if it's a new week.
-3. In Voucher Desk, press **Copy for the Excel filler**.
-4. Press **⌘ Space**, type **Fill Excel** and press **Enter** (or use its keyboard shortcut).
-5. It says which tabs and how many cells it will fill, and anything it left alone. Press **Fill**.
-6. It checks that the sheet's own overs/unders matches Voucher Desk's. Look over the sheet, then save as usual (⌘S).
+1. Open the TAKINGS and DAILY TIPS files in Excel as usual. Make the week's tab first if it's a new week.
+2. In Voucher Desk, finish the **Cash-up** page and press **Save and fill Excel**. It saves, copies the numbers and starts the **Fill Excel** shortcut. The first time, Chrome asks to open Shortcuts: tick **Always allow** and press **Open**. (The shortcut must be called exactly **Fill Excel**.)
+3. If nothing starts: press **⌘ Space**, type **Fill Excel** and press **Enter**. The numbers are already copied.
+4. It says which tabs and how many cells it will fill, and anything it left alone. Press **Fill**.
+5. It checks that the sheet's own overs/unders matches Voucher Desk's. Look over the sheet, then save as usual (⌘S).
 
 ## What it will never do
 

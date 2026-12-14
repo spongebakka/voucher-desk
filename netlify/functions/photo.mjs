@@ -44,8 +44,9 @@ export const SCHEMA = {
     sharp: { type: 'boolean' },
     reading: nullable({
       type: 'object', additionalProperties: false,
-      required: ['food', 'drinks', 'misc', 'netSales', 'discounts', 'total', 'payments', 'subTotal', 'tipsDue'],
+      required: ['time', 'food', 'drinks', 'misc', 'netSales', 'discounts', 'total', 'payments', 'subTotal', 'tipsDue'],
       properties: {
+        time: nullable({ type: 'string' }),
         food: num, drinks: num, misc: num, netSales: num,
         discounts: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'amount'], properties: { name: { type: 'string' }, amount: { type: 'number' } } } },
         total: num,
@@ -61,6 +62,7 @@ export const SCHEMA = {
 export const PROMPT = `This is a photo taken at a restaurant's end-of-day cash-up. It may show one piece of paper or several laid out together: the till reading and any number of card machine slips. Read every one. Read the numbers exactly as printed. Never work a number out, round it or guess it: if a line is cut off, blurred or not in the photo, give null (or leave it out of a list).
 
 "reading": the till's (Maitre'D) report, a long paper strip, or null if it isn't in the photo. The photo may show only part of it.
+- time: the time printed at the top of the reading, 24-hour "HH:MM" (e.g. "17:02" or "23:48"). null if it can't be read.
 - food, drinks, misc: the department totals near the top ("Food", "Drinks", "Misc"), not item lines.
 - netSales: NET SALES.
 - discounts: each discount line printed between VAT and the first TOTAL (e.g. "Staff 25%"), with its amount as a positive number. Not VAT.
@@ -153,7 +155,7 @@ export function summary(r){
   const bits = [], slips = r.slips || [];
   if (r.reading) {
     const d = r.reading, n = ['food', 'drinks', 'misc', 'netSales', 'total', 'subTotal', 'tipsDue'].filter(k => d[k] != null).length + (d.payments || []).length;
-    bits.push(`Maitre'D reading (${n} lines)`);
+    bits.push(`Maitre'D reading${d.time ? ' from ' + d.time : ''} (${n} ${n === 1 ? 'line' : 'lines'})`);
   }
   if (slips.length) {
     const tids = [...new Set(slips.map(s => s.tid ? '…' + tidEnd(s.tid) : '?'))];

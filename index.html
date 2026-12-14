@@ -309,6 +309,10 @@ a.code-chip .ic{width:12px;height:12px}
 .cu-row .mute{color:var(--ink-3)}
 .fields.compact.cu-four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cu-more{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.cu-step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;margin-right:10px;vertical-align:2px}
+.cu-sub{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 0 12px}
+.cu-sub small{font-weight:400;color:var(--ink-3);margin-left:6px}
+.cu-sub:not(:first-child){margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .cu-more summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--ink-2)}
 .cu-more .fields{margin-top:14px}
 .cu-blocks{display:grid;gap:8px;margin-top:10px}
@@ -727,17 +731,17 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
 
   <!-- ================= CASH-UP ================= -->
   <section id="tab-cashup" hidden>
-    <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-inbox"/></svg></span>Cash-up</h1><p>Type the figures from the Maitre'D report, the card machine slips and the tips. Voucher Desk does the sums and fills in Excel. Saved on this laptop only.</p></div></div>
+    <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-inbox"/></svg></span>Cash-up</h1><p>Photo the readings and the card machine slips, type the tips and the cash, check, then fill Excel. Saved on this laptop only.</p></div></div>
     <div class="cu-layout">
       <div class="stack">
         <div class="panel">
-          <div class="panel-head"><h2>Fill in from photos</h2><span class="sub">The reading and the card slips, from any phone</span></div>
+          <div class="panel-head"><h2><span class="cu-step">1</span>Photos</h2><span class="sub">The readings and the card slips, from any phone</span></div>
           <div class="panel-body">
             <div class="cu-qr-row">
               <div class="cu-qr" id="cuQr" hidden></div>
               <ol class="cu-qr-steps" id="cuQrSteps" hidden>
                 <li>Point any phone's camera at this code. Tap the link.</li>
-                <li>Lay the reading and all 6 card machine slips side by side. Take one photo of them all.</li>
+                <li>Lay the final reading and all 6 card machine slips side by side. Take one photo of them all. Then one of the 5pm reading.</li>
                 <li>The numbers show up here. Check them against the paper, then press <b>Fill these in</b>.</li>
               </ol>
             </div>
@@ -746,23 +750,18 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           </div>
         </div>
         <div class="panel">
-          <div class="panel-head"><h2>Tips</h2><span class="sub">5pm reading and the tips box</span></div>
-          <div class="panel-body"><div class="fields compact cu-four" id="cuTips"></div></div>
+          <div class="panel-head"><h2><span class="cu-step">2</span>Type the rest</h2><span class="sub">The tips box, the cash and SevenRooms</span></div>
+          <div class="panel-body"><div class="fields compact cu-four" id="cuRest"></div></div>
         </div>
         <div class="panel">
-          <div class="panel-head"><h2>Maitre'D report</h2><span class="sub">The final reading, top to bottom</span></div>
+          <div class="panel-head"><h2>All the numbers</h2><span class="sub">Filled in from the photos. Check or correct them here</span></div>
           <div class="panel-body">
+            <h3 class="cu-sub">Maitre'D final reading</h3>
             <div class="fields compact" id="cuReport"></div>
             <details class="cu-more" id="cuMoreWrap"><summary>More lines <span id="cuMoreCount"></span></summary><div class="fields compact" id="cuMore"></div></details>
+            <h3 class="cu-sub">Card machines <small>On each slip: Totals, SALE Amount</small></h3>
+            <div class="fields compact" id="cuPdq"></div>
           </div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h2>Card machines</h2><span class="sub">On each slip: Total Sales, SALE Amount</span></div>
-          <div class="panel-body"><div class="fields compact" id="cuPdq"></div></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h2>Cash</h2><span class="sub">After making each till up to its float</span></div>
-          <div class="panel-body"><div class="fields compact" id="cuCash"></div></div>
         </div>
       </div>
       <div class="stack cu-side">
@@ -775,18 +774,22 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <div id="cuTotals"></div>
         </div>
         <div class="panel">
-          <div class="panel-head"><h2>To look at</h2><span class="sub" id="cuCheckCount"></span></div>
+          <div class="panel-head"><h2><span class="cu-step">3</span>To look at</h2><span class="sub" id="cuCheckCount"></span></div>
           <div id="cuChecks"></div>
         </div>
         <div class="panel">
-          <div class="panel-head"><h2>Excel</h2><span class="sub">Numbers only, nothing else changes</span></div>
+          <div class="panel-head"><h2><span class="cu-step">4</span>Save and fill Excel</h2></div>
           <div class="panel-body">
-            <div class="actions" style="margin-top:0">
-              <button class="btn primary block lg" type="button" id="cuSave">Save the cash-up</button>
-              <button class="btn block" type="button" id="cuFill"><svg class="ic"><use href="#i-copy"/></svg>Copy for the Excel filler</button>
+            <p class="help" style="margin-top:0">Open the TAKINGS and DAILY TIPS files in Excel first. Fill Excel only types numbers into empty cells.</p>
+            <div class="actions">
+              <button class="btn primary block lg" type="button" id="cuSaveFill">Save and fill Excel</button>
+              <button class="btn block" type="button" id="cuSave">Just save</button>
             </div>
-            <p class="help" style="margin-top:12px">Or paste by hand, one block at a time: click the cell for tonight next to the first line named, then paste.</p>
-            <div class="cu-blocks" id="cuBlocks"></div>
+            <details class="cu-more"><summary>No Fill Excel on this laptop?</summary>
+              <p class="help" style="margin-top:12px">Paste by hand, one block at a time: click the cell for tonight next to the first line named, then paste.</p>
+              <div class="cu-blocks" id="cuBlocks"></div>
+              <button class="btn block" type="button" id="cuFill" style="margin-top:12px"><svg class="ic"><use href="#i-copy"/></svg>Copy for the Excel filler</button>
+            </details>
           </div>
         </div>
       </div>
@@ -1209,23 +1212,19 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
 
         <section class="panel" id="g-cashup"><div class="panel-body">
           <h2>Cashing up</h2>
-          <p>Do this in the office, with the final Maitre'D reading, the six card machine slips and the tips counted. The Excel sheets stay exactly as they are. Voucher Desk only does the sums and types the numbers in for you.</p>
+          <p>Do this in the office, with the 5pm and final Maitre'D readings, the six card machine slips and the tips counted. The Excel sheets stay exactly as they are. Voucher Desk only does the sums and types the numbers in for you.</p>
           <ol class="g-steps">
             <li><div>Click <span class="ui">Cash-up</span> at the top. Check <b>Night</b> is tonight and choose your name.</div></li>
-            <li><div>Type the tips. <b>Card tips at 5pm</b> is <b>TIPS DUE</b> on the 5pm reading.<small>Card tips at close works itself out.</small></div></li>
-            <li><div>Type the final Maitre'D reading, top to bottom. Each box has the same name as its line on the paper.<small>Leave a box empty if the line isn't on the reading. Covers come from SevenRooms on the iPad, not the reading.</small></div></li>
-            <li><div>Quicker, with any phone: point its camera at the QR code at the top of the Cash-up page. Tap the link.</div></li>
-            <li><div>Lay the reading and all 6 card machine slips side by side. Take one photo of them all. Fill the photo with the paper. Hold the phone straight over it. If it's dark, turn the flash on.<small>If the phone says <b>Take this one again</b>, do that. If it says it again, take two photos: the reading and 3 slips, then the other 3.</small></div></li>
-            <li><div>The numbers show up on the laptop. Check them against the paper. Boxes marked <b>check</b> didn't add up: look at those closely. Then press <span class="ui blue">Fill these in</span>.</div></li>
-            <li><div>Anything not filled in: type it by hand. For each card machine slip, it's the <b>SALE Amount</b> under <b>Total Sales</b>. Add up any <b>REFUND</b> amounts into <b>Refunds</b>.</div></li>
-            <li><div>Type the cash takings. On the sheet it's <b>WS1 CASH LODGEMENT</b>.</div></li>
-            <li><div>Look at <b>To look at</b> on the right. Green means all good. Fix anything orange or red first.<small>Orange doesn't always mean a typo. If it says a gap is the same as a line, like Staff Produce, the till was told the wrong payment. Excel is still right.</small></div></li>
-            <li><div>Press <span class="ui blue">Save the cash-up</span>.</div></li>
-            <li><div>Open the TAKINGS and DAILY TIPS files in Excel. Press <span class="ui">Copy for the Excel filler</span>.</div></li>
-            <li><div>Press <b>⌘ Space</b>, type <b>Fill Excel</b>, then press <b>Enter</b>.</div></li>
+            <li><div><b>1 Photos.</b> Point any phone's camera at the QR code on the Cash-up page. Tap the link.</div></li>
+            <li><div>Lay the final reading and all 6 card machine slips side by side. Take one photo of them all. Fill the photo with the paper. Hold the phone straight over it. If it's dark, turn the flash on.<small>If the phone says <b>Take this one again</b>, do that. If it says it again, take two photos: the reading and 3 slips, then the other 3.</small></div></li>
+            <li><div>Take one more photo: the 5pm reading.<small>Only its <b>TIPS DUE</b> is used, for Card tips at 5pm.</small></div></li>
+            <li><div>The numbers show up on the laptop. Check them against the paper. Lines marked <b>check</b> didn't add up: look at those closely. Then press <span class="ui blue">Fill these in</span>.</div></li>
+            <li><div><b>2 Type the rest:</b> the cash tips at 5pm and at close, the cash takings and the covers.<small>Cash takings is <b>WS1 CASH LODGEMENT</b> on the sheet. Covers come from SevenRooms on the iPad. Card tips at close works itself out.</small></div></li>
+            <li><div><b>3 To look at</b>, on the right. Green means all good. Fix anything orange or red first.<small>Every number is under <b>All the numbers</b>, to correct by hand. Orange doesn't always mean a typo. If it says a gap is the same as a line, like Staff Produce, the till was told the wrong payment. Excel is still right.</small></div></li>
+            <li><div><b>4</b> Open the TAKINGS and DAILY TIPS files in Excel. Press <span class="ui blue">Save and fill Excel</span>.<small>The first time, Chrome asks to open Shortcuts. Tick <b>Always allow</b>, then press <b>Open</b>.</small></div></li>
             <li><div>Fill Excel says what it will fill. Press <span class="ui">Fill</span>, check the sheet, then save it as usual.</div></li>
           </ol>
-          <div class="g-box tip">No Fill Excel on this laptop? Use the <span class="ui">Copy</span> buttons instead: click tonight's cell on the line it names, then paste. One block at a time.</div>
+          <div class="g-box tip">No Fill Excel on this laptop? Open <b>No Fill Excel on this laptop?</b> under the button. Use the <span class="ui">Copy</span> buttons: click tonight's cell on the line it names, then paste. One block at a time.</div>
           <div class="g-box tip">Cash-ups are saved on this laptop only. They don't go to the other laptops.</div>
         </div></section>
 
@@ -2046,13 +2045,13 @@ $('runCheck').addEventListener('click', async () => {
 /* ---------- Cash-up ----------
    Typed from the Maitre'D report, the six card machine slips and the tips. The sums are the TAKINGS sheet's own.
    Kept only on this laptop under `voucherDesk.cashup`: never synced, never in the backup file, until the owners agree
-   to keep it online. Excel stays the record: "Copy for the Excel filler" hands the numbers to excel-filler/, and the
+   to keep it online. Excel stays the record: "Save and fill Excel" hands the numbers to excel-filler/, and the
    blocks below it can be pasted by hand. */
 const CU_KEY = 'voucherDesk.cashup';
 const CU_FIELDS = [   // [id, label, group, help]
-  ['amCard', 'Card tips at 5pm', 'tips', 'TIPS DUE on the 5pm reading'],
-  ['amCash', 'Cash tips at 5pm', 'tips', 'Counted from the tips box'],
-  ['pmCash', 'Cash tips at close', 'tips', 'Counted from the tips box'],
+  ['amCard', 'Card tips at 5pm', 'rest', 'TIPS DUE on the 5pm reading. A photo of it fills this in'],
+  ['amCash', 'Cash tips at 5pm', 'rest', 'Counted from the tips box'],
+  ['pmCash', 'Cash tips at close', 'rest', 'Counted from the tips box'],
   // The report boxes go in the order the lines are printed on the final reading, named as printed.
   ['foodNet', 'Food', 'report', 'Total under the items'], ['drinksNet', 'Drinks', 'report', 'Total under the items'],
   ['charity', 'Misc', 'report', 'The charity £1s'], ['discount', 'Discounts', 'report', 'Lines under VAT, e.g. staff 25%. Add them up'],
@@ -2063,12 +2062,12 @@ const CU_FIELDS = [   // [id, label, group, help]
   ['paidOut', 'PAID OUT #1', 'report'], ['paidOut2', 'PAID OUT #2', 'report', 'Only if it is on the reading'], ['staffProduce', 'Staff Produce Paid In', 'report'],
   ['giftSold', 'GIFT CERTIFICATE', 'report', 'Our gift vouchers sold'],
   ['tillCash', 'Cash', 'report', 'Checks the sheet\'s sums'], ['pdqTips', 'TIPS DUE', 'report', 'Card tips, whole day'],
-  ['covers', 'Covers', 'report', 'From SevenRooms on the iPad, not the reading'],
+  ['covers', 'Covers', 'rest', 'From SevenRooms on the iPad, not the reading'],
   ['itRev', 'itison revenue', 'more'], ['depositsPaid', 'Deposits paid', 'more'], ['depositRedeemed', 'Deposits redeemed', 'more'], ['comped', 'Vouchers comped', 'more'],
   // Named as on the TAKINGS sheet (LESS PDQ 1 997 …), so each slip goes in the right box.
   ['pdq1', 'PDQ 1 · 997', 'pdq'], ['pdq2', 'PDQ 2 · 610 Host', 'pdq'], ['pdq3', 'PDQ 3 · 611', 'pdq'], ['pdq4', 'PDQ 4 · 612', 'pdq'], ['pdq5', 'PDQ 5 · 613', 'pdq'], ['pdq6', 'PDQ 6 · 614', 'pdq'],
   ['pdqRefund', 'Refunds', 'pdq', 'REFUND Amount on all six, added up'],
-  ['cash', 'Cash takings', 'cash', 'What is left once each till is back to its float. WS1 CASH LODGEMENT on the sheet']
+  ['cash', 'Cash takings', 'rest', 'What is left once each till is back to its float. WS1 CASH LODGEMENT on the sheet']
 ];
 const CU_LABEL = Object.fromEntries(CU_FIELDS.map(f => [f[0], f[1]]));
 const CU_PDQ = ['pdq1','pdq2','pdq3','pdq4','pdq5','pdq6'];
@@ -2122,7 +2121,7 @@ const RD_SIGNED = ['tillCash'];   // can really be minus: at 5pm, a paid out tak
 // What the photos so far have found, until it's filled in or cleared. Several photos add up: a later one wins a box.
 let cuRead = null;
 function cuMerge(r){
-  cuRead = cuRead || { found: {}, problems: [], unknown: [], phone: 0, refunds: {} };
+  cuRead = cuRead || { found: {}, problems: [], unknown: [], info: [], phone: 0, refunds: {} };
   cuRead.phone++;
   Object.assign(cuRead.refunds, r.refunds || {});
   const refunds = Object.values(cuRead.refunds);
@@ -2132,14 +2131,14 @@ function cuMerge(r){
     if (had && !x.merged && cents(had.v - x.v) !== 0) cuRead.problems.push(`The photos disagree on ${CU_LABEL[x.field]}: ${money(had.v)} and ${money(x.v)}. Check it on the paper.`);
     cuRead.found[x.field] = x;
   });
-  cuRead.problems.push(...r.problems); cuRead.unknown.push(...r.unknown);
+  cuRead.problems.push(...r.problems); cuRead.unknown.push(...r.unknown); cuRead.info.push(...(r.info || []));
 }
 
 /* What Claude read from a photo sent from the phone page (photo.html → /api/photo): the numbers as printed, next to their names.
    Nothing is thrown away here: the reading's own sums only decide which ones get a "check" mark. */
 const CU_SLIP_PDQ = { 997: 'pdq1', 610: 'pdq2', 611: 'pdq3', 612: 'pdq4', 613: 'pdq5', 614: 'pdq6' };
 function cuFromClaude(read){
-  const out = { found: [], problems: [], unknown: [], refunds: {} };
+  const out = { found: [], problems: [], unknown: [], info: [], refunds: {} };
   const ok = v => v != null && isFinite(v);
   const put = (field, label, v, doubt) => { if (ok(v)) out.found.push({ field, label, v: cents(RD_SIGNED.includes(field) ? v : Math.abs(v)), doubt: !!doubt }); };
   const near = (a, b, by = 0.005) => Math.abs(a - b) <= by;
@@ -2164,7 +2163,19 @@ function cuFromClaude(read){
     put(f, CU_LABEL[f], sl.sale);
     if (ok(sl.refund)) out.refunds[f] = cents(Math.abs(sl.refund));
   });
-  if (reading) {
+  // A reading printed in the afternoon is the 5pm one: only its TIPS DUE is used (card tips at 5pm), the rest of it isn't on the sheet.
+  const hour = reading && /^(\d{1,2})[:.]\d\d/.test(reading.time || '') ? +RegExp.$1 : null;
+  if (reading && hour != null && hour >= 11 && hour < 20) {
+    const d = reading, pays = (d.payments || []).filter(p => ok(p.amount));
+    const doubt = !(ok(d.subTotal) && ok(d.tipsDue) && ok(d.total) && near(d.subTotal - Math.abs(d.tipsDue), d.total)
+      && (!pays.length || near(pays.reduce((a, p) => a + p.amount, 0), d.subTotal)));
+    if (!ok(d.tipsDue)) out.problems.push("Couldn't read TIPS DUE on the 5pm reading. Type Card tips at 5pm by hand.");
+    else {
+      put('amCard', 'TIPS DUE at 5pm', d.tipsDue, doubt);
+      if (doubt) out.problems.push("The 5pm reading's TIPS DUE couldn't be checked. Check it against the paper.");
+    }
+    out.info.push(`The 5pm reading (printed ${reading.time}): only its TIPS DUE is used, for Card tips at 5pm.`);
+  } else if (reading) {
     const d = reading;
     const disc = cents((d.discounts || []).reduce((s, x) => s + Math.abs(x.amount || 0), 0));
     // The top: Food + Drinks + Misc = NET SALES, and Food × 1.2 + Drinks × 1.2 + Misc − discounts = TOTAL (to £1).
@@ -2215,6 +2226,7 @@ function renderCuPaste(){
   box.innerHTML = (cuRead.phone ? `<p class="help" style="margin-top:12px"><b>From the phone:</b> ${cuRead.phone} ${plural(cuRead.phone, 'photo')}${cuRead.by ? ', read by ' + [...cuRead.by].join(' and ') : ''}.</p>` : '')
     + cuRead.problems.map(p => `<div class="banner warn">${icon('alert')}<span>${esc(p)}</span></div>`).join('')
     + (rows ? `<div class="cu-found">${rows}</div>` : '')
+    + cuRead.info.map(t => `<p class="help">${esc(t)}</p>`).join('')
     + (cuRead.unknown.length ? `<p class="help">Not filled in: ${cuRead.unknown.map(u => `${esc(u.label)} ${money(Math.abs(u.v))}`).join(', ')}. Type ${cuRead.unknown.length === 1 ? 'it' : 'them'} in the right box by hand.</p>` : '')
     + `<div class="cu-photo-btns">${rows ? `<button class="btn primary" type="button" id="cuPasteFill">Fill these in</button>` : ''}<button class="btn" type="button" id="cuPasteClear">Clear</button></div>`;
 }
@@ -2288,8 +2300,11 @@ function renderCashup(){
   if (!cuOn) cuOn = tonight();
   $('cuNight').value = cuOn;
   const put = (box, group) => $(box).innerHTML = CU_FIELDS.filter(f => f[2] === group).map(cuFieldHTML).join('');
-  put('cuTips', 'tips'); put('cuReport', 'report'); put('cuMore', 'more'); put('cuPdq', 'pdq'); put('cuCash', 'cash');
-  $('cuTips').insertAdjacentHTML('beforeend', `<div class="f"><span class="lbl">Card tips at close</span><div class="worked num" id="cuPmCard">–</div><p class="help">Whole day less 5pm</p></div>`);
+  put('cuReport', 'report'); put('cuMore', 'more'); put('cuPdq', 'pdq');
+  const field = id => cuFieldHTML(CU_FIELDS.find(f => f[0] === id));
+  $('cuRest').innerHTML = ['amCard', 'amCash', 'pmCash'].map(field).join('')
+    + `<div class="f"><span class="lbl">Card tips at close</span><div class="worked num" id="cuPmCard">–</div><p class="help">Whole day less 5pm</p></div>`
+    + ['cash', 'covers'].map(field).join('');
   const r = cuRec(cuOn);
   document.querySelectorAll('[data-cu]').forEach(i => i.value = r.f[i.dataset.cu] ?? '');
   if (r.by && [...$('cuBy').options].some(o => o.value === r.by)) $('cuBy').value = r.by;
@@ -2402,11 +2417,32 @@ $('cuBy').addEventListener('change', () => { const r = cu.nights[cuOn] = cuRec(c
 const cuForget = () => { cuRead = null; };   // what the photos found belongs to the night on screen
 $('cuNight').addEventListener('change', () => { if ($('cuNight').value) { cuOn = $('cuNight').value; cuForget(); renderCashup(); } });
 $('cuBody').addEventListener('click', e => { const tr = e.target.closest('[data-cunight]'); if (tr) { cuOn = tr.dataset.cunight; cuForget(); renderCashup(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
-$('cuSave').addEventListener('click', () => {
+function cuDoSave(){
   const r = cu.nights[cuOn] = cuRec(cuOn), c = cuCalc(r.f);
-  if (!Object.values(r.f).some(x => cuNum(x) != null)) { toast('Nothing typed for this night yet.', 'warn'); return; }
+  if (!Object.values(r.f).some(x => cuNum(x) != null)) { toast('Nothing typed for this night yet.', 'warn'); return null; }
   r.by = $('cuBy').value; r.saved = r.at = Date.now(); cuStore(); renderCuSide(); renderCuPast();
-  toast(c.missing.length ? 'Saved, but some lines are still empty.' : 'Cash-up saved. Now fill in Excel.', c.missing.length ? 'warn' : 'ok');
+  return c;
+}
+$('cuSave').addEventListener('click', () => {
+  const c = cuDoSave(); if (!c) return;
+  toast(c.missing.length ? 'Saved, but some lines are still empty.' : 'Cash-up saved.', c.missing.length ? 'warn' : 'ok');
+});
+// What Fill Excel (excel-filler/Fill Excel.js) reads from the clipboard.
+function cuExcelJSON(){
+  const r = cuRec(cuOn), c = cuCalc(r.f), [y,m,d] = cuOn.split('-').map(Number);
+  const values = {}; CU_FIELDS.forEach(([k]) => { const n = cuSheet(r.f, k); if (n != null && !CU_CHECK_ONLY.includes(k)) values[k] = n; });
+  if (!Object.keys(values).length) return null;
+  const t = cuTipsRow(r.f).map(cuNum);
+  return JSON.stringify({ kind: 'voucher-desk-cashup', v: 1, night: cuOn, weekEnding: weekEnding(cuOn), weekday: new Date(y, m-1, d).getDay(),
+    values, tips: { amCash: t[0], pmCash: t[1], amCard: t[2], pmCard: t[3] }, sheetOvers: c.sheet });
+}
+// Save, copy for Fill Excel, then start the "Fill Excel" shortcut on the Mac (Chrome asks once whether to open Shortcuts).
+$('cuSaveFill').addEventListener('click', async () => {
+  const c = cuDoSave(); if (!c) return;
+  const json = cuExcelJSON(); if (!json) { toast('Nothing typed for this night yet.', 'warn'); return; }
+  if (!await copyText(json, 'Cash-up for Excel')) return;
+  if (c.missing.length) toast('Saved, but some lines are still empty. Starting Fill Excel…', 'warn');
+  location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Fill Excel');
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-cublock]'); if (!b) return;
@@ -2415,12 +2451,9 @@ document.addEventListener('click', e => {
   else { const blk = CU_BLOCKS[+b.dataset.cublock]; copyText(blk.ids.map(k => cuSheetCell(f, k)).join('\n'), blk.name); }
 });
 $('cuFill').addEventListener('click', () => {
-  const r = cuRec(cuOn), c = cuCalc(r.f), [y,m,d] = cuOn.split('-').map(Number);
-  const values = {}; CU_FIELDS.forEach(([k]) => { const n = cuSheet(r.f, k); if (n != null && !CU_CHECK_ONLY.includes(k)) values[k] = n; });
-  if (!Object.keys(values).length) { toast('Nothing typed for this night yet.', 'warn'); return; }
-  const t = cuTipsRow(r.f).map(cuNum);
-  copyText(JSON.stringify({ kind: 'voucher-desk-cashup', v: 1, night: cuOn, weekEnding: weekEnding(cuOn), weekday: new Date(y, m-1, d).getDay(),
-    values, tips: { amCash: t[0], pmCash: t[1], amCard: t[2], pmCard: t[3] }, sheetOvers: c.sheet }), 'Cash-up for Excel');
+  const json = cuExcelJSON();
+  if (!json) { toast('Nothing typed for this night yet.', 'warn'); return; }
+  copyText(json, 'Cash-up for Excel');
 });
 $('cuCsv').addEventListener('click', () => {
   const ids = CU_FIELDS.map(f => f[0]);

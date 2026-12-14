@@ -1,5 +1,5 @@
 // Voucher Desk → Excel filler (Mac).
-// Takes the cash-up that Voucher Desk copied ("Copy for the Excel filler") and has Excel type it into the
+// Takes the cash-up that Voucher Desk copied ("Save and fill Excel", or "Copy for the Excel filler") and has Excel type it into the
 // TAKINGS and DAILY TIPS workbooks that are open, as if someone had typed it: numbers only, into empty cells only.
 // It never touches a formula, never overwrites a number that's already there, and never saves:
 // look it over, then save as usual (⌘S). Close without saving to undo.
@@ -22,7 +22,7 @@ function run(argv) {
     data = JSON.parse(String(raw));
   } catch (e) { data = null; }
   if (!data || data.kind !== 'voucher-desk-cashup') {
-    tell('Nothing to fill.\n\nIn Voucher Desk, open Cash-up and press "Copy for the Excel filler" first.');
+    tell('Nothing to fill.\n\nIn Voucher Desk, open Cash-up and press "Save and fill Excel".');
     return 'no data';
   }
 
