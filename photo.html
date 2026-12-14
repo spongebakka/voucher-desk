@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Cash-up photos</title>
+<style>
+/* The phone page for the cash-up: takes photos of the Maitre'D reading and the card slips and sends them to be read.
+   Same colours as Voucher Desk (blue pages). Works on any phone, iPhone or Android. */
+:root{
+  --bg:#f3f4f6; --surface:#fff; --line:#e4e7eb; --ink:#101318; --ink-2:#4b5361; --ink-3:#848c99;
+  --accent:#365be1; --accent-hover:#2c4cc2; --ok:#0f7a55; --ok-soft:#e2f4ec; --warn:#9a5b00; --warn-soft:#fff2dc; --bad:#c42b2b; --bad-soft:#fdeaea;
+  --sans:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0d11; --surface:#14171d; --line:#252a33; --ink:#eef1f5; --ink-2:#a9b0bd; --ink-3:#6c7482;
+  --accent:#4b68e0; --accent-hover:#6680e8; --ok:#42cf98; --ok-soft:#0f2a20; --warn:#f3b450; --warn-soft:#2b2110; --bad:#ff7b7b; --bad-soft:#341819; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0d11; --surface:#14171d; --line:#252a33; --ink:#eef1f5; --ink-2:#a9b0bd; --ink-3:#6c7482;
+  --accent:#4b68e0; --accent-hover:#6680e8; --ok:#42cf98; --ok-soft:#0f2a20; --warn:#f3b450; --warn-soft:#2b2110; --bad:#ff7b7b; --bad-soft:#341819; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 var(--sans);-webkit-font-smoothing:antialiased;border-top:3px solid var(--accent)}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:4px 0 4px;letter-spacing:-.3px}
+p{margin:0 0 12px;color:var(--ink-2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+label{display:block;font-weight:600;margin-bottom:6px}
+input[type=password]{width:100%;height:48px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font:inherit;background:var(--surface);color:var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:10px;font:600 18px var(--sans);background:var(--accent);color:#fff;cursor:pointer;margin-top:12px}
+.btn:active{background:var(--accent-hover)}
+.btn.big{min-height:84px;font-size:21px}
+.btn.plain{background:transparent;color:var(--ink-2);font-weight:500;font-size:15px;min-height:40px}
+.sent{list-style:none;margin:0;padding:0}
+.sent li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.sent li:first-child{border-top:0}
+.sent img{width:52px;height:52px;object-fit:cover;border-radius:6px;flex:none;background:var(--line)}
+.sent b{display:block;font-weight:600}
+.sent small{color:var(--ink-3)}
+.ok b{color:var(--ok)} .bad b{color:var(--bad)}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:15px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Cash-up photos</h1>
+  <p>Photos of the Maitre'D reading and the card slips. They are read and show up on the laptop's Cash-up page.</p>
+
+  <div class="card" id="setup" hidden>
+    <label for="pass">Sync passcode</label>
+    <input id="pass" type="password" autocomplete="off" placeholder="The same as on the laptops">
+    <button class="btn" id="save" type="button">Save</button>
+    <p style="margin:12px 0 0;font-size:15px">Only needed once on this phone.</p>
+  </div>
+
+  <div id="ready" hidden>
+    <input id="file" type="file" accept="image/*" capture="environment" hidden>
+    <button class="btn big" id="take" type="button">Take a photo</button>
+    <p style="margin-top:12px;font-size:15px">Flat paper, good light, fill the screen. A long reading can be two photos: the top half, then the bottom half. Then one photo per card slip.</p>
+    <div class="card" id="list" hidden><ul class="sent" id="sent"></ul></div>
+    <p class="note">Keep the <b>Cash-up</b> page open on the laptop. Check the numbers against the paper before you save.</p>
+    <button class="btn plain" id="forget" type="button">Change the passcode</button>
+  </div>
+</main>
+<script>
+(function(){
+  'use strict';
+  const KEY = 'voucherDesk.phone';   // only the passcode, only on this phone
+  const $ = id => document.getElementById(id);
+  const get = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } };
+  const put = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} };
+  let pass = get().pass || '';
+
+  function show(){ $('setup').hidden = !!pass; $('ready').hidden = !pass; if (!pass) $('pass').focus(); }
+  $('save').onclick = () => { pass = $('pass').value.trim(); if (!pass) return; put({ pass }); show(); };
+  $('pass').onkeydown = e => { if (e.key === 'Enter') $('save').click(); };
+  $('forget').onclick = () => { pass = ''; put({}); $('pass').value = ''; show(); };
+  $('take').onclick = () => $('file').click();
+  $('file').onchange = () => { [...$('file').files].forEach(send); $('file').value = ''; };
+
+  // Phone photos are big: shrink to 2400 px on the long side as JPEG (about 1 MB). Small print stays readable.
+  async function shrink(file){
+    const MAX = 2400;
+    let img;
+    try { img = await createImageBitmap(file); }
+    catch(e){ img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); }); }
+    const w = img.width, h = img.height, k = Math.min(1, MAX / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
+  }
+
+  const WHY = {
+    passcode: 'Wrong passcode. Tap "Change the passcode" and type it again.',
+    'no-key': "Photo reading isn't switched on yet (the manager adds it in Netlify).",
+    'not-set-up': "Photo reading isn't switched on yet (the manager adds it in Netlify).",
+    'too-big': 'The photo is too big. Try again.',
+    full: 'The laptop has not picked up the last photos. Open the Cash-up page on the laptop.',
+    refused: "Couldn't read this photo. Try again, or type the numbers by hand.",
+    read: "Couldn't read this photo. Try again, or type the numbers by hand."
+  };
+  async function send(file){
+    $('list').hidden = false;
+    const li = document.createElement('li');
+    li.innerHTML = '<img alt=""><div><b>Reading the photo…</b><small>This takes a few seconds</small></div>';
+    $('sent').prepend(li);
+    const [b, small] = [li.querySelector('b'), li.querySelector('small')];
+    try {
+      const blob = await shrink(file);
+      li.querySelector('img').src = URL.createObjectURL(blob);
+      const res = await fetch('/api/photo', { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-vd-passcode': pass }, body: blob });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(WHY[d.error] || "Couldn't send the photo. Check the phone's internet and try again.");
+      li.className = d.kind === 'other' ? 'bad' : 'ok';
+      b.textContent = d.summary || 'Sent';
+      small.textContent = d.kind === 'other' ? 'Take it again, closer' : 'On the laptop now';
+    } catch(e){
+      li.className = 'bad';
+      b.textContent = e.message && !/fetch|network|load/i.test(e.message) ? e.message : "Couldn't send the photo. Check the phone's internet and try again.";
+      small.textContent = '';
+    }
+  }
+  show();
+})();
+</script>
+</body>
+</html>

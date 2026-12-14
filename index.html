@@ -307,6 +307,7 @@ a.code-chip .ic{width:12px;height:12px}
 .cu-found div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:4px}
 .cu-found .num{font-weight:600}
 .cu-found small{color:var(--warn);font-weight:500;margin-left:6px}
+.cu-found .doubt span:first-child::after{content:'check';margin-left:8px;padding:1px 7px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:11px;font-weight:600}
 .cu-photo-btns{display:flex;gap:8px;margin-top:12px}
 .cu-unread{margin-top:12px;font-size:13px;color:var(--ink-2)}
 .cu-unread summary{cursor:pointer}
@@ -1176,6 +1177,7 @@ td.c,th.c{text-align:center}
             <li><div>Type the final Maitre'D reading, top to bottom. Each box has the same name as its line on the paper.<small>Leave a box empty if the line isn't on the reading. Covers come from SevenRooms on the iPad, not the reading.</small></div></li>
             <li><div>Quicker: on the iPhone, open <b>Camera</b> and point it at the reading. Tap the text icon, then <b>Copy All</b>. On the laptop, click <b>Fill in from a photo</b> and press <b>⌘V</b>. Check the numbers, then press <span class="ui blue">Fill these in</span>.<small>If it can't make the numbers add up, it says so and fills nothing. Type those boxes by hand.</small></div></li>
             <li><div>Or, with the <b>Cash-up</b> shortcut on the iPhone: tap it and take the photos. If the reading is long, take the top half and the bottom half. They can overlap. Keep the Cash-up page open on the laptop. The numbers show up by themselves. Press <span class="ui blue">Fill these in</span>.</div></li>
+            <li><div>Or, on any phone: open <b>voucher-desk.netlify.app/photo</b>. Press <b>Take a photo</b> for the reading, then once for each card slip. The numbers show up on the laptop. Boxes marked <b>check</b> didn't add up: look at the paper.<small>The first time, type the sync passcode on the phone. The manager has to switch photo reading on first.</small></div></li>
             <li><div>For each card machine slip, type the <b>SALE Amount</b> under <b>Total Sales</b>. Add up any <b>REFUND</b> amounts into <b>Refunds</b>.</div></li>
             <li><div>Type the cash takings. On the sheet it's <b>WS1 CASH LODGEMENT</b>.</div></li>
             <li><div>Look at <b>To look at</b> on the right. Green means all good. Fix anything orange or red first.<small>Orange doesn't always mean a typo. If it says a gap is the same as a line, like Staff Produce, the till was told the wrong payment. Excel is still right.</small></div></li>
@@ -2114,34 +2116,95 @@ function cuReadText(text){   // one photo's text: the Maitre'D reading, or (not 
   if (!r.found.length && !r.problems.length) r.problems.push("Couldn't read anything in this photo. Take it again, closer and flat.");
   return r;
 }
-function cuTake(text, phone){
-  const r = cuReadText(text);
-  cuRead = cuRead || { found: {}, problems: [], unknown: [], unread: [], texts: [], phone: 0 };
-  cuRead.texts.push({ text, ok: !r.unread && !r.problems.length, slip: !!r.unread });
+function cuTake(text, phone){ cuMerge(cuReadText(text), { text }, phone); }
+function cuMerge(r, from, phone){
+  cuRead = cuRead || { found: {}, problems: [], unknown: [], unread: [], texts: [], phone: 0, refunds: {} };
+  cuRead.texts.push({ ...from, ok: !r.unread && !r.problems.length, slip: !!r.unread });
   if (phone) cuRead.phone++;
+  Object.assign(cuRead.refunds, r.refunds || {});
+  const refunds = Object.values(cuRead.refunds);
+  if (refunds.length) r.found.push({ field: 'pdqRefund', label: 'Refunds', v: cents(refunds.reduce((a, b) => a + b, 0)), merged: true });
   r.found.forEach(x => {   // each photo passed its own sums, so two should agree; if not, say so rather than pick one
     const had = cuRead.found[x.field];
-    if (had && cents(had.v - x.v) !== 0) cuRead.problems.push(`The photos disagree on ${CU_LABEL[x.field]}: ${money(had.v)} and ${money(x.v)}. Check it on the paper.`);
+    if (had && !x.merged && cents(had.v - x.v) !== 0) cuRead.problems.push(`The photos disagree on ${CU_LABEL[x.field]}: ${money(had.v)} and ${money(x.v)}. Check it on the paper.`);
     cuRead.found[x.field] = x;
   });
   cuRead.problems.push(...r.problems); cuRead.unknown.push(...r.unknown);
-  if (r.unread) cuRead.unread.push(text);
+  if (r.unread) cuRead.unread.push(from.text);
+}
+
+/* What Claude read from a photo sent from the phone page (photo.html → /api/photo): the numbers as printed, next to their names.
+   Nothing is thrown away here: the reading's own sums only decide which ones get a "check" mark. */
+const CU_SLIP_PDQ = { 997: 'pdq1', 610: 'pdq2', 611: 'pdq3', 612: 'pdq4', 613: 'pdq5', 614: 'pdq6' };
+function cuFromClaude(read){
+  const out = { found: [], problems: [], unknown: [], refunds: {} };
+  const ok = v => v != null && isFinite(v);
+  const put = (field, label, v, doubt) => { if (ok(v)) out.found.push({ field, label, v: cents(Math.abs(v)), doubt: !!doubt }); };
+  const near = (a, b, by = 0.005) => Math.abs(a - b) <= by;
+  if (read.kind === 'slip' && read.slip) {
+    const sl = read.slip, m = String(sl.machine || '').match(/\b(997|61[0-4])\b/);
+    if (!ok(sl.sale)) out.problems.push("Couldn't read the sales on a card slip. Type it by hand.");
+    else if (!m) out.unknown.push({ label: 'Card slip' + (sl.machine ? ' ' + sl.machine : ''), v: sl.sale });
+    else {
+      const f = CU_SLIP_PDQ[m[1]];
+      put(f, CU_LABEL[f], sl.sale);
+      if (ok(sl.refund)) out.refunds[f] = cents(Math.abs(sl.refund));
+    }
+  } else if (read.kind === 'reading' && read.reading) {
+    const d = read.reading;
+    const disc = cents((d.discounts || []).reduce((s, x) => s + Math.abs(x.amount || 0), 0));
+    // The top: Food + Drinks + Misc = NET SALES, and Food × 1.2 + Drinks × 1.2 + Misc − discounts = TOTAL (to £1).
+    if (ok(d.food) || ok(d.drinks)) {
+      const checks = [];
+      if (ok(d.food) && ok(d.drinks) && ok(d.netSales)) checks.push(near(d.food + d.drinks + (d.misc || 0), d.netSales));
+      if (ok(d.food) && ok(d.drinks) && ok(d.total)) checks.push(near(d.food * 1.2 + d.drinks * 1.2 + (d.misc || 0) - disc, d.total, 1));
+      const doubt = !checks.length || checks.includes(false);
+      if (doubt) out.problems.push(checks.length ? "Food, Drinks and Misc don't add up to the TOTAL. Check the ones marked “check” against the paper." : "Food and Drinks couldn't be checked against the TOTAL. Check them against the paper.");
+      put('foodNet', 'Food', d.food, doubt); put('drinksNet', 'Drinks', d.drinks, doubt); put('charity', 'Misc', d.misc, doubt);
+      if ((d.discounts || []).length) put('discount', 'Discounts', disc, doubt);
+    }
+    // The bottom: the payments add up to SUB-TOTAL, and SUB-TOTAL − TIPS DUE = TOTAL.
+    const pays = (d.payments || []).filter(p => ok(p.amount));
+    let payDoubt = false;
+    if (pays.length) {
+      const checks = [];
+      if (ok(d.subTotal)) checks.push(near(pays.reduce((s, p) => s + p.amount, 0), d.subTotal));
+      if (ok(d.subTotal) && ok(d.tipsDue) && ok(d.total)) checks.push(near(d.subTotal - Math.abs(d.tipsDue), d.total));
+      payDoubt = !checks.length || checks.includes(false);
+      if (payDoubt) out.problems.push(checks.length ? "The payments don't add up to the SUB-TOTAL. Check the ones marked “check” against the paper." : "The payments couldn't be checked against the SUB-TOTAL. Check them against the paper.");
+      pays.forEach(p => {
+        const name = String(p.name || '').replace(/^[\dOo]+\s+/, '').trim(), f = (RD_TENDER.find(([, re]) => re.test(name)) || [])[0];
+        if (!f) return out.unknown.push({ label: name || '?', v: p.amount });
+        const wrongSign = RD_TAKEN_OFF.includes(f) ? p.amount > 0 : p.amount < 0;
+        put(f, name, p.amount, payDoubt || wrongSign);
+      });
+    }
+    put('tillTotal', 'TOTAL', d.total, payDoubt && out.found.some(x => x.doubt && x.field === 'foodNet'));
+    put('pdqTips', 'TIPS DUE', d.tipsDue, payDoubt);
+    if (!out.found.length && !out.unknown.length) out.problems.push("Couldn't read any numbers in this photo. Take it again, closer and flat.");
+  } else out.problems.push("A photo wasn't a reading or a card slip. Take it again, closer.");
+  if (read.note) out.problems.push('About a photo: ' + read.note);
+  return out;
+}
+function cuTakeClaude(read){
+  const r = cuFromClaude(read);
+  cuMerge(r, { claude: true }, true);
 }
 function renderCuPaste(){
   const box = $('cuPasteOut'), f = cuRec(cuOn).f;
   $('cuPasteHelp').innerHTML = sync && sync.pass
-    ? 'Or tap <b>Cash-up</b> on the iPhone and take the photos: they show up here by themselves.'
+    ? `Or take the photos on a phone at <b>${esc(location.host)}/photo</b> (or the iPhone's <b>Cash-up</b> shortcut): they show up here by themselves.`
     : 'On the iPhone: open Camera, point it at the reading, tap the text icon, then Copy All.';
   if (!cuRead) { box.hidden = true; box.innerHTML = ''; return; }
   const order = CU_FIELDS.map(f => f[0]);
   const found = Object.values(cuRead.found).sort((a, b) => order.indexOf(a.field) - order.indexOf(b.field));
-  const rows = found.map(x => { const was = cuNum(f[x.field]); return `<div><span>${esc(CU_LABEL[x.field])}</span><span class="num">${money(x.v)}${was != null && cents(was - x.v) !== 0 ? `<small>was ${money(was)}</small>` : ''}</span></div>`; }).join('');
+  const rows = found.map(x => { const was = cuNum(f[x.field]); return `<div${x.doubt ? ' class="doubt"' : ''}><span>${esc(CU_LABEL[x.field])}</span><span class="num">${money(x.v)}${was != null && cents(was - x.v) !== 0 ? `<small>was ${money(was)}</small>` : ''}</span></div>`; }).join('');
   const n = cuRead.unread.length;
   box.hidden = false;
-  box.innerHTML = (cuRead.phone ? `<p class="help" style="margin-top:12px"><b>From the iPhone:</b> ${cuRead.phone} ${plural(cuRead.phone, 'photo')}.</p>` : '')
+  box.innerHTML = (cuRead.phone ? `<p class="help" style="margin-top:12px"><b>From the phone:</b> ${cuRead.phone} ${plural(cuRead.phone, 'photo')}.</p>` : '')
     + cuRead.problems.map(p => `<div class="banner warn">${icon('alert')}<span>${esc(p)}</span></div>`).join('')
-    + (n ? `<p class="help" style="margin-top:12px">${n} ${plural(n, 'photo')} not read. Card slips can't be read yet: type them by hand.</p>` : '')
-    + (cuRead.texts.some(t => !t.ok) ? `<details class="cu-unread"><summary>See what the iPhone read</summary>${cuRead.texts.map((t, i) => t.ok ? '' : `<p><b>Photo ${i + 1}</b> · ${t.slip ? 'not read' : 'not fully read'}</p><pre>${esc(t.text)}</pre>`).join('')}</details>` : '')
+    + (n ? `<p class="help" style="margin-top:12px">${n} ${plural(n, 'photo')} not read. Card slips are only read from the photo page (${esc(location.host)}/photo): type them by hand.</p>` : '')
+    + (cuRead.texts.some(t => !t.ok && t.text) ? `<details class="cu-unread"><summary>See what the iPhone read</summary>${cuRead.texts.map((t, i) => t.ok || !t.text ? '' : `<p><b>Photo ${i + 1}</b> · ${t.slip ? 'not read' : 'not fully read'}</p><pre>${esc(t.text)}</pre>`).join('')}</details>` : '')
     + (rows ? `<div class="cu-found">${rows}</div>` : '')
     + (cuRead.unknown.length ? `<p class="help">Not filled in: ${cuRead.unknown.map(u => `${esc(u.label)} ${money(Math.abs(u.v))}`).join(', ')}. Type ${cuRead.unknown.length === 1 ? 'it' : 'them'} in the right box by hand.</p>` : '')
     + `<div class="cu-photo-btns">${rows ? `<button class="btn primary" type="button" id="cuPasteFill">Fill these in</button>` : ''}<button class="btn" type="button" id="cuPasteClear">Clear</button></div>`;
@@ -2166,8 +2229,9 @@ async function pollInbox(){
     const res = await fetch('/api/inbox?take=1', { method: 'POST', cache: 'no-store', headers: { 'x-vd-passcode': sync.pass } });
     const d = res.ok ? await res.json() : null;
     if (d && d.items && d.items.length) {
-      d.items.forEach(i => cuTake(i.text, true)); renderCuPaste();
-      toast(`${d.items.length} ${plural(d.items.length, 'photo')} from the iPhone. Check, then press Fill these in.`, 'ok');
+      d.items.forEach(i => { let j = null; try { j = JSON.parse(i.text); } catch(e){} if (j && j.kind === 'vd-photo' && j.read) cuTakeClaude(j.read); else cuTake(i.text, true); });
+      renderCuPaste();
+      toast(`${d.items.length} ${plural(d.items.length, 'photo')} from the phone. Check, then press Fill these in.`, 'ok');
     }
   } catch(e){}
   inboxBusy = false;
