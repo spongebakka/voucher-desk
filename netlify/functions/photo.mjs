@@ -70,7 +70,7 @@ Ignore NET DEPOSIT, CUSTOMERS, counts, and anything after the second TOTAL. If t
 - report: "x-report" for an X REPORT, "end-of-day" for an End of day receipt, "other" for anything else.
 - sale: the amount of SALE in the totals ("Total Sales" on an X REPORT, "Totals" on an End of day receipt). This is all the sales, tips included. Not the lines per card type, and not "Total tips".
 - refund: the amount of REFUND in the same totals, 0 if it is printed as 0 or no REFUND line is printed there.
-Each card machine prints one long strip: an X REPORT, then an End of day receipt below it, both with the same TID. Give one entry for each report you can see, so usually two entries per strip. Never mix numbers from two different strips.
+Each card machine prints one long strip: an X REPORT, then an End of day receipt below it, both with the same TID. Give one entry for each report you can read, so usually two entries per strip. The X REPORT's print is small: if it can't be read but the End of day receipt on the same strip can, give only the End of day entry (that is fine, and doesn't make the photo unsharp). Never mix numbers from two different strips.
 
 "sharp": false if any number you would need is blurred, too dark, glared, too small to be sure of, or cut off at the edge; true otherwise. A photo showing only part of the reading can still be sharp.
 In "note", say in a few plain words anything you were unsure of (or "").`;
@@ -147,10 +147,11 @@ export function retake(r){
   const slips = r.slips || [];
   if (!r.reading && !slips.length) return "Couldn't see a reading or a card slip. Take it again, closer.";
   if (r.sharp === false) return 'Some numbers are blurry or cut off. Take it again, closer. ' + hold;
-  if (slips.some(s => s.sale == null)) return "Couldn't read the sales on a card slip. Take it again, closer. " + hold;
+  const tidOk = t => slips.some(s => s.sale != null && tidEnd(s.tid) === t);   // one readable report per strip is enough
+  if (slips.some(s => s.sale == null && !(tidEnd(s.tid) && tidOk(tidEnd(s.tid))))) return "Couldn't read the sales on a card slip. Take it again, closer. " + hold;
   if (slips.some(s => !tidEnd(s.tid))) return "Couldn't read the TID number on a card slip. Take it again, closer. " + hold;
   const byTid = {};
-  for (const s of slips) {   // a strip's X REPORT and End of day receipt should say the same
+  for (const s of slips.filter(s => s.sale != null)) {   // a strip's X REPORT and End of day receipt should say the same
     const t = tidEnd(s.tid), had = byTid[t];
     if (had && (!near(had.sale, s.sale) || (had.refund != null && s.refund != null && !near(had.refund, s.refund)))) return "The two reports on one card machine slip don't agree. Take it again. " + hold;
     byTid[t] = s;

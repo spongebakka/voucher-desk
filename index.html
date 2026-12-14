@@ -2150,7 +2150,8 @@ function cuFromClaude(read){
   slips.forEach(sl => {
     // Machines are told apart by the last 3 digits of the TID printed on the slip (…611 is PDQ 3).
     const end = String(sl.tid || '').replace(/\D/g, '').slice(-3), f = CU_SLIP_PDQ[end];
-    if (!ok(sl.sale)) return out.problems.push("Couldn't read the sales on a card slip. Type it by hand.");
+    if (!ok(sl.sale)) return f && slips.some(o => o !== sl && ok(o.sale) && CU_SLIP_PDQ[String(o.tid || '').replace(/\D/g, '').slice(-3)] === f) ? null   // the other report on the strip was read
+      : out.problems.push("Couldn't read the sales on a card slip. Type it by hand.");
     if (!f) return out.unknown.push({ label: 'Card slip' + (!sl.tid ? ' (no TID read)' : /^\d+$/.test(sl.tid) ? ' TID ' + sl.tid : ' ' + sl.tid), v: sl.sale });
     if (f in seen) {   // each machine's strip has an X REPORT and an End of day receipt: they should say the same
       const had = seen[f];
