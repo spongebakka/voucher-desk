@@ -350,11 +350,15 @@ td.c,th.c{text-align:center}
 @media (max-width:860px){.settings{grid-template-columns:minmax(0,1fr)}.set-nav{position:static;flex-direction:row;flex-wrap:wrap}}
 
 /* ---------- History: Itison / Gift vouchers switch ---------- */
-.hist-switch{display:inline-flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:20px}
-.hist-switch button{appearance:none;border:0;background:none;font:600 15px var(--sans);color:var(--ink-2);padding:10px 18px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.hist-switch{position:relative;display:inline-flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:20px}
+/* The coloured pill slides from one button to the other (placed by placeSwitch). */
+.hist-switch::before{content:"";position:absolute;top:4px;bottom:4px;left:0;width:var(--w,0);transform:translateX(var(--x,0));background:var(--accent);border-radius:9px}
+.hist-switch.ready::before{transition:transform .3s cubic-bezier(.3,.7,.2,1),width .3s cubic-bezier(.3,.7,.2,1)}
+.hist-switch button{position:relative;z-index:1;appearance:none;border:0;background:none;font:600 15px var(--sans);color:var(--ink-2);padding:10px 18px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:color .2s}
 .hist-switch button:hover{color:var(--ink)}
-.hist-switch button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
-.hist-switch .dot{width:9px;height:9px;border-radius:50%;background:var(--pink)}
+.hist-switch button[aria-selected="true"]{color:var(--accent-ink)}
+.hist-switch:not(.ready) button[aria-selected="true"]{background:var(--accent)}
+.hist-switch .dot{width:9px;height:9px;border-radius:50%;background:var(--pink);transition:background .2s}
 .hist-switch .dot.gift{background:var(--purple)}
 .hist-switch button[aria-selected="true"] .dot{background:currentColor}
 .gift-toolbar{grid-template-columns:160px 160px minmax(0,1fr) auto}
@@ -424,6 +428,19 @@ td.c,th.c{text-align:center}
 .toast.ok .ic{color:#42cf98} .toast.bad .ic{color:#ff7b7b} .toast.warn .ic{color:#f3b450}
 .banner{display:flex;gap:10px;align-items:center;background:var(--bad-soft);color:var(--bad);border-radius:var(--r);padding:12px 16px;font-size:14px;margin-bottom:20px}
 
+/* Page colours fade into each other instead of jumping, and a newly shown page or view fades in. */
+@property --accent{syntax:'<color>';inherits:true;initial-value:#365be1}
+@property --accent-hover{syntax:'<color>';inherits:true;initial-value:#2c4cc2}
+@property --accent-soft{syntax:'<color>';inherits:true;initial-value:#eceff9}
+@property --bg{syntax:'<color>';inherits:true;initial-value:#f3f4f6}
+body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease,--bg .3s ease}
+.fade-in{animation:fadein .2s ease-out}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+/* History's two views slide in from the side of the button that was clicked. */
+#tab-history{overflow-x:clip}
+.slide-l{animation:slide-l .32s cubic-bezier(.3,.7,.2,1)} .slide-r{animation:slide-r .32s cubic-bezier(.3,.7,.2,1)}
+@keyframes slide-l{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
+@keyframes slide-r{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* ---------- How to guide ---------- */
 .guide{display:grid;grid-template-columns:220px minmax(0,760px);gap:32px;align-items:start}
@@ -1346,17 +1363,32 @@ function toast(text, kind='ok'){
 /* ---------- tabs (hash so a tab can be bookmarked) ---------- */
 const TABS = ['tonight','close','cashup','history','gifts','settings','help'];
 let histView = 'itison';   // History shows itison vouchers or gift vouchers
+const fadeIn = (el, cls = 'fade-in') => { el.classList.remove('fade-in', 'slide-l', 'slide-r'); void el.offsetWidth; el.classList.add(cls); };
+function placeSwitch(){   // moves the History switch's sliding pill under the chosen button
+  const sw = document.querySelector('.hist-switch'), b = sw && sw.querySelector('[aria-selected="true"]');
+  if (!b || !b.offsetWidth) return;
+  sw.style.setProperty('--x', b.offsetLeft + 'px'); sw.style.setProperty('--w', b.offsetWidth + 'px');
+  if (!sw.classList.contains('ready')) requestAnimationFrame(() => sw.classList.add('ready'));
+}
+if (document.fonts) document.fonts.ready.then(placeSwitch);
+addEventListener('resize', placeSwitch);
 function showHistView(v){
+  const was = histView;
   histView = v === 'gifts' ? 'gifts' : 'itison';
   document.querySelectorAll('[data-hview]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.hview === histView)));
+  placeSwitch();
   $('histItison').hidden = histView !== 'itison'; $('histGifts').hidden = histView !== 'gifts';
+  if (was !== histView) fadeIn($(histView === 'gifts' ? 'histGifts' : 'histItison'), histView === 'gifts' ? 'slide-r' : 'slide-l');
   $('histSub').textContent = histView === 'gifts' ? 'Every gift voucher we have sold. Click one to look it up.' : 'Every itison voucher logged. Download it to open in Excel.';
   if (!$('tab-history').hidden) document.body.dataset.page = histView === 'gifts' ? 'gifts' : 'tonight';
   if (histView === 'gifts') renderGiftHistory();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-hview]'); if (b) showHistView(b.dataset.hview); });
+let tabOn = null;
 function showTab(t){
   if (!TABS.includes(t)) t = 'tonight';
+  if (tabOn && tabOn !== t) fadeIn($('tab-' + t));
+  tabOn = t;
   document.body.dataset.page = t === 'history' ? (histView === 'gifts' ? 'gifts' : 'tonight') : t;   // History takes the colour of what it shows
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   TABS.forEach(x => $('tab-'+x).hidden = x !== t);
@@ -3289,7 +3321,7 @@ if (sync) { setSyncStatus('busy'); runSync(); } else renderSyncSettings();
 /* Settings sections: one at a time, picked from the menu on the left. */
 function showSettingsSec(k){
   document.querySelectorAll('.set-nav button').forEach(b => b.setAttribute('aria-current', String(b.dataset.sec === k)));
-  document.querySelectorAll('.set-sec').forEach(x => x.hidden = x.dataset.sec !== k);
+  document.querySelectorAll('.set-sec').forEach(x => { const was = x.hidden; x.hidden = x.dataset.sec !== k; if (was && !x.hidden) fadeIn(x); });
 }
 document.querySelector('.set-nav').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) { showSettingsSec(b.dataset.sec); window.scrollTo(0, 0); } });
 
