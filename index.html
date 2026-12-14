@@ -737,7 +737,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
               <div class="cu-qr" id="cuQr" hidden></div>
               <ol class="cu-qr-steps" id="cuQrSteps" hidden>
                 <li>Point any phone's camera at this code. Tap the link.</li>
-                <li>Lay the reading and one slip from each card machine side by side. Take one photo of them all.</li>
+                <li>Lay the reading and 3 card machine slips side by side. Take a photo. Then a photo of the other 3 slips.</li>
                 <li>The numbers show up here. Check them against the paper, then press <b>Fill these in</b>.</li>
               </ol>
             </div>
@@ -1215,7 +1215,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <li><div>Type the tips. <b>Card tips at 5pm</b> is <b>TIPS DUE</b> on the 5pm reading.<small>Card tips at close works itself out.</small></div></li>
             <li><div>Type the final Maitre'D reading, top to bottom. Each box has the same name as its line on the paper.<small>Leave a box empty if the line isn't on the reading. Covers come from SevenRooms on the iPad, not the reading.</small></div></li>
             <li><div>Quicker, with any phone: point its camera at the QR code at the top of the Cash-up page. Tap the link.</div></li>
-            <li><div>Lay the reading and one slip from each card machine side by side. Take one photo of them all. Fill the photo with the paper. Hold the phone straight over it. If it's dark, turn the flash on.<small>If they don't all fit, take two photos. If the phone says <b>Take this one again</b>, do that.</small></div></li>
+            <li><div>Lay the reading and 3 card machine slips side by side. Take a photo. Then take a photo of the other 3 slips. Fill the photo with the paper. Hold the phone straight over it. If it's dark, turn the flash on.<small>If the phone says <b>Take this one again</b>, do that.</small></div></li>
             <li><div>The numbers show up on the laptop. Check them against the paper. Boxes marked <b>check</b> didn't add up: look at those closely. Then press <span class="ui blue">Fill these in</span>.</div></li>
             <li><div>Anything not filled in: type it by hand. For each card machine slip, it's the <b>SALE Amount</b> under <b>Total Sales</b>. Add up any <b>REFUND</b> amounts into <b>Refunds</b>.</div></li>
             <li><div>Type the cash takings. On the sheet it's <b>WS1 CASH LODGEMENT</b>.</div></li>
@@ -2152,11 +2152,14 @@ function cuFromClaude(read){
     const end = String(sl.tid || '').replace(/\D/g, '').slice(-3), f = CU_SLIP_PDQ[end];
     if (!ok(sl.sale)) return out.problems.push("Couldn't read the sales on a card slip. Type it by hand.");
     if (!f) return out.unknown.push({ label: 'Card slip' + (!sl.tid ? ' (no TID read)' : /^\d+$/.test(sl.tid) ? ' TID ' + sl.tid : ' ' + sl.tid), v: sl.sale });
-    if (f in seen) {   // the X REPORT and the End of day receipt from one machine: they should say the same
-      if (cents(seen[f] - sl.sale) !== 0) { out.problems.push(`Two slips from ${CU_LABEL[f]} say different sales: ${money(seen[f])} and ${money(sl.sale)}. Check it on the paper.`); out.found.find(x => x.field === f).doubt = true; }
+    if (f in seen) {   // each machine's strip has an X REPORT and an End of day receipt: they should say the same
+      const had = seen[f];
+      if (cents(had.sale - sl.sale) !== 0) { out.problems.push(`The X REPORT and End of day on ${CU_LABEL[f]} say different sales: ${money(had.sale)} and ${money(sl.sale)}. Check it on the paper.`); out.found.find(x => x.field === f).doubt = true; }
+      if (ok(had.refund) && ok(sl.refund) && cents(Math.abs(had.refund) - Math.abs(sl.refund)) !== 0) out.problems.push(`The X REPORT and End of day on ${CU_LABEL[f]} say different refunds: ${money(Math.abs(had.refund))} and ${money(Math.abs(sl.refund))}. Check it on the paper.`);
+      else if (!ok(had.refund) && ok(sl.refund)) out.refunds[f] = cents(Math.abs(sl.refund));
       return;
     }
-    seen[f] = sl.sale;
+    seen[f] = sl;
     put(f, CU_LABEL[f], sl.sale);
     if (ok(sl.refund)) out.refunds[f] = cents(Math.abs(sl.refund));
   });
