@@ -308,6 +308,9 @@ a.code-chip .ic{width:12px;height:12px}
 .cu-found .num{font-weight:600}
 .cu-found small{color:var(--warn);font-weight:500;margin-left:6px}
 .cu-photo-btns{display:flex;gap:8px;margin-top:12px}
+.cu-unread{margin-top:12px;font-size:13px;color:var(--ink-2)}
+.cu-unread summary{cursor:pointer}
+.cu-unread pre{white-space:pre-wrap;font-size:12px;background:var(--surface-2);border-radius:var(--r-sm);padding:10px;max-height:200px;overflow:auto;margin:8px 0 0}
 .cu-block{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
 .cu-block b{color:var(--ink);font-weight:600;display:block}
 .f .worked{height:var(--h);display:flex;align-items:center;font-weight:600;font-variant-numeric:tabular-nums}
@@ -705,7 +708,7 @@ td.c,th.c{text-align:center}
             <div class="cu-photo">
               <div class="f"><label for="cuPaste">Fill in from a photo</label>
                 <textarea class="textarea" id="cuPaste" rows="2" placeholder="Click here and press ⌘V" autocomplete="off" spellcheck="false"></textarea>
-                <p class="help">On the iPhone: open Camera, point it at the reading, tap the text icon, then Copy All.</p></div>
+                <p class="help" id="cuPasteHelp"></p></div>
               <div id="cuPasteOut" hidden></div>
             </div>
             <div class="fields compact" id="cuReport"></div>
@@ -1171,6 +1174,7 @@ td.c,th.c{text-align:center}
             <li><div>Type the tips. <b>Card tips at 5pm</b> is <b>TIPS DUE</b> on the 5pm reading.<small>Card tips at close works itself out.</small></div></li>
             <li><div>Type the final Maitre'D reading, top to bottom. Each box has the same name as its line on the paper.<small>Leave a box empty if the line isn't on the reading. Covers come from SevenRooms on the iPad, not the reading.</small></div></li>
             <li><div>Quicker: on the iPhone, open <b>Camera</b> and point it at the reading. Tap the text icon, then <b>Copy All</b>. On the laptop, click <b>Fill in from a photo</b> and press <b>⌘V</b>. Check the numbers, then press <span class="ui blue">Fill these in</span>.<small>If it can't make the numbers add up, it says so and fills nothing. Type those boxes by hand.</small></div></li>
+            <li><div>Or, with the <b>Cash-up</b> shortcut on the iPhone: tap it and take the photos. Keep the Cash-up page open on the laptop. The numbers show up by themselves. Press <span class="ui blue">Fill these in</span>.</div></li>
             <li><div>For each card machine slip, type the <b>SALE Amount</b> under <b>Total Sales</b>. Add up any <b>REFUND</b> amounts into <b>Refunds</b>.</div></li>
             <li><div>Type the cash takings. On the sheet it's <b>WS1 CASH LODGEMENT</b>.</div></li>
             <li><div>Look at <b>To look at</b> on the right. Green means all good. Fix anything orange or red first.<small>Orange doesn't always mean a typo. If it says a gap is the same as a line, like Staff Produce, the till was told the wrong payment. Excel is still right.</small></div></li>
@@ -2074,30 +2078,65 @@ function readReading(text){
   return out;
 }
 
-let cuRead = null;   // what the last paste found, until it's filled in or cleared
+// What the photos so far have found, until it's filled in or cleared. Several photos add up: a later one wins a box.
+let cuRead = null;
+function cuReadText(text){   // one photo's text: the Maitre'D reading, or (not yet) a card slip
+  if (/sub-?\s*total|tips\s*due/i.test(text)) return readReading(text);
+  return { found: [], unknown: [], problems: [], unread: true };
+}
+function cuTake(text, phone){
+  const r = cuReadText(text);
+  cuRead = cuRead || { found: {}, problems: [], unknown: [], unread: [], phone: 0 };
+  if (phone) cuRead.phone++;
+  r.found.forEach(x => cuRead.found[x.field] = x);
+  cuRead.problems.push(...r.problems); cuRead.unknown.push(...r.unknown);
+  if (r.unread) cuRead.unread.push(text);
+}
 function renderCuPaste(){
   const box = $('cuPasteOut'), f = cuRec(cuOn).f;
+  $('cuPasteHelp').innerHTML = sync && sync.pass
+    ? 'Or tap <b>Cash-up</b> on the iPhone and take the photos: they show up here by themselves.'
+    : 'On the iPhone: open Camera, point it at the reading, tap the text icon, then Copy All.';
   if (!cuRead) { box.hidden = true; box.innerHTML = ''; return; }
   const order = CU_FIELDS.map(f => f[0]);
-  const rows = cuRead.found.slice().sort((a, b) => order.indexOf(a.field) - order.indexOf(b.field)).map(x => { const was = cuNum(f[x.field]); return `<div><span>${esc(CU_LABEL[x.field])}</span><span class="num">${money(x.v)}${was != null && cents(was - x.v) !== 0 ? `<small>was ${money(was)}</small>` : ''}</span></div>`; }).join('');
+  const found = Object.values(cuRead.found).sort((a, b) => order.indexOf(a.field) - order.indexOf(b.field));
+  const rows = found.map(x => { const was = cuNum(f[x.field]); return `<div><span>${esc(CU_LABEL[x.field])}</span><span class="num">${money(x.v)}${was != null && cents(was - x.v) !== 0 ? `<small>was ${money(was)}</small>` : ''}</span></div>`; }).join('');
+  const n = cuRead.unread.length;
   box.hidden = false;
-  box.innerHTML = cuRead.problems.map(p => `<div class="banner warn">${icon('alert')}<span>${esc(p)}</span></div>`).join('')
+  box.innerHTML = (cuRead.phone ? `<p class="help" style="margin-top:12px"><b>From the iPhone:</b> ${cuRead.phone} ${plural(cuRead.phone, 'photo')}.</p>` : '')
+    + cuRead.problems.map(p => `<div class="banner warn">${icon('alert')}<span>${esc(p)}</span></div>`).join('')
+    + (n ? `<details class="cu-unread"><summary>${n} ${plural(n, 'photo')} not read. Card slips can't be read yet: type them by hand.</summary>${cuRead.unread.map(t => `<pre>${esc(t)}</pre>`).join('')}</details>` : '')
     + (rows ? `<div class="cu-found">${rows}</div>` : '')
     + (cuRead.unknown.length ? `<p class="help">Not filled in: ${cuRead.unknown.map(u => `${esc(u.label)} ${money(Math.abs(u.v))}`).join(', ')}. Type ${cuRead.unknown.length === 1 ? 'it' : 'them'} in the right box by hand.</p>` : '')
     + `<div class="cu-photo-btns">${rows ? `<button class="btn primary" type="button" id="cuPasteFill">Fill these in</button>` : ''}<button class="btn" type="button" id="cuPasteClear">Clear</button></div>`;
 }
-$('cuPaste').addEventListener('input', () => { const t = $('cuPaste').value.trim(); cuRead = t ? readReading(t) : null; renderCuPaste(); });
+$('cuPaste').addEventListener('input', () => { const t = $('cuPaste').value.trim(); cuRead = null; if (t) cuTake(t); renderCuPaste(); });
 $('cuPasteOut').addEventListener('click', e => {
   if (e.target.closest('#cuPasteClear')) { cuRead = null; $('cuPaste').value = ''; renderCuPaste(); return; }
   if (!e.target.closest('#cuPasteFill') || !cuRead) return;
-  const r = cu.nights[cuOn] = cuRec(cuOn);
-  cuRead.found.forEach(x => { r.f[x.field] = String(x.v); const i = $('cu-' + x.field); if (i) i.value = String(x.v); });
+  const r = cu.nights[cuOn] = cuRec(cuOn), found = Object.values(cuRead.found);
+  found.forEach(x => { r.f[x.field] = String(x.v); const i = $('cu-' + x.field); if (i) i.value = String(x.v); });
   r.at = Date.now(); if (!r.by) r.by = $('cuBy').value;
-  const n = cuRead.found.length;
   cuRead = null; $('cuPaste').value = ''; renderCuPaste(); cuStore(); renderCuSide(); renderCuPast();
-  toast(`Filled in ${n} ${plural(n, 'box', 'boxes')} from the photo. Check them against the paper.`, 'ok');
+  toast(`Filled in ${found.length} ${plural(found.length, 'box', 'boxes')} from the photos. Check them against the paper.`, 'ok');
 });
-
+// Photos from the iPhone's "Cash-up" shortcut wait in /api/inbox (only their text, deleted as soon as it's taken).
+// Asked every 4 s while the Cash-up page is open on a laptop connected to sync, so the passcode is already here.
+let inboxBusy = false;
+async function pollInbox(){
+  if (inboxBusy || !sync || !sync.pass || document.hidden || document.body.dataset.page !== 'cashup') return;
+  inboxBusy = true;
+  try {
+    const res = await fetch('/api/inbox?take=1', { method: 'POST', cache: 'no-store', headers: { 'x-vd-passcode': sync.pass } });
+    const d = res.ok ? await res.json() : null;
+    if (d && d.items && d.items.length) {
+      d.items.forEach(i => cuTake(i.text, true)); renderCuPaste();
+      toast(`${d.items.length} ${plural(d.items.length, 'photo')} from the iPhone. Check, then press Fill these in.`, 'ok');
+    }
+  } catch(e){}
+  inboxBusy = false;
+}
+setInterval(pollInbox, 4000);
 function cuFieldHTML([id, label, , help]){
   const isCount = id === 'covers';
   const input = `<input class="input num" id="cu-${id}" data-cu="${id}" type="number" step="${isCount ? 1 : 0.01}" min="0" inputmode="decimal" placeholder="${isCount ? '0' : '0.00'}" autocomplete="off">`;
@@ -2114,7 +2153,7 @@ function renderCashup(){
   if (r.by && [...$('cuBy').options].some(o => o.value === r.by)) $('cuBy').value = r.by;
   const moreUsed = CU_FIELDS.filter(f => f[2] === 'more' && cuNum(r.f[f[0]]) != null).length;
   $('cuMoreWrap').open = moreUsed > 0;
-  cuRead = null; $('cuPaste').value = ''; renderCuPaste();
+  renderCuPaste();
   renderCuSide(); renderCuPast();
 }
 // A gap that's the same as one line is rarely a typo: usually that line was paid one way and put through the till another.
@@ -2218,8 +2257,9 @@ document.addEventListener('input', e => {
   cuStore(); renderCuSide(); renderCuPast();
 });
 $('cuBy').addEventListener('change', () => { const r = cu.nights[cuOn] = cuRec(cuOn); r.by = $('cuBy').value; pref('lastStaff', r.by); cuStore(); renderCuPast(); });
-$('cuNight').addEventListener('change', () => { if ($('cuNight').value) { cuOn = $('cuNight').value; renderCashup(); } });
-$('cuBody').addEventListener('click', e => { const tr = e.target.closest('[data-cunight]'); if (tr) { cuOn = tr.dataset.cunight; renderCashup(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+const cuForget = () => { cuRead = null; $('cuPaste').value = ''; };   // what the photos found belongs to the night on screen
+$('cuNight').addEventListener('change', () => { if ($('cuNight').value) { cuOn = $('cuNight').value; cuForget(); renderCashup(); } });
+$('cuBody').addEventListener('click', e => { const tr = e.target.closest('[data-cunight]'); if (tr) { cuOn = tr.dataset.cunight; cuForget(); renderCashup(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
 $('cuSave').addEventListener('click', () => {
   const r = cu.nights[cuOn] = cuRec(cuOn), c = cuCalc(r.f);
   if (!Object.values(r.f).some(x => cuNum(x) != null)) { toast('Nothing typed for this night yet.', 'warn'); return; }

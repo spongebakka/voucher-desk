@@ -1,5 +1,6 @@
 # The app is index.html, served as it is (no build step).
 # netlify/functions/sync.mjs is the small server part that keeps the work laptops in sync.
+# netlify/functions/inbox.mjs passes the text of cash-up photos from the iPhone to the laptop (deleted once taken).
 [build]
   publish = "."
 
