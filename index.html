@@ -737,7 +737,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
               <div class="cu-qr" id="cuQr" hidden></div>
               <ol class="cu-qr-steps" id="cuQrSteps" hidden>
                 <li>Point any phone's camera at this code. Tap the link.</li>
-                <li>Take a photo of the reading. Then one of each card slip.</li>
+                <li>Lay the reading and one slip from each card machine side by side. Take one photo of them all.</li>
                 <li>The numbers show up here. Check them against the paper, then press <b>Fill these in</b>.</li>
               </ol>
             </div>
@@ -1215,7 +1215,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <li><div>Type the tips. <b>Card tips at 5pm</b> is <b>TIPS DUE</b> on the 5pm reading.<small>Card tips at close works itself out.</small></div></li>
             <li><div>Type the final Maitre'D reading, top to bottom. Each box has the same name as its line on the paper.<small>Leave a box empty if the line isn't on the reading. Covers come from SevenRooms on the iPad, not the reading.</small></div></li>
             <li><div>Quicker, with any phone: point its camera at the QR code at the top of the Cash-up page. Tap the link.</div></li>
-            <li><div>Take a photo of the reading. Then one of each card slip. Hold the phone straight over the paper. If it's dark, turn the flash on.<small>If the phone says <b>Take this one again</b>, do that.</small></div></li>
+            <li><div>Lay the reading and one slip from each card machine side by side. Take one photo of them all. Fill the photo with the paper. Hold the phone straight over it. If it's dark, turn the flash on.<small>If they don't all fit, take two photos. If the phone says <b>Take this one again</b>, do that.</small></div></li>
             <li><div>The numbers show up on the laptop. Check them against the paper. Boxes marked <b>check</b> didn't add up: look at those closely. Then press <span class="ui blue">Fill these in</span>.</div></li>
             <li><div>Anything not filled in: type it by hand. For each card machine slip, it's the <b>SALE Amount</b> under <b>Total Sales</b>. Add up any <b>REFUND</b> amounts into <b>Refunds</b>.</div></li>
             <li><div>Type the cash takings. On the sheet it's <b>WS1 CASH LODGEMENT</b>.</div></li>
@@ -2143,17 +2143,25 @@ function cuFromClaude(read){
   const ok = v => v != null && isFinite(v);
   const put = (field, label, v, doubt) => { if (ok(v)) out.found.push({ field, label, v: cents(RD_SIGNED.includes(field) ? v : Math.abs(v)), doubt: !!doubt }); };
   const near = (a, b, by = 0.005) => Math.abs(a - b) <= by;
-  if (read.kind === 'slip' && read.slip) {
-    const sl = read.slip, m = String(sl.machine || '').match(/\b(997|61[0-4])\b/);
-    if (!ok(sl.sale)) out.problems.push("Couldn't read the sales on a card slip. Type it by hand.");
-    else if (!m) out.unknown.push({ label: 'Card slip' + (sl.machine ? ' ' + sl.machine : ''), v: sl.sale });
-    else {
-      const f = CU_SLIP_PDQ[m[1]];
-      put(f, CU_LABEL[f], sl.sale);
-      if (ok(sl.refund)) out.refunds[f] = cents(Math.abs(sl.refund));
+  // Older answers held one slip (read.slip, with read.kind); now a photo can hold the reading and any number of slips.
+  const slips = read.slips || (read.slip ? [{ tid: read.slip.machine, sale: read.slip.sale, refund: read.slip.refund }] : []);
+  const reading = read.reading || null;
+  const seen = {};
+  slips.forEach(sl => {
+    // Machines are told apart by the last 3 digits of the TID printed on the slip (…611 is PDQ 3).
+    const end = String(sl.tid || '').replace(/\D/g, '').slice(-3), f = CU_SLIP_PDQ[end];
+    if (!ok(sl.sale)) return out.problems.push("Couldn't read the sales on a card slip. Type it by hand.");
+    if (!f) return out.unknown.push({ label: 'Card slip' + (!sl.tid ? ' (no TID read)' : /^\d+$/.test(sl.tid) ? ' TID ' + sl.tid : ' ' + sl.tid), v: sl.sale });
+    if (f in seen) {   // the X REPORT and the End of day receipt from one machine: they should say the same
+      if (cents(seen[f] - sl.sale) !== 0) { out.problems.push(`Two slips from ${CU_LABEL[f]} say different sales: ${money(seen[f])} and ${money(sl.sale)}. Check it on the paper.`); out.found.find(x => x.field === f).doubt = true; }
+      return;
     }
-  } else if (read.kind === 'reading' && read.reading) {
-    const d = read.reading;
+    seen[f] = sl.sale;
+    put(f, CU_LABEL[f], sl.sale);
+    if (ok(sl.refund)) out.refunds[f] = cents(Math.abs(sl.refund));
+  });
+  if (reading) {
+    const d = reading;
     const disc = cents((d.discounts || []).reduce((s, x) => s + Math.abs(x.amount || 0), 0));
     // The top: Food + Drinks + Misc = NET SALES, and Food × 1.2 + Drinks × 1.2 + Misc − discounts = TOTAL (to £1).
     if (ok(d.food) || ok(d.drinks)) {
@@ -2183,8 +2191,9 @@ function cuFromClaude(read){
     }
     put('tillTotal', 'TOTAL', d.total, payDoubt && out.found.some(x => x.doubt && x.field === 'foodNet'));
     put('pdqTips', 'TIPS DUE', d.tipsDue, payDoubt);
-    if (!out.found.length && !out.unknown.length) out.problems.push("Couldn't read any numbers in this photo. Take it again, closer and flat.");
-  } else out.problems.push("A photo wasn't a reading or a card slip. Take it again, closer.");
+  }
+  if (!reading && !slips.length) out.problems.push("A photo wasn't a reading or a card slip. Take it again, closer.");
+  else if (!out.found.length && !out.unknown.length && !out.problems.length) out.problems.push("Couldn't read any numbers in this photo. Take it again, closer and flat.");
   if (read.note) out.problems.push('About a photo: ' + read.note);
   return out;
 }

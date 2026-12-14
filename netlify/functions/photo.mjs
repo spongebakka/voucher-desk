@@ -1,4 +1,4 @@
-// Voucher Desk photo reader: a phone sends a photo of the Maitre'D reading or a card machine slip,
+// Voucher Desk photo reader: a phone sends a photo of the Maitre'D reading and/or card machine slips (several can be in one photo),
 // Claude reads the numbers off it, and what it read goes into the inbox for the laptop doing the cash-up (see inbox.mjs).
 // The photo itself is never stored: it is sent to Claude, read, and forgotten. Only the numbers wait in the inbox,
 // and the laptop deletes them the moment it takes them (or after an hour).
@@ -7,7 +7,7 @@
 // A phone gets in with the key from the laptop's QR code (x-vd-pair, see pair.mjs), or the sync passcode.
 //
 //   POST /api/photo   body: the photo (image/jpeg, png or webp), header x-vd-pair or x-vd-passcode
-//                     answers { ok, kind: 'reading' | 'slip' | 'other', summary, retake (why to take it again, or null) }
+//                     answers { ok, summary, retake (why to take it again, or null) }
 import Anthropic from '@anthropic-ai/sdk';
 import { getStore } from '@netlify/blobs';
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -24,11 +24,19 @@ const env = k => (globalThis.Netlify?.env?.get(k)) ?? process.env[k];
 
 const nullable = t => ({ anyOf: [t, { type: 'null' }] });
 const num = nullable({ type: 'number' });
+const slipSchema = {
+  type: 'object', additionalProperties: false,
+  required: ['tid', 'report', 'sale', 'refund'],
+  properties: {
+    tid: nullable({ type: 'string' }),
+    report: { type: 'string', enum: ['x-report', 'end-of-day', 'other'] },
+    sale: num, refund: num
+  }
+};
 export const SCHEMA = {
   type: 'object', additionalProperties: false,
-  required: ['kind', 'sharp', 'reading', 'slip', 'note'],
+  required: ['sharp', 'reading', 'slips', 'note'],
   properties: {
-    kind: { type: 'string', enum: ['reading', 'slip', 'other'] },
     sharp: { type: 'boolean' },
     reading: nullable({
       type: 'object', additionalProperties: false,
@@ -41,33 +49,30 @@ export const SCHEMA = {
         subTotal: num, tipsDue: num
       }
     }),
-    slip: nullable({
-      type: 'object', additionalProperties: false,
-      required: ['machine', 'sale', 'refund'],
-      properties: { machine: nullable({ type: 'string' }), sale: num, refund: num }
-    }),
+    slips: { type: 'array', items: slipSchema },
     note: { type: 'string' }
   }
 };
 
-export const PROMPT = `This is a photo taken at a restaurant's end-of-day cash-up. Read the numbers exactly as printed. Never work a number out, round it or guess it: if a line is cut off, blurred or not in the photo, give null (or leave it out of a list).
+export const PROMPT = `This is a photo taken at a restaurant's end-of-day cash-up. It may show one piece of paper or several laid out together: the till reading and any number of card machine slips. Read every one. Read the numbers exactly as printed. Never work a number out, round it or guess it: if a line is cut off, blurred or not in the photo, give null (or leave it out of a list).
 
-It is one of:
-1. "reading": the till's (Maitre'D) end-of-day report, a long paper strip. It may show only part of the strip.
-   - food, drinks, misc: the department totals near the top ("Food", "Drinks", "Misc"), not item lines.
-   - netSales: NET SALES.
-   - discounts: each discount line printed between VAT and the first TOTAL (e.g. "Staff 25%"), with its amount as a positive number.
-   - total: the first TOTAL.
-   - payments: every line between that TOTAL and SUB-TOTAL, in printed order (Visa, Mastercard, Amex, Spoonity Gift Card, Offline Card, PAID OUT #1, PAID OUT #2, Staff Produce Paid In, GIFT CERTIFICATE, Cash, or others). Give the name as printed, without the count in front of it. A minus printed before or after the amount ("144.00-") means the amount is negative.
-   - subTotal: SUB-TOTAL. tipsDue: TIPS DUE, as a positive number.
-   Ignore NET DEPOSIT, CUSTOMERS, counts, and anything after the second TOTAL.
-2. "slip": a card machine (PayFacto) end-of-day slip.
-   - machine: any terminal number, device name or ID printed on it, as printed.
-   - sale: the SALE amount under the totals (all sales, including tips). refund: the REFUND amount (0 if printed as 0, null if not shown).
-3. "other": anything else.
+"reading": the till's (Maitre'D) report, a long paper strip, or null if it isn't in the photo. The photo may show only part of it.
+- food, drinks, misc: the department totals near the top ("Food", "Drinks", "Misc"), not item lines.
+- netSales: NET SALES.
+- discounts: each discount line printed between VAT and the first TOTAL (e.g. "Staff 25%"), with its amount as a positive number. Not VAT.
+- total: the first TOTAL.
+- payments: every line between that TOTAL and SUB-TOTAL, in printed order (Visa, Mastercard, Amex, Spoonity Gift Card, Offline Card, PAID OUT #1, PAID OUT #2, Staff Produce Paid In, GIFT CERTIFICATE, Cash, or others). Give the name as printed, without the count in front of it. A minus printed before or after the amount ("144.00-") means the amount is negative.
+- subTotal: SUB-TOTAL. tipsDue: TIPS DUE, as a positive number.
+Ignore NET DEPOSIT, CUSTOMERS, counts, and anything after the second TOTAL. If there are two different till readings, read the one printed latest and say so in "note".
 
-Fill "reading" only for a reading and "slip" only for a slip; the other is null.
-"sharp": false if any number you would need is blurred, too dark, glared or cut off at the edge, so that you aren't sure of every digit; true otherwise. A photo showing only part of the reading can still be sharp.
+"slips": one entry for each card machine (PayFacto) slip in the photo, in any order; [] if there are none.
+- tid: the terminal number printed after "TID", digits only (e.g. "37173612"). null if it can't be read.
+- report: "x-report" for an X REPORT, "end-of-day" for an End of day receipt, "other" for anything else.
+- sale: the amount of SALE in the totals ("Total Sales" on an X REPORT, "Totals" on an End of day receipt). This is all the sales, tips included. Not the lines per card type, and not "Total tips".
+- refund: the amount of REFUND in the same totals, 0 if it is printed as 0 or no REFUND line is printed there.
+Some slips are long and printed one after another; read each slip once.
+
+"sharp": false if any number you would need is blurred, too dark, glared, too small to be sure of, or cut off at the edge; true otherwise. A photo showing only part of the reading can still be sharp.
 In "note", say in a few plain words anything you were unsure of (or "").`;
 
 export default async (req, context) => {
@@ -97,8 +102,8 @@ export default async (req, context) => {
   if (read.error) return json(read, 502);
 
   const now = Date.now();
-  await store.set(`${String(now).padStart(15, '0')}-${Math.random().toString(36).slice(2, 8)}`, JSON.stringify({ kind: 'vd-photo', v: 1, read }));
-  return json({ ok: true, kind: read.kind, summary: summary(read), retake: retake(read) });
+  await store.set(`${String(now).padStart(15, '0')}-${Math.random().toString(36).slice(2, 8)}`, JSON.stringify({ kind: 'vd-photo', v: 2, read }));
+  return json({ ok: true, summary: summary(read), retake: retake(read) });
 };
 
 export async function readPhoto(client, photo, type){
@@ -120,13 +125,18 @@ export async function readPhoto(client, photo, type){
 }
 
 const money = n => n == null ? '?' : '£' + Number(n).toFixed(2);
+const tidEnd = t => String(t || '').replace(/\D/g, '').slice(-3);
 export function summary(r){
-  if (r.kind === 'slip' && r.slip) return `Card slip${r.slip.machine ? ' ' + r.slip.machine : ''}: sales ${money(r.slip.sale)}`;
-  if (r.kind === 'reading' && r.reading) {
-    const n = ['food', 'drinks', 'misc', 'netSales', 'total', 'subTotal', 'tipsDue'].filter(k => r.reading[k] != null).length + r.reading.payments.length;
-    return `Maitre'D reading: ${n} lines read`;
+  const bits = [], slips = r.slips || [];
+  if (r.reading) {
+    const d = r.reading, n = ['food', 'drinks', 'misc', 'netSales', 'total', 'subTotal', 'tipsDue'].filter(k => d[k] != null).length + (d.payments || []).length;
+    bits.push(`Maitre'D reading (${n} lines)`);
   }
-  return "Couldn't see a reading or a card slip in this photo";
+  if (slips.length) {
+    const tids = [...new Set(slips.map(s => s.tid ? '…' + tidEnd(s.tid) : '?'))];
+    bits.push(`${slips.length} card ${slips.length === 1 ? 'slip' : 'slips'}` + (slips.length > tids.length ? ` from ${tids.length} ${tids.length === 1 ? 'machine' : 'machines'}` : '') + ` (${tids.join(', ')})`);
+  }
+  return bits.length ? 'Read: ' + bits.join(' and ') : "Couldn't see a reading or a card slip in this photo";
 }
 
 // Told on the phone straight away, so the photo can be taken again there and then. The laptop still gets what was read
@@ -134,17 +144,21 @@ export function summary(r){
 const near = (a, b, by = 0.005) => Math.abs(a - b) <= by;
 export function retake(r){
   const hold = 'Hold the phone straight over the paper and keep still. If it\'s dark, turn the flash on.';
-  if (r.kind === 'other') return "Couldn't see a reading or a card slip. Take it again, closer.";
-  if (r.sharp === false) return 'Some numbers are blurry or cut off. Take it again. ' + hold;
-  if (r.kind === 'slip' && r.slip && r.slip.sale == null) return "Couldn't read the sales on this slip. Take it again. " + hold;
-  const d = r.kind === 'reading' && r.reading;
+  const slips = r.slips || [];
+  if (!r.reading && !slips.length) return "Couldn't see a reading or a card slip. Take it again, closer.";
+  if (r.sharp === false) return 'Some numbers are blurry or cut off. Take it again, closer. ' + hold;
+  if (slips.some(s => s.sale == null)) return "Couldn't read the sales on a card slip. Take it again, closer. " + hold;
+  if (slips.some(s => !tidEnd(s.tid))) return "Couldn't read the TID number on a card slip. Take it again, closer. " + hold;
+  const byTid = {};
+  for (const s of slips) { const t = tidEnd(s.tid); if (t in byTid && !near(byTid[t], s.sale)) return "Two slips from the same card machine don't agree. Take it again. " + hold; byTid[t] = s.sale; }
+  const d = r.reading;
   if (d) {
     const pays = (d.payments || []).filter(p => p.amount != null), disc = (d.discounts || []).reduce((s, x) => s + Math.abs(x.amount || 0), 0);
     const bad = (pays.length && d.subTotal != null && !near(pays.reduce((s, p) => s + p.amount, 0), d.subTotal))
       || (d.subTotal != null && d.tipsDue != null && d.total != null && !near(d.subTotal - Math.abs(d.tipsDue), d.total))
       || (d.food != null && d.drinks != null && d.netSales != null && !near(d.food + d.drinks + (d.misc || 0), d.netSales))
       || (d.food != null && d.drinks != null && d.total != null && !near(d.food * 1.2 + d.drinks * 1.2 + (d.misc || 0) - disc, d.total, 1));
-    if (bad) return "Some numbers don't add up. Take it again. " + hold;
+    if (bad) return "Some numbers on the reading don't add up. Take it again. " + hold;
   }
   return null;
 }
