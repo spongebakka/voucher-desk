@@ -2212,7 +2212,7 @@ function renderCuPaste(){
   const found = Object.values(cuRead.found).sort((a, b) => order.indexOf(a.field) - order.indexOf(b.field));
   const rows = found.map(x => { const was = cuNum(f[x.field]); return `<div${x.doubt ? ' class="doubt"' : ''}><span>${esc(CU_LABEL[x.field])}</span><span class="num">${x.v < 0 ? '−' : ''}${money(Math.abs(x.v))}${was != null && cents(was - x.v) !== 0 ? `<small>was ${was < 0 ? '−' : ''}${money(Math.abs(was))}</small>` : ''}</span></div>`; }).join('');
   box.hidden = false;
-  box.innerHTML = (cuRead.phone ? `<p class="help" style="margin-top:12px"><b>From the phone:</b> ${cuRead.phone} ${plural(cuRead.phone, 'photo')}.</p>` : '')
+  box.innerHTML = (cuRead.phone ? `<p class="help" style="margin-top:12px"><b>From the phone:</b> ${cuRead.phone} ${plural(cuRead.phone, 'photo')}${cuRead.by ? ', read by ' + [...cuRead.by].join(' and ') : ''}.</p>` : '')
     + cuRead.problems.map(p => `<div class="banner warn">${icon('alert')}<span>${esc(p)}</span></div>`).join('')
     + (rows ? `<div class="cu-found">${rows}</div>` : '')
     + (cuRead.unknown.length ? `<p class="help">Not filled in: ${cuRead.unknown.map(u => `${esc(u.label)} ${money(Math.abs(u.v))}`).join(', ')}. Type ${cuRead.unknown.length === 1 ? 'it' : 'them'} in the right box by hand.</p>` : '')
@@ -2238,7 +2238,7 @@ async function pollInbox(){
     const d = res.ok ? await res.json() : null;
     const reads = ((d && d.items) || []).map(i => { try { return JSON.parse(i.text); } catch(e){ return null; } }).filter(j => j && j.kind === 'vd-photo' && j.read);
     if (reads.length) {
-      reads.forEach(j => cuTakeClaude(j.read));
+      reads.forEach(j => { cuTakeClaude(j.read); if (cuRead && j.by) (cuRead.by = cuRead.by || new Set()).add(j.by === 'gemini' ? 'Gemini' : 'Claude'); });
       renderCuPaste();
       toast(`${reads.length} ${plural(reads.length, 'photo')} from the phone. Check, then press Fill these in.`, 'ok');
     }
@@ -2259,7 +2259,7 @@ async function renderCuQr(force){
   const show = () => {
     qr.hidden = steps.hidden = false;
     if (qr.dataset.url !== cuPair.url) { qr.innerHTML = `<img alt="QR code for the phone" src="data:image/svg+xml,${encodeURIComponent(cuPair.svg)}">`; qr.dataset.url = cuPair.url; }
-    say(cuPair.reader ? '' : `${icon('alert')}<span>Photo reading isn't switched on yet. The manager adds the Anthropic key in Netlify.</span>`, 'banner warn');
+    say(cuPair.reader ? '' : `${icon('alert')}<span>Photo reading isn't switched on yet. The manager adds a reading key (Anthropic or Google Gemini) in Netlify.</span>`, 'banner warn');
   };
   const fresh = cuPair && cuPair.until - Date.now() > 3600e3;
   if (fresh) show();

@@ -5,7 +5,7 @@
 // Production uses the "voucher-desk-pair" store, deploy previews "voucher-desk-pair-test".
 //
 //   POST /api/pair   header x-vd-passcode (the laptop's sync passcode)
-//                    answers { ok, url, until, svg (the QR code), reader (false until ANTHROPIC_API_KEY is set) }
+//                    answers { ok, url, until, svg (the QR code), reader (false until a reading key is set: ANTHROPIC_API_KEY or GEMINI_API_KEY) }
 import { getStore } from '@netlify/blobs';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import QRCode from 'qrcode';
@@ -44,5 +44,5 @@ export default async (req, context) => {
   await store.setJSON(pairKey(token), { until });
   const url = `${new URL(req.url).origin}/photo#t=${token}`;
   const svg = await QRCode.toString(url, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' });
-  return json({ ok: true, url, until, svg, reader: !!env('ANTHROPIC_API_KEY') });
+  return json({ ok: true, url, until, svg, reader: !!(env('ANTHROPIC_API_KEY') || env('GEMINI_API_KEY')) });
 };

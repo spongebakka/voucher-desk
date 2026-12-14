@@ -2,13 +2,17 @@
 // Claude reads the numbers off it, and what it read goes into the inbox for the laptop doing the cash-up (see inbox.mjs).
 // The photo itself is never stored: it is sent to Claude, read, and forgotten. Only the numbers wait in the inbox,
 // and the laptop deletes them the moment it takes them (or after an hour).
-// Needs two environment variables in Netlify: VD_PASSCODE (same as sync) and ANTHROPIC_API_KEY.
-// Without ANTHROPIC_API_KEY it answers "no-key" and nothing is sent anywhere.
+// Needs VD_PASSCODE (same as sync) in Netlify, plus a key for the service that reads the photos:
+//   ANTHROPIC_API_KEY  → Claude (claude-opus-5-5), or
+//   GEMINI_API_KEY     → Google Gemini (GEMINI_MODEL, default gemini-3.8-flash).
+// With both, Claude is used unless VD_READER is set to "gemini". Without either it answers "no-key" and nothing is sent anywhere.
+// Both get the same instructions (PROMPT) and must answer in the same shape (SCHEMA), so the laptop can't tell them apart.
 // A phone gets in with the key from the laptop's QR code (x-vd-pair, see pair.mjs), or the sync passcode.
 //
 //   POST /api/photo   body: the photo (image/jpeg, png or webp), header x-vd-pair or x-vd-passcode
 //                     answers { ok, summary, retake (why to take it again, or null) }
 import Anthropic from '@anthropic-ai/sdk';
+import { GoogleGenAI } from '@google/genai';
 import { getStore } from '@netlify/blobs';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { pairOk } from './pair.mjs';
@@ -77,14 +81,14 @@ In "note", say in a few plain words anything you were unsure of (or "").`;
 
 export default async (req, context) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
-  const pass = env('VD_PASSCODE'), key = env('ANTHROPIC_API_KEY');
+  const pass = env('VD_PASSCODE'), reader = pickReader();
   if (!pass) return json({ error: 'not-set-up' }, 503);
   const pair = req.headers.get('x-vd-pair');
   if (pair ? !(await pairOk(context, pair)) : !timingSafeEqual(digest(req.headers.get('x-vd-passcode') || ''), digest(pass))) {
     await new Promise(r => setTimeout(r, 600));   // slows down guessing
     return json({ error: pair ? 'pair' : 'passcode' }, 401);
   }
-  if (!key) return json({ error: 'no-key' }, 503);
+  if (!reader) return json({ error: 'no-key' }, 503);
   const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (!TYPES.includes(type)) return json({ error: 'type' }, 415);
   const photo = Buffer.from(await req.arrayBuffer());
@@ -97,14 +101,33 @@ export default async (req, context) => {
   if (blobs.length >= MAX_ITEMS) return json({ error: 'full' }, 429);
 
   let read;
-  try { read = await readPhoto(new Anthropic({ apiKey: key, timeout: 25e3, maxRetries: 0 }), photo, type); }
+  try { read = reader.name === 'gemini' ? await readGemini(reader.key, photo, type) : await readPhoto(new Anthropic({ apiKey: reader.key, timeout: 25e3, maxRetries: 0 }), photo, type); }
   catch (e) { return json({ error: 'read', why: String(e?.status || e?.message || e).slice(0, 120) }, 502); }
   if (read.error) return json(read, 502);
 
   const now = Date.now();
-  await store.set(`${String(now).padStart(15, '0')}-${Math.random().toString(36).slice(2, 8)}`, JSON.stringify({ kind: 'vd-photo', v: 2, read }));
-  return json({ ok: true, summary: summary(read), retake: retake(read) });
+  await store.set(`${String(now).padStart(15, '0')}-${Math.random().toString(36).slice(2, 8)}`, JSON.stringify({ kind: 'vd-photo', v: 2, by: reader.name, read }));
+  return json({ ok: true, by: reader.name, summary: summary(read), retake: retake(read) });
 };
+
+// Which service reads the photos: whichever key is in Netlify (Claude if both, unless VD_READER=gemini).
+export function pickReader(){
+  const claude = env('ANTHROPIC_API_KEY'), gemini = env('GEMINI_API_KEY');
+  if (gemini && (!claude || String(env('VD_READER') || '').toLowerCase() === 'gemini')) return { name: 'gemini', key: gemini };
+  return claude ? { name: 'claude', key: claude } : null;
+}
+
+export async function readGemini(apiKey, photo, type){
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 25e3 } });
+  const res = await ai.models.generateContent({
+    model: env('GEMINI_MODEL') || 'gemini-3.8-flash',
+    contents: [{ role: 'user', parts: [{ inlineData: { mimeType: type, data: photo.toString('base64') } }, { text: PROMPT }] }],
+    config: { responseMimeType: 'application/json', responseJsonSchema: SCHEMA, maxOutputTokens: 8000 }
+  });
+  const text = res.text;
+  if (!text) return { error: 'refused', why: String(res.promptFeedback?.blockReason || res.candidates?.[0]?.finishReason || 'no answer') };
+  try { return JSON.parse(text); } catch { return { error: 'bad-answer' }; }
+}
 
 export async function readPhoto(client, photo, type){
   const res = await client.beta.messages.create({
