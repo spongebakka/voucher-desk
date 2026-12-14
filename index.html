@@ -1175,7 +1175,7 @@ td.c,th.c{text-align:center}
             <li><div>Type the tips. <b>Card tips at 5pm</b> is <b>TIPS DUE</b> on the 5pm reading.<small>Card tips at close works itself out.</small></div></li>
             <li><div>Type the final Maitre'D reading, top to bottom. Each box has the same name as its line on the paper.<small>Leave a box empty if the line isn't on the reading. Covers come from SevenRooms on the iPad, not the reading.</small></div></li>
             <li><div>Quicker: on the iPhone, open <b>Camera</b> and point it at the reading. Tap the text icon, then <b>Copy All</b>. On the laptop, click <b>Fill in from a photo</b> and press <b>⌘V</b>. Check the numbers, then press <span class="ui blue">Fill these in</span>.<small>If it can't make the numbers add up, it says so and fills nothing. Type those boxes by hand.</small></div></li>
-            <li><div>Or, with the <b>Cash-up</b> shortcut on the iPhone: tap it and take the photos. Keep the Cash-up page open on the laptop. The numbers show up by themselves. Press <span class="ui blue">Fill these in</span>.</div></li>
+            <li><div>Or, with the <b>Cash-up</b> shortcut on the iPhone: tap it and take the photos. If the reading is long, take the top half and the bottom half. They can overlap. Keep the Cash-up page open on the laptop. The numbers show up by themselves. Press <span class="ui blue">Fill these in</span>.</div></li>
             <li><div>For each card machine slip, type the <b>SALE Amount</b> under <b>Total Sales</b>. Add up any <b>REFUND</b> amounts into <b>Refunds</b>.</div></li>
             <li><div>Type the cash takings. On the sheet it's <b>WS1 CASH LODGEMENT</b>.</div></li>
             <li><div>Look at <b>To look at</b> on the right. Green means all good. Fix anything orange or red first.<small>Orange doesn't always mean a typo. If it says a gap is the same as a line, like Staff Produce, the till was told the wrong payment. Excel is still right.</small></div></li>
@@ -2048,7 +2048,9 @@ function readReading(text){
     if (sub <= 0 || tips > 0 || tot <= 0 || !eq(sub + tips, tot)) continue;
     for (let a = b - 1; a >= 0; a--) if (eq(nums[a].v, tot) && eq(sum(nums.slice(a + 1, b)), sub)) { k = a; j = b; break; }
   }
-  if (k < 0) out.problems.push("Couldn't read Visa to TIPS DUE: they didn't add up to the SUB-TOTAL. Take the photo again, or type them by hand.");
+  const hasBottom = lines.some(s => /^(sub-?\s*total|tips\s*due)/i.test(name(s)));
+  const hasTop = lines.some(s => /^(food|drinks)$/i.test(name(s)));
+  if (k < 0) { if (hasBottom) out.problems.push("Couldn't read Visa to TIPS DUE: they didn't add up to the SUB-TOTAL. Take the photo again, or type them by hand."); }
   else {
     put('tillTotal', 'TOTAL', nums[k].v);
     put('pdqTips', 'TIPS DUE', nums[j+1].v);
@@ -2093,7 +2095,7 @@ function readReading(text){
   const tries = [labelled, ['food', 'drinks', 'misc'], ['food', 'drinks']].filter((t, i, all) => t.length >= 2 && all.findIndex(x => x.join() === t.join()) === i);
   let hit = null;
   for (const t of tries) if ((hit = findDepts(t))) break;
-  if (!hit) out.problems.push("Couldn't read Food, Drinks and Misc so that they add up to the TOTAL. Take the photo again, or type them by hand.");
+  if (!hit) { if (hasTop || !out.found.length) out.problems.push("Couldn't read Food, Drinks and Misc so that they add up to the TOTAL. Take the photo again, or type them by hand."); }
   else {
     const names = { food: ['foodNet', 'Food'], drinks: ['drinksNet', 'Drinks'], misc: ['charity', 'Misc'] };
     Object.entries(hit.by).forEach(([d, v]) => put(names[d][0], names[d][1], v));
@@ -2106,15 +2108,22 @@ function readReading(text){
 // What the photos so far have found, until it's filled in or cleared. Several photos add up: a later one wins a box.
 let cuRead = null;
 function cuReadText(text){   // one photo's text: the Maitre'D reading, or (not yet) a card slip
-  if (/sub-?\s*total|tips\s*due/i.test(text)) return readReading(text);
-  return { found: [], unknown: [], problems: [], unread: true };
+  const reading = /sub-?\s*total|tips\s*due|net\s*sales|head\s*server|^\s*[\dOo]*\s*(food|drinks)\s*$/im.test(text);
+  if (!reading || /payfacto|end of day|total\s*sales/i.test(text) && !/net\s*sales|sub-?\s*total/i.test(text)) return { found: [], unknown: [], problems: [], unread: true };
+  const r = readReading(text);
+  if (!r.found.length && !r.problems.length) r.problems.push("Couldn't read anything in this photo. Take it again, closer and flat.");
+  return r;
 }
 function cuTake(text, phone){
   const r = cuReadText(text);
   cuRead = cuRead || { found: {}, problems: [], unknown: [], unread: [], texts: [], phone: 0 };
   cuRead.texts.push({ text, ok: !r.unread && !r.problems.length, slip: !!r.unread });
   if (phone) cuRead.phone++;
-  r.found.forEach(x => cuRead.found[x.field] = x);
+  r.found.forEach(x => {   // each photo passed its own sums, so two should agree; if not, say so rather than pick one
+    const had = cuRead.found[x.field];
+    if (had && cents(had.v - x.v) !== 0) cuRead.problems.push(`The photos disagree on ${CU_LABEL[x.field]}: ${money(had.v)} and ${money(x.v)}. Check it on the paper.`);
+    cuRead.found[x.field] = x;
+  });
   cuRead.problems.push(...r.problems); cuRead.unknown.push(...r.unknown);
   if (r.unread) cuRead.unread.push(text);
 }
