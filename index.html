@@ -181,7 +181,7 @@ main{max-width:1240px;margin:0 auto;padding-top:24px;padding-bottom:calc(48px + 
 .switch input:focus-visible + .track{box-shadow:0 0 0 3px var(--accent-soft)}
 
 /* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--h);padding:0 16px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--h);padding:0 16px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .08s}
 .btn:hover{background:var(--surface-2);border-color:var(--ink-3)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
@@ -191,6 +191,9 @@ main{max-width:1240px;margin:0 auto;padding-top:24px;padding-bottom:calc(48px + 
 button:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .icon-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:var(--r-sm);border:1px solid transparent;background:none;color:var(--ink-3);cursor:pointer}
 .icon-btn:hover{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+/* A small press-in on click, so every button answers straight away. */
+.btn:active:not(:disabled),.icon-btn:active,.tog:active,.hist-switch button:active,.tab:active{transform:scale(.97)}
+.icon-btn,.tog,.tab{transition:transform .08s}
 .icon-btn.armed{width:auto;padding:0 10px;background:var(--bad-soft);color:var(--bad);font-size:13px;font-weight:600;border-color:transparent}
 .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:20px}
 
@@ -218,6 +221,13 @@ dialog.edit{border:0;padding:0;border-radius:var(--r);background:var(--surface);
 .nowrap{white-space:nowrap}
 td .icon-btn{display:inline-grid;vertical-align:middle;width:26px;height:26px}
 dialog.edit::backdrop{background:rgb(10 14 30 / .45)}
+/* Edit boxes fade and grow in, and fade out when closed. */
+dialog.edit{opacity:0;transform:translateY(10px) scale(.97);transition:opacity .2s ease,transform .22s cubic-bezier(.2,.8,.2,1),overlay .22s allow-discrete,display .22s allow-discrete}
+dialog.edit[open]{opacity:1;transform:none}
+@starting-style{dialog.edit[open]{opacity:0;transform:translateY(10px) scale(.97)}}
+dialog.edit::backdrop{opacity:0;transition:opacity .2s ease,overlay .22s allow-discrete,display .22s allow-discrete}
+dialog.edit[open]::backdrop{opacity:1}
+@starting-style{dialog.edit[open]::backdrop{opacity:0}}
 dialog.edit .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 .tog{height:36px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--r-sm);border:1px dashed var(--warn-line);background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:600;cursor:pointer;padding:0 6px;white-space:nowrap;min-width:0}
 .tog .ic{width:15px;height:15px;stroke-width:2.4}
@@ -228,6 +238,8 @@ dialog.edit .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:2
 .vrow.done .tog{background:transparent;border:1px solid var(--line);color:var(--ink-3)}
 .vrow.done .tog .ic{color:var(--ok)}
 .vrow.flash{animation:flash 1.4s ease-out}
+.vrow.just-done{animation:justdone 1.6s ease-out}
+@keyframes justdone{0%,35%{background:var(--ok-soft)}100%{background:transparent}}
 @keyframes flash{from{background:var(--accent-soft)}to{background:transparent}}
 @container (max-width:680px){
   .vrow{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"main amt del" "steps steps steps";gap:12px;padding:14px 16px}
@@ -239,7 +251,7 @@ dialog.edit .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:2
 .empty p{margin:0 auto;max-width:340px;font-size:14px}
 
 /* ---------- close out ---------- */
-.close-layout{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start}
+.close-layout{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:1000px){.close-layout{grid-template-columns:minmax(0,1fr)}}
 .steps-guide{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .steps-guide li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;font-size:14px;color:var(--ink-2)}
@@ -961,7 +973,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
         <div class="panel">
           <div class="panel-head"><h2>Sold tonight</h2><button type="button" class="btn sm" id="gAllBtn">All gift vouchers</button></div>
           <div class="table-wrap"><table>
-            <thead><tr><th>Time</th><th>Code</th><th class="r">Amount</th><th>Paid by</th><th>Sold by</th><th>Note</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>Time</th><th>Code</th><th>Paid by</th><th>Note</th><th class="r">Amount</th><th>Sold by</th><th>Status</th><th></th></tr></thead>
             <tbody id="gTonight"></tbody>
           </table></div>
         </div>
@@ -1211,6 +1223,19 @@ function pref(k, v){ try { if (v === undefined) return localStorage.getItem('vou
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon = (n, cls='') => `<svg class="ic ${cls}"><use href="#i-${n}"/></svg>`;
+// The big numbers at the top of a page tick over to a new value instead of jumping (only while you can see them).
+function countTo(el, to, fmt = String){
+  const from = el._n, show = n => el.textContent = fmt(n);
+  el._n = to; cancelAnimationFrame(el._raf);
+  if (from == null || from === to || !el.offsetParent || matchMedia('(prefers-reduced-motion: reduce)').matches) return show(to);
+  const whole = Number.isInteger(from) && Number.isInteger(to), t0 = performance.now(), T = 450;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - k, 3), v = from + (to - from) * e;
+    show(k < 1 ? (whole ? Math.round(v) : Math.round(v * 100) / 100) : to);
+    if (k < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
 const norm = c => String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const money = n => '£' + (Math.round((+n||0)*100)/100).toFixed(2).replace(/\.00$/,'');
 const pad = n => String(n).padStart(2,'0');
@@ -1473,7 +1498,7 @@ function rowHTML(v){
     `<button type="button" class="tog" data-id="${v.id}" data-step="${k}" aria-pressed="${!!v.steps[k]}" title="${full}${v.steps[k] ? ': done at '+timeOf(v.steps[k])+'. Tap to undo' : ': tap when done'}">${icon('check','on')}${icon('circle','off')}${short}</button>`).join('');
   const older = v.night !== tonight() ? `<span class="older">${niceNight(v.night)}</span>` : '';
   const rej = v.status === 'rejected';
-  return `<div class="vrow ${rej?'rejected':isDone(v)?'done':''} ${v.id===flashId?'flash':''}">
+  return `<div class="vrow ${rej?'rejected':isDone(v)?'done':''} ${v.id===flashId?'flash':''} ${v.id===justDoneId?'just-done':''}" data-vid="${v.id}">
     <div class="vmain">
       <div class="vcode">${v.table ? `<span class="vtable">Table ${esc(v.table)}</span>` : '<span class="vtable none">No table</span>'}${esc(v.code)}</div>
       <div class="vmeta">${older}${v.pin ? `<span>PIN&nbsp;<b class="pinv">${esc(v.pin)}</b></span>` : ''}<span>${esc(v.staff||'No name')}</span><span>${timeOf(v.at)}</span>${v.deal ? `<span>${esc(v.deal)}</span>` : ''}${v.note ? `<span>${esc(v.note)}</span>` : ''}</div>
@@ -1520,7 +1545,13 @@ document.addEventListener('click', e => {
   const ed = e.target.closest('[data-edit]');
   if (ed) { openEdit(ed.dataset.edit); return; }
   const s = e.target.closest('.tog');
-  if (s) { const v = state.vouchers.find(x => x.id === s.dataset.id); v.steps[s.dataset.step] = v.steps[s.dataset.step] ? null : Date.now(); save(); render(); if (isDone(v)) toast(`${v.code} is all done.`); return; }
+  if (s) {
+    const v = state.vouchers.find(x => x.id === s.dataset.id); v.steps[s.dataset.step] = v.steps[s.dataset.step] ? null : Date.now();
+    if (isDone(v)) justDoneId = v.id;
+    save(); render(); justDoneId = null;
+    if (isDone(v)) toast(`${v.code} is all done.`);
+    return;
+  }
   const d = e.target.closest('[data-del]');
   if (d) {
     if (d.dataset.armed) {
@@ -1563,7 +1594,24 @@ $('tillDone').addEventListener('click', () => {
 function fitLeft(){ const c = document.querySelector('.left-col'); if (c) c.classList.toggle('sticky', c.offsetHeight <= innerHeight - 100); }
 addEventListener('resize', fitLeft);
 
+// Rows glide to their new place when the list changes (e.g. a finished voucher moving down to Done), instead of jumping.
+let justDoneId = null;
+function flipFirst(){
+  if ($('tab-tonight').hidden) return null;
+  const m = new Map();
+  document.querySelectorAll('#tab-tonight .vrow[data-vid], #tab-tonight .group-label').forEach(el => m.set(el.dataset.vid || el.parentElement.id, el.getBoundingClientRect().top));
+  return m;
+}
+function flipPlay(before){
+  if (!before || !before.size || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('#tab-tonight .vrow[data-vid], #tab-tonight .group-label').forEach(el => {
+    const was = before.get(el.dataset.vid || el.parentElement.id); if (was == null) return;
+    const dy = was - el.getBoundingClientRect().top;
+    if (Math.abs(dy) > 1 && el.animate) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.25,.8,.25,1)' });
+  });
+}
 function render(){
+  const flip = flipFirst();
   const n = tonight();
   $('nightLabel').textContent = 'Night of ' + niceNight(n);
   const t = live().filter(v => v.night === n);
@@ -1571,11 +1619,11 @@ function render(){
   const open = live().filter(v => !isDone(v) && f(v)).sort((a,b) => b.at - a.at);   // newest at the top
   const done = t.filter(v => isDone(v) && f(v)).sort((a,b) => b.at - a.at);
   renderTill(t); requestAnimationFrame(fitLeft);
-  $('kCount').textContent = t.length;
-  $('kTotal').textContent = money(t.reduce((s,v) => s + v.value, 0));
+  countTo($('kCount'), t.length);
+  countTo($('kTotal'), t.reduce((s,v) => s + v.value, 0), money);
   const allOpen = live().filter(v => !isDone(v)).length;
-  $('kDone').textContent = t.filter(isDone).length;
-  $('kOpen').textContent = allOpen;
+  countTo($('kDone'), t.filter(isDone).length);
+  countTo($('kOpen'), allOpen);
   $('kOpenBox').classList.toggle('attn', allOpen > 0);
   $('tabCount').hidden = !allOpen; $('tabCount').textContent = allOpen;
   $('listSub').textContent = t.length ? `${t.length} ${plural(t.length,'voucher')} · ${money(t.reduce((s,v)=>s+v.value,0))}` : '';
@@ -1586,6 +1634,7 @@ function render(){
   const rej = rejectedList().filter(v => v.night === n && f(v)).sort((a,b) => b.at - a.at);
   $('rejGroup').hidden = !rej.length; $('rejN').textContent = rej.length;
   $('rejList').innerHTML = rej.map(rowHTML).join('');
+  flipPlay(flip);
   const q = $('findTable').value.trim(), found = open.length + done.length + rej.length;
   $('findClear').hidden = !q;
   $('findNote').hidden = !q;
@@ -2464,12 +2513,12 @@ function renderGifts(){
     : info.next == null ? NO_CODES + " Until then, gift vouchers can't be sold."
     : `Only ${info.left} gift voucher ${plural(info.left, 'code')} left (the last is ${info.last}). Email the provider for a new batch now, then add it in Settings → Gift vouchers.`;
   const n = tonight(), sold = state.gifts.filter(g => g.night === n && !g.cancelled);
-  const sum = list => money(list.reduce((s,g) => s + g.amount, 0));
-  $('gkSold').textContent = sum(sold);
-  $('gkCard').textContent = sum(sold.filter(g => g.pay === 'Card'));
-  $('gkCash').textContent = sum(sold.filter(g => g.pay === 'Cash'));
-  $('gkCount').textContent = sold.length;
-  $('gTonight').innerHTML = [...state.gifts].filter(g => g.night === n).sort((a,b) => b.at - a.at).map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td class="num">${timeOf(g.at)}</td><td class="mono">${esc(g.code)}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.pay)}</td><td>${esc(g.by||'–')}</td><td class="deals">${esc(g.note||'')}</td><td>${giftStatus(g)}</td><td class="r"><button type="button" class="icon-btn" data-gift-edit="${esc(g.id)}" aria-label="Edit gift voucher ${esc(g.code)}" title="Edit">${icon('edit')}</button></td></tr>`).join('')
+  const add = list => list.reduce((s,g) => s + g.amount, 0);
+  countTo($('gkSold'), add(sold), money);
+  countTo($('gkCard'), add(sold.filter(g => g.pay === 'Card')), money);
+  countTo($('gkCash'), add(sold.filter(g => g.pay === 'Cash')), money);
+  countTo($('gkCount'), sold.length);
+  $('gTonight').innerHTML = [...state.gifts].filter(g => g.night === n).sort((a,b) => b.at - a.at).map(g => `<tr class="hc-row" data-gift="${esc(g.code)}"><td class="num">${timeOf(g.at)}</td><td class="mono">${esc(g.code)}</td><td>${esc(g.pay || '–')}</td><td class="deals">${esc(g.note||'')}</td><td class="r num">${money(g.amount)}</td><td>${esc(g.by||'–')}</td><td>${giftStatus(g)}</td><td class="r"><button type="button" class="icon-btn" data-gift-edit="${esc(g.id)}" aria-label="Edit gift voucher ${esc(g.code)}" title="Edit">${icon('edit')}</button></td></tr>`).join('')
     || '<tr><td colspan="8"><div class="empty"><strong>None sold tonight yet</strong><p>Every gift voucher ever sold is under History → Gift vouchers.</p></div></td></tr>';
   if (!$('tab-history').hidden) renderGiftHistory();
 }
