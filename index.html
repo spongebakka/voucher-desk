@@ -310,6 +310,7 @@ a.code-chip .ic{width:12px;height:12px}
 .cu-photo-btns{display:flex;gap:8px;margin-top:12px}
 .cu-unread{margin-top:12px;font-size:13px;color:var(--ink-2)}
 .cu-unread summary{cursor:pointer}
+.cu-unread p{margin:10px 0 0}
 .cu-unread pre{white-space:pre-wrap;font-size:12px;background:var(--surface-2);border-radius:var(--r-sm);padding:10px;max-height:200px;overflow:auto;margin:8px 0 0}
 .cu-block{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
 .cu-block b{color:var(--ink);font-weight:600;display:block}
@@ -2047,34 +2048,58 @@ function readReading(text){
     if (sub <= 0 || tips > 0 || tot <= 0 || !eq(sub + tips, tot)) continue;
     for (let a = b - 1; a >= 0; a--) if (eq(nums[a].v, tot) && eq(sum(nums.slice(a + 1, b)), sub)) { k = a; j = b; break; }
   }
-  if (k < 0) { out.problems.push("Couldn't find the payments and TOTAL at the bottom of the reading. Is the whole reading in the photo?"); return out; }
-  const pays = nums.slice(k + 1, j), total = nums[k].v;
-  put('tillTotal', 'TOTAL', total);
-  put('pdqTips', 'TIPS DUE', nums[j+1].v);
-
-  // 2. The payment lines' names: between the first TOTAL and SUB-TOTAL in the text, in order.
-  const first = lines.findIndex(s => /^total$/i.test(name(s)));
-  const subAt = lines.findIndex(s => /^sub-?\s*total/i.test(name(s)));
-  const names = first < 0 || subAt < 0 ? [] : lines.slice(first + 1, subAt).filter(isLabel).map(name).filter(s => !RD_NOT_TENDER.test(s));
-  if (names.length !== pays.length) out.problems.push(`The payment lines didn't line up (${names.length} names, ${pays.length} amounts). Type Visa to Cash by hand.`);
+  if (k < 0) out.problems.push("Couldn't read Visa to TIPS DUE: they didn't add up to the SUB-TOTAL. Take the photo again, or type them by hand.");
   else {
-    const got = names.map((s, i) => ({ s, f: (RD_TENDER.find(([, re]) => re.test(s)) || [])[0], v: pays[i].v }));
-    const wrongSign = got.find(g => g.f && (RD_TAKEN_OFF.includes(g.f) ? g.v > 0 : g.v < 0));
-    if (wrongSign) out.problems.push(`${wrongSign.s} came out as ${wrongSign.v}, which can't be right. Type Visa to Cash by hand.`);
-    else got.forEach(g => g.f ? put(g.f, g.s, g.v) : out.unknown.push({ label: g.s, v: g.v }));
+    put('tillTotal', 'TOTAL', nums[k].v);
+    put('pdqTips', 'TIPS DUE', nums[j+1].v);
+    // 2. The payment lines' names: between the first TOTAL and SUB-TOTAL in the text, in order.
+    const pays = nums.slice(k + 1, j);
+    const first = lines.findIndex(s => /^total$/i.test(name(s)));
+    const subAt = lines.findIndex(s => /^sub-?\s*total/i.test(name(s)));
+    const names = first < 0 || subAt < 0 ? [] : lines.slice(first + 1, subAt).filter(isLabel).map(name).filter(s => !RD_NOT_TENDER.test(s));
+    if (names.length !== pays.length) out.problems.push(`The payment lines didn't line up (${names.length} names, ${pays.length} amounts). Type Visa to Cash by hand.`);
+    else {
+      const got = names.map((s, i) => ({ s, f: (RD_TENDER.find(([, re]) => re.test(s)) || [])[0], v: pays[i].v }));
+      const wrongSign = got.find(g => g.f && (RD_TAKEN_OFF.includes(g.f) ? g.v > 0 : g.v < 0));
+      if (wrongSign) out.problems.push(`${wrongSign.s} came out as ${wrongSign.v}, which can't be right. Type Visa to Cash by hand.`);
+      else got.forEach(g => g.f ? put(g.f, g.s, g.v) : out.unknown.push({ label: g.s, v: g.v }));
+    }
   }
 
-  // 3. Food, Drinks, Misc: the run of amounts that adds up to NET SALES, printed again further down.
-  const depts = lines.map(name).filter(s => /^(food|drinks|misc)$/i.test(s)).map(s => s.toLowerCase());
-  // Item lines above can add up too (the charity item is the same as Misc), so take the run closest to NET SALES.
-  let ns = -1;
-  for (let p = k - depts.length; p >= 0 && ns < 0 && depts.length; p--) {
-    const run = nums.slice(p, p + depts.length), t = sum(run);
-    for (let q = k - 1; q >= p + depts.length; q--) if (eq(nums[q].v, t)) { ns = q; depts.forEach((d, i) => put({ food: 'foodNet', drinks: 'drinksNet', misc: 'charity' }[d], d[0].toUpperCase() + d.slice(1), run[i].v)); break; }
+  // 3. Food, Drinks, Misc: a run of amounts that adds up to NET SALES (printed again further down), and that also gives
+  //    the TOTAL: Food × 1.2 + Drinks × 1.2 + Misc − discount lines (between VAT and TOTAL) = TOTAL, to within £1.
+  //    That second sum stops a look-alike run (the charity item above is the same as Misc) from being taken.
+  const absSum = arr => cents(arr.reduce((s, n) => s + Math.abs(n.v), 0));
+  const findDepts = depts => {
+    const end = k >= 0 ? k : nums.length;
+    for (let p = end - depts.length; p >= 0; p--) {   // nearest NET SALES first
+      const run = nums.slice(p, p + depts.length);
+      if (run.some(n => n.v <= 0)) continue;
+      const by = {}; depts.forEach((d, i) => by[d] = run[i].v);
+      if (by.misc != null && (by.misc > (by.food ?? Infinity) || by.misc > (by.drinks ?? Infinity))) continue;
+      const net = sum(run), gross = cents((by.food || 0) * 1.2 + (by.drinks || 0) * 1.2 + (by.misc || 0));
+      for (let q = p + depts.length; q < end; q++) {
+        if (!eq(nums[q].v, net)) continue;
+        for (const t of (k >= 0 ? [k] : [q + 2, q + 3, q + 4, q + 5, q + 6])) {
+          if (t < q + 2 || t >= nums.length) continue;
+          const disc = absSum(nums.slice(q + 2, t));
+          if (Math.abs(gross - disc - nums[t].v) <= 1) return { by, disc, total: nums[t].v };
+        }
+      }
+    }
+    return null;
+  };
+  const labelled = [...new Set(lines.map(name).filter(s => /^(food|drinks|misc)$/i.test(s)).map(s => s.toLowerCase()))];
+  const tries = [labelled, ['food', 'drinks', 'misc'], ['food', 'drinks']].filter((t, i, all) => t.length >= 2 && all.findIndex(x => x.join() === t.join()) === i);
+  let hit = null;
+  for (const t of tries) if ((hit = findDepts(t))) break;
+  if (!hit) out.problems.push("Couldn't read Food, Drinks and Misc so that they add up to the TOTAL. Take the photo again, or type them by hand.");
+  else {
+    const names = { food: ['foodNet', 'Food'], drinks: ['drinksNet', 'Drinks'], misc: ['charity', 'Misc'] };
+    Object.entries(hit.by).forEach(([d, v]) => put(names[d][0], names[d][1], v));
+    if (hit.disc) put('discount', 'Discounts', hit.disc);
+    if (k < 0) put('tillTotal', 'TOTAL', hit.total);
   }
-  if (!depts.length || ns < 0) out.problems.push("Couldn't find Food and Drinks. Type them by hand.");
-  // Discount lines sit between VAT (just after NET SALES) and TOTAL.
-  else { const disc = nums.slice(ns + 2, k); if (disc.length) put('discount', 'Discounts', disc.reduce((s, n) => s + Math.abs(n.v), 0)); }
   return out;
 }
 
@@ -2086,7 +2111,8 @@ function cuReadText(text){   // one photo's text: the Maitre'D reading, or (not 
 }
 function cuTake(text, phone){
   const r = cuReadText(text);
-  cuRead = cuRead || { found: {}, problems: [], unknown: [], unread: [], phone: 0 };
+  cuRead = cuRead || { found: {}, problems: [], unknown: [], unread: [], texts: [], phone: 0 };
+  cuRead.texts.push({ text, ok: !r.unread && !r.problems.length, slip: !!r.unread });
   if (phone) cuRead.phone++;
   r.found.forEach(x => cuRead.found[x.field] = x);
   cuRead.problems.push(...r.problems); cuRead.unknown.push(...r.unknown);
@@ -2105,7 +2131,8 @@ function renderCuPaste(){
   box.hidden = false;
   box.innerHTML = (cuRead.phone ? `<p class="help" style="margin-top:12px"><b>From the iPhone:</b> ${cuRead.phone} ${plural(cuRead.phone, 'photo')}.</p>` : '')
     + cuRead.problems.map(p => `<div class="banner warn">${icon('alert')}<span>${esc(p)}</span></div>`).join('')
-    + (n ? `<details class="cu-unread"><summary>${n} ${plural(n, 'photo')} not read. Card slips can't be read yet: type them by hand.</summary>${cuRead.unread.map(t => `<pre>${esc(t)}</pre>`).join('')}</details>` : '')
+    + (n ? `<p class="help" style="margin-top:12px">${n} ${plural(n, 'photo')} not read. Card slips can't be read yet: type them by hand.</p>` : '')
+    + (cuRead.texts.some(t => !t.ok) ? `<details class="cu-unread"><summary>See what the iPhone read</summary>${cuRead.texts.map((t, i) => t.ok ? '' : `<p><b>Photo ${i + 1}</b> · ${t.slip ? 'not read' : 'not fully read'}</p><pre>${esc(t.text)}</pre>`).join('')}</details>` : '')
     + (rows ? `<div class="cu-found">${rows}</div>` : '')
     + (cuRead.unknown.length ? `<p class="help">Not filled in: ${cuRead.unknown.map(u => `${esc(u.label)} ${money(Math.abs(u.v))}`).join(', ')}. Type ${cuRead.unknown.length === 1 ? 'it' : 'them'} in the right box by hand.</p>` : '')
     + `<div class="cu-photo-btns">${rows ? `<button class="btn primary" type="button" id="cuPasteFill">Fill these in</button>` : ''}<button class="btn" type="button" id="cuPasteClear">Clear</button></div>`;
