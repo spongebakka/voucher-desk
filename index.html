@@ -2112,6 +2112,7 @@ const RD_TENDER = [   // [field, the line's name without its count]; an unknown 
   ['staffProduce', /^staff\s*produce/i], ['giftSold', /gift\s*cert/i], ['tillCash', /^cash$/i]
 ];
 const RD_TAKEN_OFF = ['staffProduce', 'giftSold'];   // printed with a minus: paid in, not a payment
+const RD_SIGNED = ['tillCash'];   // can really be minus: at 5pm, a paid out taken from the till before any cash came in
 const RD_NOT_TENDER = /^(net\s*deposit|tips\s*due|total|sub-?\s*total|net\s*sales|vat\b)/i;
 function readReading(text){
   const lines = String(text || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
@@ -2129,7 +2130,7 @@ function readReading(text){
   const eq = (a, b) => Math.abs(a - b) < 0.005;
   const sum = arr => cents(arr.reduce((s, n) => s + n.v, 0));
   const out = { values: {}, found: [], problems: [], unknown: [] };
-  const put = (field, label, v) => { out.values[field] = cents(Math.abs(v)); out.found.push({ field, label, v: cents(Math.abs(v)) }); };
+  const put = (field, label, v) => { v = cents(RD_SIGNED.includes(field) ? v : Math.abs(v)); out.values[field] = v; out.found.push({ field, label, v }); };
 
   // 1. The bottom: SUB-TOTAL, TIPS DUE (minus), TOTAL, with the payments just before, added up to SUB-TOTAL.
   let k = -1, j = -1;
@@ -2152,7 +2153,7 @@ function readReading(text){
     if (names.length !== pays.length) out.problems.push(`The payment lines didn't line up (${names.length} names, ${pays.length} amounts). Type Visa to Cash by hand.`);
     else {
       const got = names.map((s, i) => ({ s, f: (RD_TENDER.find(([, re]) => re.test(s)) || [])[0], v: pays[i].v }));
-      const wrongSign = got.find(g => g.f && (RD_TAKEN_OFF.includes(g.f) ? g.v > 0 : g.v < 0));
+      const wrongSign = got.find(g => g.f && !RD_SIGNED.includes(g.f) && (RD_TAKEN_OFF.includes(g.f) ? g.v > 0 : g.v < 0));
       if (wrongSign) out.problems.push(`${wrongSign.s} came out as ${wrongSign.v}, which can't be right. Type Visa to Cash by hand.`);
       else got.forEach(g => g.f ? put(g.f, g.s, g.v) : out.unknown.push({ label: g.s, v: g.v }));
     }
@@ -2161,6 +2162,9 @@ function readReading(text){
   // 3. Food, Drinks, Misc: a run of amounts that adds up to NET SALES (printed again further down), and that also gives
   //    the TOTAL: Food × 1.2 + Drinks × 1.2 + Misc − discount lines (between VAT and TOTAL) = TOTAL, to within £1.
   //    That second sum stops a look-alike run (the charity item above is the same as Misc) from being taken.
+  //    The amount just after NET SALES must also be the VAT (a sixth of Food × 1.2 + Drinks × 1.2, before or after discounts):
+  //    on a reading with no discounts, NET SALES + VAT = TOTAL, so an earlier 1416.63 (CUSTOMERS) once made NET SALES
+  //    look like a discount and the VAT look like the TOTAL.
   const absSum = arr => cents(arr.reduce((s, n) => s + Math.abs(n.v), 0));
   const findDepts = depts => {
     const end = k >= 0 ? k : nums.length;
@@ -2171,11 +2175,12 @@ function readReading(text){
       if (by.misc != null && (by.misc > (by.food ?? Infinity) || by.misc > (by.drinks ?? Infinity))) continue;
       const net = sum(run), gross = cents((by.food || 0) * 1.2 + (by.drinks || 0) * 1.2 + (by.misc || 0));
       for (let q = p + depts.length; q < end; q++) {
-        if (!eq(nums[q].v, net)) continue;
+        if (!eq(nums[q].v, net) || q + 1 >= nums.length) continue;
+        const vatable = ((by.food || 0) + (by.drinks || 0)) * 1.2, vat = nums[q + 1].v;
         for (const t of (k >= 0 ? [k] : [q + 2, q + 3, q + 4, q + 5, q + 6])) {
           if (t < q + 2 || t >= nums.length) continue;
           const disc = absSum(nums.slice(q + 2, t));
-          if (Math.abs(gross - disc - nums[t].v) <= 1) return { by, disc, total: nums[t].v };
+          if (Math.abs(gross - disc - nums[t].v) <= 1 && (Math.abs(vat - vatable / 6) <= 1 || Math.abs(vat - (vatable - disc) / 6) <= 1)) return { by, disc, total: nums[t].v };
         }
       }
     }
@@ -2227,7 +2232,7 @@ const CU_SLIP_PDQ = { 997: 'pdq1', 610: 'pdq2', 611: 'pdq3', 612: 'pdq4', 613: '
 function cuFromClaude(read){
   const out = { found: [], problems: [], unknown: [], refunds: {} };
   const ok = v => v != null && isFinite(v);
-  const put = (field, label, v, doubt) => { if (ok(v)) out.found.push({ field, label, v: cents(Math.abs(v)), doubt: !!doubt }); };
+  const put = (field, label, v, doubt) => { if (ok(v)) out.found.push({ field, label, v: cents(RD_SIGNED.includes(field) ? v : Math.abs(v)), doubt: !!doubt }); };
   const near = (a, b, by = 0.005) => Math.abs(a - b) <= by;
   if (read.kind === 'slip' && read.slip) {
     const sl = read.slip, m = String(sl.machine || '').match(/\b(997|61[0-4])\b/);
@@ -2263,7 +2268,7 @@ function cuFromClaude(read){
       pays.forEach(p => {
         const name = String(p.name || '').replace(/^[\dOo]+\s+/, '').trim(), f = (RD_TENDER.find(([, re]) => re.test(name)) || [])[0];
         if (!f) return out.unknown.push({ label: name || '?', v: p.amount });
-        const wrongSign = RD_TAKEN_OFF.includes(f) ? p.amount > 0 : p.amount < 0;
+        const wrongSign = !RD_SIGNED.includes(f) && (RD_TAKEN_OFF.includes(f) ? p.amount > 0 : p.amount < 0);
         put(f, name, p.amount, payDoubt || wrongSign);
       });
     }
@@ -2286,7 +2291,7 @@ function renderCuPaste(){
   if (!cuRead) { box.hidden = true; box.innerHTML = ''; return; }
   const order = CU_FIELDS.map(f => f[0]);
   const found = Object.values(cuRead.found).sort((a, b) => order.indexOf(a.field) - order.indexOf(b.field));
-  const rows = found.map(x => { const was = cuNum(f[x.field]); return `<div${x.doubt ? ' class="doubt"' : ''}><span>${esc(CU_LABEL[x.field])}</span><span class="num">${money(x.v)}${was != null && cents(was - x.v) !== 0 ? `<small>was ${money(was)}</small>` : ''}</span></div>`; }).join('');
+  const rows = found.map(x => { const was = cuNum(f[x.field]); return `<div${x.doubt ? ' class="doubt"' : ''}><span>${esc(CU_LABEL[x.field])}</span><span class="num">${x.v < 0 ? '−' : ''}${money(Math.abs(x.v))}${was != null && cents(was - x.v) !== 0 ? `<small>was ${was < 0 ? '−' : ''}${money(Math.abs(was))}</small>` : ''}</span></div>`; }).join('');
   const n = cuRead.unread.length;
   box.hidden = false;
   box.innerHTML = (cuRead.phone ? `<p class="help" style="margin-top:12px"><b>From the phone:</b> ${cuRead.phone} ${plural(cuRead.phone, 'photo')}.</p>` : '')
@@ -2327,7 +2332,7 @@ async function pollInbox(){
 setInterval(pollInbox, 4000);
 function cuFieldHTML([id, label, , help]){
   const isCount = id === 'covers';
-  const input = `<input class="input num" id="cu-${id}" data-cu="${id}" type="number" step="${isCount ? 1 : 0.01}" min="0" inputmode="decimal" placeholder="${isCount ? '0' : '0.00'}" autocomplete="off">`;
+  const input = `<input class="input num" id="cu-${id}" data-cu="${id}" type="number" step="${isCount ? 1 : 0.01}"${RD_SIGNED.includes(id) ? '' : ' min="0"'} inputmode="decimal" placeholder="${isCount ? '0' : '0.00'}" autocomplete="off">`;
   return `<div class="f"><label for="cu-${id}">${esc(label)}</label>${isCount ? input : `<div class="money">${input}</div>`}${help ? `<p class="help">${esc(help)}</p>` : ''}</div>`;
 }
 function renderCashup(){
