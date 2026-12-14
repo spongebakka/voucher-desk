@@ -401,6 +401,11 @@ td.c,th.c{text-align:center}
 body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease,--bg .3s ease}
 .fade-in{animation:fadein .2s ease-out}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
+/* History's two views slide in from the side of the button that was clicked. */
+#tab-history{overflow-x:clip}
+.slide-l{animation:slide-l .32s cubic-bezier(.3,.7,.2,1)} .slide-r{animation:slide-r .32s cubic-bezier(.3,.7,.2,1)}
+@keyframes slide-l{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
+@keyframes slide-r{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* ---------- How to guide ---------- */
 .guide{display:grid;grid-template-columns:220px minmax(0,760px);gap:32px;align-items:start}
@@ -1232,7 +1237,7 @@ function toast(text, kind='ok'){
 /* ---------- tabs (hash so a tab can be bookmarked) ---------- */
 const TABS = ['tonight','close','history','gifts','settings','help'];
 let histView = 'itison';   // History shows itison vouchers or gift vouchers
-const fadeIn = el => { el.classList.remove('fade-in'); void el.offsetWidth; el.classList.add('fade-in'); };
+const fadeIn = (el, cls = 'fade-in') => { el.classList.remove('fade-in', 'slide-l', 'slide-r'); void el.offsetWidth; el.classList.add(cls); };
 function placeSwitch(){   // moves the History switch's sliding pill under the chosen button
   const sw = document.querySelector('.hist-switch'), b = sw && sw.querySelector('[aria-selected="true"]');
   if (!b || !b.offsetWidth) return;
@@ -1247,7 +1252,7 @@ function showHistView(v){
   document.querySelectorAll('[data-hview]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.hview === histView)));
   placeSwitch();
   $('histItison').hidden = histView !== 'itison'; $('histGifts').hidden = histView !== 'gifts';
-  if (was !== histView) fadeIn($(histView === 'gifts' ? 'histGifts' : 'histItison'));
+  if (was !== histView) fadeIn($(histView === 'gifts' ? 'histGifts' : 'histItison'), histView === 'gifts' ? 'slide-r' : 'slide-l');
   $('histSub').textContent = histView === 'gifts' ? 'Every gift voucher we have sold. Click one to look it up.' : 'Every itison voucher logged. Download it to open in Excel.';
   if (!$('tab-history').hidden) document.body.dataset.page = histView === 'gifts' ? 'gifts' : 'tonight';
   if (histView === 'gifts') renderGiftHistory();
