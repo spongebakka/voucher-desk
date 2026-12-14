@@ -2345,7 +2345,7 @@ function renderCuSide(){
   // till as the wrong kind: Excel goes by the slips, so the sheet is still right.
   const mirrored = !slipOk && slipGap != null && cashGap != null && Math.abs(slipGap) >= 1 && Math.abs(slipGap + cashGap) <= 0.5;
   const mirrorHint = !mirrored ? '' : slipGap > 0
-    ? `Maitre'D's Cash is about ${money(Math.abs(slipGap))} too high as well, so about ${money(Math.abs(slipGap))} was probably paid by card but put through the till as cash. If so, the sheet is right.`
+    ? `Maitre'D's Cash is about ${money(Math.abs(slipGap))} too high as well. Either a customer added a ${money(Math.abs(slipGap))} tip on the offline card machine (PDQ 1) and it was paid out of the till, or ${money(Math.abs(slipGap))} was paid by card but put through the till as cash. Either way, the sheet is right.`
     : `Maitre'D's Cash is about ${money(Math.abs(slipGap))} too low as well, so about ${money(Math.abs(slipGap))} was probably paid in cash but put through the till as card. If so, the sheet is right.`;
   if (slipGap != null) {
     out.push(slipOk ? resultHTML('ok', 'The slips match the reading', `${money(cards)} on Visa, Mastercard, Amex and Offline Card${viaRefund ? ', once the refunds are taken off' : ''}.`)
