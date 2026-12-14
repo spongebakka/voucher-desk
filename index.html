@@ -1206,7 +1206,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <li><div>Type the tips. <b>Card tips at 5pm</b> is <b>TIPS DUE</b> on the 5pm reading.<small>Card tips at close works itself out.</small></div></li>
             <li><div>Type the final Maitre'D reading, top to bottom. Each box has the same name as its line on the paper.<small>Leave a box empty if the line isn't on the reading. Covers come from SevenRooms on the iPad, not the reading.</small></div></li>
             <li><div>Quicker: on the iPhone, open <b>Camera</b> and point it at the reading. Tap the text icon, then <b>Copy All</b>. On the laptop, click <b>Fill in from a photo</b> and press <b>⌘V</b>. Check the numbers, then press <span class="ui blue">Fill these in</span>.<small>If it can't make the numbers add up, it says so and fills nothing. Type those boxes by hand.</small></div></li>
-            <li><div>Or, with the <b>Cash-up</b> shortcut on the iPhone: tap it and take the photos. If the reading is long, take the top half and the bottom half. They can overlap. Keep the Cash-up page open on the laptop. The numbers show up by themselves. Press <span class="ui blue">Fill these in</span>.</div></li>
+            <li><div>Or, with the <b>Cash-up</b> shortcut on the iPhone: tap it and take the photos. One photo of the whole reading is best. If it doesn't fit, take two. Let them overlap a few lines. Keep the Cash-up page open on the laptop. The numbers show up by themselves. Press <span class="ui blue">Fill these in</span>.</div></li>
             <li><div>Or, on any phone: open <b>voucher-desk.netlify.app/photo</b>. Press <b>Take a photo</b> for the reading, then once for each card slip. The numbers show up on the laptop. Boxes marked <b>check</b> didn't add up: look at the paper.<small>The first time, type the sync passcode on the phone. The manager has to switch photo reading on first.</small></div></li>
             <li><div>For each card machine slip, type the <b>SALE Amount</b> under <b>Total Sales</b>. Add up any <b>REFUND</b> amounts into <b>Refunds</b>.</div></li>
             <li><div>Type the cash takings. On the sheet it's <b>WS1 CASH LODGEMENT</b>.</div></li>
@@ -2114,11 +2114,9 @@ const RD_TENDER = [   // [field, the line's name without its count]; an unknown 
 const RD_TAKEN_OFF = ['staffProduce', 'giftSold'];   // printed with a minus: paid in, not a payment
 const RD_SIGNED = ['tillCash'];   // can really be minus: at 5pm, a paid out taken from the till before any cash came in
 const RD_NOT_TENDER = /^(net\s*deposit|tips\s*due|total|sub-?\s*total|net\s*sales|vat\b)/i;
-function readReading(text){
-  const lines = String(text || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  const name = s => s.replace(/^[\dOo]+\s+/, '').trim();   // "46 Visa" → "Visa" (Live Text reads a 0 count as "O")
-  const isLabel = s => /[a-z]{2}/i.test(s) && !/^\d+:\d\d$/.test(s);
-  const nums = [];   // every money amount, in order: { v (signed), line }
+const rdLines = text => String(text || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+function rdAmounts(lines){   // every money amount, in order: { v (signed), line }
+  const nums = [];
   lines.forEach((s, i) => {
     // Misreads seen on real photos: "1616. 15-" (a space after the point) and "19900,50" (a comma for the point).
     s = s.replace(/(\d)\.\s+(\d{2})(?!\d)/g, '$1.$2').replace(/(\d),(\d{2})(-?)(?=\s|$)/g, '$1.$2$3');
@@ -2127,35 +2125,78 @@ function readReading(text){
       if (/\d/.test(m[1])) nums.push({ v: m[3] ? -v : v, line: i });
     }
   });
+  return nums;
+}
+// Two photos that overlap, joined into one text: the amounts at the bottom of the first are the same as the ones at the
+// top of the second (a half-cut line at either edge may be missed, then at least 2 in a row). With no overlap, just one
+// after the other (they may simply meet).
+// A wrong join can't fill anything wrong: the joined text still has to pass the reading's sums.
+function rdJoin(a, b){
+  const la = rdLines(a), lb = rdLines(b), na = rdAmounts(la), nb = rdAmounts(lb);
+  let best = null;
+  for (let dropA = 0; dropA <= 2; dropA++) for (let dropB = 0; dropB <= 2; dropB++) {
+    const A = na.slice(0, na.length - dropA), B = nb.slice(dropB);
+    for (let k = Math.min(A.length, B.length); k >= (dropA || dropB ? 2 : 1); k--) {
+      if (A.slice(-k).every((n, i) => Math.abs(n.v - B[i].v) < 0.005)) { if (!best || k > best.k) best = { k, line: B[k - 1].line }; break; }
+    }
+  }
+  if (!best) return la.concat(lb).join('\n');   // no overlap: maybe they just meet (the sums will tell)
+  if (best.line >= lb.length - 1) return null;
+  // Names the second photo printed before the join (Live Text can put a block's names before its amounts) and the first
+  // photo doesn't have come along too, in their order.
+  const withAmount = new Set(nb.map(n => n.line)), inA = new Set(la);
+  const names = lb.slice(0, best.line + 1).filter((s, i) => !withAmount.has(i) && !inA.has(s));
+  return la.concat(names, lb.slice(best.line + 1)).join('\n');
+}
+function readReading(text){
+  const lines = rdLines(text);
+  // A line's name without its count or amounts: "46 Visa" and "7 Visa 888.13" → "Visa" (Live Text reads a 0 count as "O").
+  // Live Text sometimes keeps a name and its amount on one line, sometimes not, so names are always read this way.
+  const name = s => s.replace(/(^|\s)[\dOo]+[.,]\s?[\dOo]{2}-?(?=\s|$)/g, ' ').replace(/^[\dOo]+\s+/, '').replace(/\s+/g, ' ').trim();
+  const isLabel = s => /[a-z]{2}/i.test(name(s)) && !/^\d+:\d\d$/.test(s);
+  const nums = rdAmounts(lines);
   const eq = (a, b) => Math.abs(a - b) < 0.005;
   const sum = arr => cents(arr.reduce((s, n) => s + n.v, 0));
   const out = { values: {}, found: [], problems: [], unknown: [] };
   const put = (field, label, v) => { v = cents(RD_SIGNED.includes(field) ? v : Math.abs(v)); out.values[field] = v; out.found.push({ field, label, v }); };
 
   // 1. The bottom: SUB-TOTAL, TIPS DUE (minus), TOTAL, with the payments just before, added up to SUB-TOTAL.
-  let k = -1, j = -1;
-  for (let b = nums.length - 3; b >= 1 && k < 0; b--) {
+  //    The payments start after the first TOTAL; a photo that starts at Visa has no first TOTAL, so then the run of
+  //    amounts just before SUB-TOTAL that adds up to it, to the penny, is the payments.
+  let k = -1, j = -1, payFrom = -1;
+  for (let b = nums.length - 3; b >= 0 && j < 0; b--) {
     const sub = nums[b].v, tips = nums[b+1].v, tot = nums[b+2].v;
     if (sub <= 0 || tips > 0 || tot <= 0 || !eq(sub + tips, tot)) continue;
-    for (let a = b - 1; a >= 0; a--) if (eq(nums[a].v, tot) && eq(sum(nums.slice(a + 1, b)), sub)) { k = a; j = b; break; }
+    for (let a = b - 1; a >= 0; a--) if (eq(nums[a].v, tot) && eq(sum(nums.slice(a + 1, b)), sub)) { k = a; j = b; payFrom = a + 1; break; }
+    if (j < 0) for (let a = b - 1; a >= 0; a--) if (eq(sum(nums.slice(a, b)), sub)) { j = b; payFrom = a; break; }
   }
   const hasBottom = lines.some(s => /^(sub-?\s*total|tips\s*due)/i.test(name(s)));
   const hasTop = lines.some(s => /^(food|drinks)$/i.test(name(s)));
-  if (k < 0) { if (hasBottom) out.problems.push("Couldn't read Visa to TIPS DUE: they didn't add up to the SUB-TOTAL. Take the photo again, or type them by hand."); }
+  if (j < 0) { if (hasBottom) out.problems.push("Couldn't read Visa to TIPS DUE: they didn't add up to the SUB-TOTAL. Take the photo again, or type them by hand."); }
   else {
-    put('tillTotal', 'TOTAL', nums[k].v);
+    put('tillTotal', 'TOTAL', nums[j+2].v);
     put('pdqTips', 'TIPS DUE', nums[j+1].v);
-    // 2. The payment lines' names: between the first TOTAL and SUB-TOTAL in the text, in order.
-    const pays = nums.slice(k + 1, j);
+    // 2. The payment lines' names. If each amount has its name on the same line, that's it. Otherwise the names are
+    //    the lines between the first TOTAL and SUB-TOTAL, in order (or the last ones before SUB-TOTAL, if the photo
+    //    starts below the first TOTAL).
+    const pays = nums.slice(payFrom, j);
     const first = lines.findIndex(s => /^total$/i.test(name(s)));
     const subAt = lines.findIndex(s => /^sub-?\s*total/i.test(name(s)));
-    const names = first < 0 || subAt < 0 ? [] : lines.slice(first + 1, subAt).filter(isLabel).map(name).filter(s => !RD_NOT_TENDER.test(s));
+    const sameLine = pays.every(n => isLabel(lines[n.line]) && !RD_NOT_TENDER.test(name(lines[n.line])))
+      && new Set(pays.map(n => n.line)).size === pays.length;
+    let names = sameLine ? pays.map(n => name(lines[n.line]))
+      : subAt < 0 ? [] : lines.slice(first >= 0 && first < subAt ? first + 1 : 0, subAt).filter(isLabel).map(name).filter(s => !RD_NOT_TENDER.test(s));
+    if (!sameLine) names = [...new Set(names)];   // a name twice means two photos joined where they overlap
+    if (!sameLine && (first < 0 || first > subAt) && names.length > pays.length) names = names.slice(-pays.length);
     if (names.length !== pays.length) out.problems.push(`The payment lines didn't line up (${names.length} names, ${pays.length} amounts). Type Visa to Cash by hand.`);
     else {
-      const got = names.map((s, i) => ({ s, f: (RD_TENDER.find(([, re]) => re.test(s)) || [])[0], v: pays[i].v }));
-      const wrongSign = got.find(g => g.f && !RD_SIGNED.includes(g.f) && (RD_TAKEN_OFF.includes(g.f) ? g.v > 0 : g.v < 0));
-      if (wrongSign) out.problems.push(`${wrongSign.s} came out as ${wrongSign.v}, which can't be right. Type Visa to Cash by hand.`);
-      else got.forEach(g => g.f ? put(g.f, g.s, g.v) : out.unknown.push({ label: g.s, v: g.v }));
+      // A line that can't have that sign (e.g. Visa with a minus) is left out and said; the rest are still filled.
+      names.forEach((s, i) => {
+        const f = (RD_TENDER.find(([, re]) => re.test(s)) || [])[0], v = pays[i].v;
+        if (!f) return out.unknown.push({ label: s, v });
+        if (!RD_SIGNED.includes(f) && (RD_TAKEN_OFF.includes(f) ? v > 0 : v < 0)) { out.problems.push(`${s} came out as ${v}, which can't be right. Type it by hand.`); return; }
+        put(f, s, v);
+      });
     }
   }
 
@@ -2167,7 +2208,7 @@ function readReading(text){
   //    look like a discount and the VAT look like the TOTAL.
   const absSum = arr => cents(arr.reduce((s, n) => s + Math.abs(n.v), 0));
   const findDepts = depts => {
-    const end = k >= 0 ? k : nums.length;
+    const end = k >= 0 ? k : payFrom >= 0 ? payFrom : nums.length;
     for (let p = end - depts.length; p >= 0; p--) {   // nearest NET SALES first
       const run = nums.slice(p, p + depts.length);
       if (run.some(n => n.v <= 0)) continue;
@@ -2178,10 +2219,12 @@ function readReading(text){
         if (!eq(nums[q].v, net) || q + 1 >= nums.length) continue;
         const vatable = ((by.food || 0) + (by.drinks || 0)) * 1.2, vat = nums[q + 1].v;
         for (const t of (k >= 0 ? [k] : [q + 2, q + 3, q + 4, q + 5, q + 6])) {
-          if (t < q + 2 || t >= nums.length) continue;
+          if (t < q + 2 || t >= (k >= 0 ? k + 1 : end)) continue;
           const disc = absSum(nums.slice(q + 2, t));
           if (Math.abs(gross - disc - nums[t].v) <= 1 && (Math.abs(vat - vatable / 6) <= 1 || Math.abs(vat - (vatable - disc) / 6) <= 1)) return { by, disc, total: nums[t].v };
         }
+        // The photo ends at VAT (TOTAL cut off): the VAT alone still checks them. Any discount lines would be cut off too.
+        if (q + 2 === end && k < 0 && payFrom < 0 && Math.abs(vat - vatable / 6) <= 0.05) return { by, disc: 0, total: null };
       }
     }
     return null;
@@ -2195,7 +2238,7 @@ function readReading(text){
     const names = { food: ['foodNet', 'Food'], drinks: ['drinksNet', 'Drinks'], misc: ['charity', 'Misc'] };
     Object.entries(hit.by).forEach(([d, v]) => put(names[d][0], names[d][1], v));
     if (hit.disc) put('discount', 'Discounts', hit.disc);
-    if (k < 0) put('tillTotal', 'TOTAL', hit.total);
+    if (j < 0 && hit.total != null) put('tillTotal', 'TOTAL', hit.total);
   }
   return out;
 }
@@ -2203,13 +2246,26 @@ function readReading(text){
 // What the photos so far have found, until it's filled in or cleared. Several photos add up: a later one wins a box.
 let cuRead = null;
 function cuReadText(text){   // one photo's text: the Maitre'D reading, or (not yet) a card slip
-  const reading = /sub-?\s*total|tips\s*due|net\s*sales|head\s*server|^\s*[\dOo]*\s*(food|drinks)\s*$/im.test(text);
+  const reading = /sub-?\s*total|tips\s*due|net\s*sales|head\s*server|^\s*[\dOo]*\s*(food|drinks)(\s+[\d.,]+)?\s*$/im.test(text);
   if (!reading || /payfacto|end of day|total\s*sales/i.test(text) && !/net\s*sales|sub-?\s*total/i.test(text)) return { found: [], unknown: [], problems: [], unread: true };
   const r = readReading(text);
   if (!r.found.length && !r.problems.length) r.problems.push("Couldn't read anything in this photo. Take it again, closer and flat.");
   return r;
 }
-function cuTake(text, phone){ cuMerge(cuReadText(text), { text }, phone); }
+function cuTake(text, phone){
+  const before = cuRead ? cuRead.texts.filter(t => t.text && !t.slip).map(t => t.text) : [];
+  cuMerge(cuReadText(text), { text }, phone);
+  // Photos that overlap but each cut through a block (e.g. the top one ends at Amex, the bottom one starts at Mastercard):
+  // read them joined into one as well. Only boxes no photo filled are added, and each still had to pass the sums.
+  for (const old of before.reverse()) for (const joined of [rdJoin(old, text), rdJoin(text, old)]) {
+    if (!joined) continue;
+    const r = readReading(joined);
+    r.found.forEach(x => { if (!cuRead.found[x.field]) cuRead.found[x.field] = x; });
+    if (cuRead.found.pdqTips && cuRead.found.visa) cuRead.problems = cuRead.problems.filter(p => !/^(Couldn't read Visa|The payment lines)/.test(p));
+    if (cuRead.found.foodNet) cuRead.problems = cuRead.problems.filter(p => !/^Couldn't read Food/.test(p));
+  }
+  if (!cuRead.problems.length) cuRead.texts.forEach(t => { if (!t.slip) t.ok = true; });
+}
 function cuMerge(r, from, phone){
   cuRead = cuRead || { found: {}, problems: [], unknown: [], unread: [], texts: [], phone: 0, refunds: {} };
   cuRead.texts.push({ ...from, ok: !r.unread && !r.problems.length, slip: !!r.unread });
