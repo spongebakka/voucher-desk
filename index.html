@@ -2198,7 +2198,7 @@ function cuFromClaude(read){
   }
   if (!reading && !slips.length) out.problems.push("A photo wasn't a reading or a card slip. Take it again, closer.");
   else if (!out.found.length && !out.unknown.length && !out.problems.length) out.problems.push("Couldn't read any numbers in this photo. Take it again, closer and flat.");
-  if (read.note) out.problems.push('About a photo: ' + read.note);
+  if (read.note) out.problems.push(read.note);   // only something staff should check on the paper (see the prompt in photo.mjs)
   return out;
 }
 function cuTakeClaude(read){

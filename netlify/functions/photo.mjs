@@ -77,7 +77,7 @@ Ignore NET DEPOSIT, CUSTOMERS, counts, and anything after the second TOTAL. If t
 Each card machine prints one long strip: an X REPORT, then an End of day receipt below it, both with the same TID. Give one entry for each report you can read, so usually two entries per strip. The X REPORT's print is small: if it can't be read but the End of day receipt on the same strip can, give only the End of day entry (that is fine, and doesn't make the photo unsharp). Never mix numbers from two different strips.
 
 "sharp": false if any number you would need is blurred, too dark, glared, too small to be sure of, or cut off at the edge; true otherwise. A photo showing only part of the reading can still be sharp.
-In "note", say in a few plain words anything you were unsure of (or "").`;
+"note" is shown to restaurant staff doing the cash-up. Leave it "" unless a number you gave might be wrong. Then name that number and say what to check, in one short, plain sentence, like: "The Visa amount was creased: check £1503.56 on the paper." Don't mention anything you were able to confirm, and don't use words like "values" or "X reports".`;
 
 export default async (req, context) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
