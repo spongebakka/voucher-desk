@@ -60,7 +60,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;letter-spacing:-.2px;white-space:nowrap}
 .mark{width:28px;height:28px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:#fff}
 .mark .ic{width:16px;height:16px;stroke-width:2.4}
-.tabs{display:flex;gap:2px;height:100%}
+.tabs{display:flex;gap:2px;height:100%;flex:1;min-width:0}
+.tab-sep{flex:none;width:1px;height:18px;align-self:center;background:var(--bar-line);margin:0 10px}
+.tab-push{flex:1}
 .bar{border-bottom-color:var(--accent)}   /* every page: a thin line in its own colour (pink, purple or blue) */
 .tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
 .tab .dot.itison{background:var(--pink)} .tab .dot.gift{background:var(--purple)}
@@ -75,11 +77,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tab[aria-selected="true"]{font-weight:600}
 .tab[aria-selected="true"]::after{background:var(--accent)}   /* the open page: a thick underline in the page colour */
 .tab .count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--warn);color:#1a1200;font-size:11px;font-weight:700}
-.night{margin-left:auto;color:var(--bar-ink-2);font-size:13px;white-space:nowrap}
+.night{margin-left:18px;padding-left:18px;border-left:1px solid var(--bar-line);color:var(--bar-ink-2);font-size:13px;white-space:nowrap}
 @media (max-width:760px){
   .bar-in{height:auto;flex-wrap:wrap;gap:0;padding-top:12px}
   .brand{height:28px}
-  .night{font-size:12px}
+  .night{font-size:12px;margin-left:auto;padding-left:0;border-left:0}
+  .tab-push{flex:0 0 8px}
   .tabs{order:3;width:100%;height:46px;overflow-x:auto;margin:6px -6px 0;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab{padding:0 10px}
@@ -143,9 +146,11 @@ main{max-width:1240px;margin:0 auto;padding-top:24px;padding-bottom:calc(48px + 
 .fields.compact + .actions{margin-top:16px}
 .sub-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
 .sub-actions .help{flex:1}
-.stepper{display:flex;gap:4px;font-size:12px;font-weight:600}
-.stepper span{padding:4px 10px;border-radius:12px;color:var(--ink-3);background:var(--surface-2);white-space:nowrap}
-.stepper span.on{color:var(--accent-text);background:var(--accent-soft)}
+.stepper{display:flex;gap:14px;font-size:13px;font-weight:600}
+.stepper span{display:flex;align-items:center;gap:7px;color:var(--ink-3);white-space:nowrap}
+.stepper span.on{color:var(--ink)}
+.stepper i{font-style:normal;width:22px!important;height:22px!important;font-size:11px!important}
+.stepper i .ic{width:12px;height:12px}
 .stage-lead{margin:0 0 14px;font-size:14px;color:var(--ink-2)}
 .redeem-box{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .redeem-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 16px;background:var(--surface-2)}
@@ -308,9 +313,9 @@ a.code-chip .ic{width:12px;height:12px}
 .cu-sec-body{display:none;padding:0 20px 20px}
 .cu-sec.open .cu-sec-body{display:block;animation:fadein .2s ease-out}
 .cu-sec-body > .help{margin-bottom:12px}
-.cu-step{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:600;transition:background .2s,color .2s,border-color .2s}
-.cu-sec.open .cu-step{background:var(--accent);border-color:var(--accent);color:#fff}
-.cu-sec.done .cu-step{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.cu-step,.stepper i{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:600;transition:background .2s,color .2s,border-color .2s}
+.cu-sec.open .cu-step,.stepper .on i{background:var(--accent);border-color:var(--accent);color:#fff}
+.cu-sec.done .cu-step,.stepper .done i{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
 .fields.compact.cu-two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cu-two .lbl small,.cu-two label small{font-weight:400;color:var(--ink-3);margin-left:4px}
 .cu-save-row{display:flex;align-items:flex-start;gap:12px;margin-top:10px;flex-wrap:wrap}
@@ -457,6 +462,7 @@ td.mono{font:600 13px var(--mono);letter-spacing:.4px}
 td.r,th.r{text-align:right}
 td.c,th.c{text-align:center}
 .yes{color:var(--ok)} .no{color:var(--bad)}
+.ov-good{color:var(--ok)} .ov-warnc{color:var(--warn)} .ov-badc{color:var(--bad)} .ov-mute{color:var(--ink-3)}
 .yes .ic,.no .ic{width:16px;height:16px;stroke-width:2.6;vertical-align:middle}
 .pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
 .pill .ic{width:13px;height:13px;stroke-width:2.6}
@@ -476,7 +482,12 @@ td.c,th.c{text-align:center}
 @media (max-width:860px){.settings{grid-template-columns:minmax(0,1fr)}.set-nav{position:static;flex-direction:row;flex-wrap:wrap}}
 
 /* ---------- History: Itison / Gift vouchers switch ---------- */
-.hist-switch{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:20px}
+.bk-unlock{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.bk-row{display:flex;gap:10px;margin-top:8px}.bk-row .input{flex:1}
+.bk-two{grid-template-columns:1fr 1fr}
+.tid-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;margin-top:14px}
+.tid-grid label{font-size:13px;font-weight:600;color:var(--ink-2);display:block;margin-bottom:6px}.tid-grid small{font-weight:400;color:var(--ink-3)}
+.hist-switch{position:relative;display:inline-grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:20px}
 /* The coloured pill slides from one button to the other (placed by placeSwitch). */
 .hist-switch::before{content:"";position:absolute;top:4px;bottom:4px;left:0;width:var(--w,0);transform:translateX(var(--x,0));background:var(--accent);border-radius:9px}
 .hist-switch.ready::before{transition:transform .35s cubic-bezier(.25,.8,.25,1);will-change:transform}
@@ -486,6 +497,9 @@ td.c,th.c{text-align:center}
 .hist-switch:not(.ready) button[aria-selected="true"]{background:var(--accent)}
 .hist-switch .dot{width:9px;height:9px;border-radius:50%;background:var(--pink);transition:background .2s}
 .hist-switch .dot.gift{background:var(--purple)}
+.hist-switch .dot.cash{background:var(--blue)}
+#cuBody tr[data-cunight]{cursor:pointer}
+.hist-table td.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hist-switch button[aria-selected="true"] .dot{background:currentColor}
 .gift-toolbar{grid-template-columns:160px 160px minmax(0,1fr) auto}
 /* ---------- gift voucher batches (Settings) ---------- */
@@ -572,6 +586,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
 /* ---------- How to guide ---------- */
 .guide{display:grid;grid-template-columns:220px minmax(0,760px);gap:32px;align-items:start}
 .guide-toc{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.help a,.muted-text a,.banner a{color:var(--accent-text);text-decoration:underline;text-underline-offset:2px;font-weight:500}
 .guide-toc a{color:var(--ink-2);text-decoration:none;padding:7px 12px;border-radius:var(--r-sm)}
 .guide-toc a:hover{background:var(--surface-2);color:var(--ink)}
 .guide-toc .btn{margin-top:12px}
@@ -665,8 +680,10 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
       <button class="tab" role="tab" data-tab="tonight" aria-selected="true"><span class="dot itison" aria-hidden="true"></span>Itison<span class="count" id="tabCount" hidden></span></button>
       <button class="tab" role="tab" data-tab="gifts" aria-selected="false"><span class="dot gift" aria-hidden="true"></span>Gift vouchers</button>
       <button class="tab" role="tab" data-tab="cashup" aria-selected="false">Cash-up</button>
+      <span class="tab-sep" aria-hidden="true"></span>
       <button class="tab" role="tab" data-tab="trends" aria-selected="false">Trends</button>
       <button class="tab" role="tab" data-tab="history" aria-selected="false">History</button>
+      <span class="tab-push" aria-hidden="true"></span>
       <button class="tab" role="tab" data-tab="settings" aria-selected="false">Settings</button>
       <button class="tab" role="tab" data-tab="help" aria-selected="false">How to</button>
     </nav>
@@ -684,7 +701,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
     <div class="layout">
       <div class="stack left-col">
       <form class="panel" id="addForm" autocomplete="off" novalidate>
-        <div class="panel-head"><h2>New voucher</h2><span class="stepper" id="stepper"><span class="on">1 Details</span><span>2 Redeem</span></span></div>
+        <div class="panel-head"><h2>New voucher</h2><span class="stepper" id="stepper"><span class="on"><i>1</i>Details</span><span><i>2</i>Redeem</span></span></div>
         <div class="panel-body" id="stageA">
           <div class="logged" id="loggedMsg" role="status" hidden>
             <div class="logged-tick"><svg class="ic"><use href="#i-check"/></svg></div>
@@ -798,9 +815,10 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
   <!-- ================= CASH-UP ================= -->
   <section id="tab-cashup" hidden>
     <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-inbox"/></svg></span>Cash-up</h1><p>Photo, type the rest, save. Kept on this laptop only.</p></div></div>
+    <div id="cuBackupNote" class="banner warn" hidden><svg class="ic"><use href="#i-alert"/></svg><span></span><button type="button" class="btn sm" data-goto="settings" data-sec="backup">Open Settings</button></div>
     <div class="layout">
       <div class="panel">
-        <div class="panel-head"><h2>Tonight's cash-up</h2><span class="sub" id="cuStatus"></span></div>
+        <div class="panel-head"><h2>Tonight's cash-up</h2><button type="button" class="btn sm" id="cuAllBtn">All cash-ups</button></div>
         <div class="panel-body cu-top">
           <div class="f"><label for="cuNight">Night</label><input class="input" type="date" id="cuNight"></div>
           <div class="f"><label for="cuBy">Cashed up by</label><select class="select" id="cuBy"></select></div>
@@ -870,14 +888,6 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
         </details>
       </div>
     </div>
-    <div class="panel" style="margin-top:24px">
-      <div class="panel-head"><h2>Past cash-ups</h2><button class="btn sm" type="button" id="cuCsv"><svg class="ic"><use href="#i-download"/></svg>Download CSV</button></div>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Night</th><th class="r">Gross</th><th class="r">Card machines</th><th class="r">Cash</th><th class="r">Overs / unders</th><th class="r">Tips</th><th class="r">Covers</th><th>Cashed up by</th><th>Status</th></tr></thead>
-        <tbody id="cuBody"></tbody>
-      </table></div>
-      <div class="table-foot"><span id="cuSummary"></span><span>Click a night to open it.</span></div>
-    </div>
   </section>
 
   <!-- ================= TRENDS ================= -->
@@ -918,6 +928,22 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
     <div class="hist-switch" role="tablist" aria-label="Which history">
       <button type="button" role="tab" data-hview="itison" aria-selected="true"><span class="dot itison"></span>Itison vouchers</button>
       <button type="button" role="tab" data-hview="gifts" aria-selected="false"><span class="dot gift"></span>Gift vouchers</button>
+      <button type="button" role="tab" data-hview="cashups" aria-selected="false"><span class="dot cash"></span>Cash-ups</button>
+    </div>
+    <div class="stack" id="histCash" hidden>
+      <div class="panel">
+        <div class="toolbar">
+          <div class="f"><label for="cuhFrom">From</label><input class="input" type="date" id="cuhFrom"></div>
+          <div class="f"><label for="cuhTo">To</label><input class="input" type="date" id="cuhTo"></div>
+          <div class="f grow"><label for="cuhSearch">Search</label><input class="input" id="cuhSearch" placeholder="Who cashed up, or a day like Sat"></div>
+          <button class="btn" id="cuCsv" type="button"><svg class="ic"><use href="#i-download"/></svg>Download CSV</button>
+        </div>
+        <div class="table-wrap"><table class="hist-table"><colgroup><col style="width:115px"><col><col><col><col style="width:150px"><col><col style="width:90px"><col style="width:130px"><col style="width:120px"></colgroup>
+          <thead><tr><th>Night</th><th class="r">Gross</th><th class="r">Card machines</th><th class="r">Cash</th><th class="r">Overs / unders</th><th class="r">Tips</th><th class="r">Covers</th><th>Cashed up by</th><th>Status</th></tr></thead>
+          <tbody id="cuBody"></tbody>
+        </table></div>
+        <div class="table-foot"><span id="cuSummary"></span><span id="cuHistTotal" class="num"></span></div>
+      </div>
     </div>
     <div class="stack" id="histGifts" hidden>
       <div class="panel">
@@ -927,7 +953,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <div class="f grow"><label for="gSearch">Search</label><input class="input" id="gSearch" placeholder="Code, who sold it, note or amount"></div>
           <button class="btn" id="gCsv" type="button"><svg class="ic"><use href="#i-download"/></svg>Download CSV</button>
         </div>
-        <div class="table-wrap"><table class="hist-table"><colgroup><col style="width:115px"><col style="width:70px"><col style="width:135px"><col style="width:85px"><col style="width:124px"><col><col style="width:95px"><col style="width:110px"><col style="width:224px"><col style="width:90px"></colgroup>
+        <div class="table-wrap"><table class="hist-table"><colgroup><col style="width:115px"><col style="width:70px"><col style="width:135px"><col style="width:80px"><col style="width:118px"><col><col style="width:95px"><col style="width:100px"><col style="width:224px"><col style="width:90px"></colgroup>
           <thead><tr><th>Night</th><th>Time</th><th>Code</th><th>Paid by</th><th>Valid until</th><th>Note</th><th class="r">Amount</th><th>Sold by</th><th>Status</th><th></th></tr></thead>
           <tbody id="gBody"></tbody>
         </table></div>
@@ -947,7 +973,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <button class="btn" id="hCheck" type="button">Check with itison</button>
           <button class="btn" id="csvBtn" type="button"><svg class="ic"><use href="#i-download"/></svg>Download CSV</button>
         </div>
-        <div class="table-wrap"><table class="hist-table"><colgroup><col style="width:115px"><col style="width:70px"><col style="width:135px"><col style="width:85px"><col style="width:124px"><col><col style="width:95px"><col style="width:110px"><col style="width:76px"><col style="width:60px"><col style="width:88px"><col style="width:90px"></colgroup>
+        <div class="table-wrap"><table class="hist-table"><colgroup><col style="width:115px"><col style="width:70px"><col style="width:135px"><col style="width:80px"><col style="width:118px"><col><col style="width:95px"><col style="width:100px"><col style="width:76px"><col style="width:60px"><col style="width:88px"><col style="width:90px"></colgroup>
           <thead><tr><th>Night</th><th>Time</th><th>Code</th><th>PIN</th><th>Table</th><th>Deal</th><th class="r">Amount</th><th>Logged by</th><th class="c">itison</th><th class="c">Till</th><th class="c">Receipt</th><th></th></tr></thead>
           <tbody id="hBody"></tbody>
         </table></div>
@@ -971,6 +997,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
         <button type="button" data-sec="deals" aria-current="true">Deals &amp; team</button>
         <button type="button" data-sec="itison">itison links</button>
         <button type="button" data-sec="gifts">Gift vouchers</button>
+        <button type="button" data-sec="cashup">Cash-up</button>
         <button type="button" data-sec="backup">Backup</button>
         <button type="button" data-sec="sync">Sync laptops</button>
       </nav>
@@ -1003,10 +1030,10 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
         </div>
       </div>
       <div class="set-sec" data-sec="itison" hidden>
-        <div class="set-intro"><h2>itison links</h2><p>Where Voucher Desk finds itison, and the lists it checks against at the end of the night.</p></div>
+        <div class="set-intro"><h2>itison links</h2><p>Where Voucher Desk finds itison, and the lists the itison check reads.</p></div>
         <div class="stack">
         <div class="panel">
-          <div class="panel-head"><h2>itison link</h2></div>
+          <div class="panel-head"><h2>This restaurant</h2></div>
           <div class="panel-body">
             <div class="f">
               <label for="hubUrl">Redemption page address</label>
@@ -1020,13 +1047,18 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
               <p class="help">One per deal, one per line. On each deal's page in the itison Hub, right-click the download button and choose Copy link address. The itison check on Cash-up uses them to see what itison has redeemed.</p>
               <p class="help" id="exportLinksNote"></p>
             </div>
-            <div class="f" style="margin-top:16px">
-              <label for="sisterName">Sister restaurant's name <span style="color:var(--ink-3);font-weight:400">optional</span></label>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Sister restaurant</h2><span class="sub">Optional</span></div>
+          <div class="panel-body">
+            <div class="f">
+              <label for="sisterName">Name</label>
               <input class="input" id="sisterName" placeholder="e.g. the other restaurant" spellcheck="false">
               <p class="help">Shown in the itison checks, e.g. "2 × £100 Voucher from …".</p>
             </div>
             <div class="f" style="margin-top:16px">
-              <label for="sisterLinks">Sister restaurant's download links <span style="color:var(--ink-3);font-weight:400">optional</span></label>
+              <label for="sisterLinks">Download links</label>
               <textarea class="textarea" id="sisterLinks" rows="2" style="min-height:64px" placeholder="https://www.itison.com/hub/company/…/products/…/guestlists.csv" spellcheck="false"></textarea>
               <p class="help">For deals sold by the sister restaurant whose vouchers can also be used here. In the itison Hub, switch to their business and copy each deal's download link the same way. Only the vouchers redeemed with this restaurant's itison login are counted.</p>
               <p class="help" id="sisterLinksNote"></p>
@@ -1039,11 +1071,10 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
         <div class="set-intro"><h2>Gift vouchers</h2><p>Our own paper vouchers: the next code, how long they last, and tidying up.</p></div>
         <div class="stack">
         <div class="panel">
-          <div class="panel-head"><h2>Gift vouchers</h2></div>
+          <div class="panel-head"><h2>Activated codes</h2></div>
           <div class="panel-body">
             <div class="f">
-              <label>Activated codes</label>
-              <p class="help">Voucher Desk only gives out codes the provider has activated. When they send a new batch (for example "1001 to 1250"), add it below.</p>
+              <p class="help" style="margin-top:0">Voucher Desk only gives out codes the provider has activated. When they send a new batch (for example "1001 to 1250"), add it below.</p>
               <div class="batch-list" id="giftBatchList"></div>
               <p class="help" id="giftBatchNote"></p>
             </div>
@@ -1057,23 +1088,33 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
               </div>
               <p class="help" id="batchAddNote">Type the first and last code the provider activated.</p>
             </div>
-            <div class="f" style="margin-top:16px">
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Warnings and expiry</h2></div>
+          <div class="panel-body">
+            <div class="f">
               <label for="giftLowAt">Warn when this many codes are left</label>
               <input class="input num" id="giftLowAt" type="number" min="0" step="1" inputmode="numeric" placeholder="25" style="max-width:160px">
               <p class="help">A warning shows on the Gift vouchers page, so there's time to email the provider for more.</p>
             </div>
             <div class="f" style="margin-top:16px">
               <label for="giftMonths">Gift vouchers are valid for (months)</label>
-              <input class="input num" id="giftMonths" type="number" min="1" step="1" inputmode="numeric" placeholder="12">
+              <input class="input num" id="giftMonths" type="number" min="1" step="1" inputmode="numeric" placeholder="12" style="max-width:160px">
               <p class="help">Only changes vouchers sold from now on. Ones already sold keep the date they were given.</p>
             </div>
-            <div class="f" style="margin-top:16px" id="giftRemoveBox" hidden>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Tidy up</h2></div>
+          <div class="panel-body">
+            <div class="f" id="giftRemoveBox" hidden style="margin-bottom:16px">
               <label>Remove test vouchers</label>
               <p class="help">Only for test vouchers. A deleted voucher is gone for good, and its code can be given out again. Real vouchers should be cancelled on the Gift vouchers tab instead.</p>
               <div class="fix-list" id="giftRemoveList" style="max-height:240px;overflow-y:auto"></div>
               <button type="button" class="btn sm" id="giftRemoveBtn" style="margin-top:8px;align-self:flex-start">Delete ticked</button>
             </div>
-            <div class="f" style="margin-top:16px">
+            <div class="f">
               <label>Import old gift vouchers</label>
               <p class="help">A one-off, to bring in the vouchers from the old Excel sheet. In Excel, open each tab of gift vouchers and choose File → Save As → CSV. Then pick the files here. Nothing is saved until you've checked the preview.</p>
               <label class="btn sm" style="width:fit-content;cursor:pointer;margin-top:4px"><svg class="ic"><use href="#i-upload"/></svg>Choose CSV files<input type="file" id="giftImportFiles" accept=".csv,text/csv" multiple hidden></label>
@@ -1086,17 +1127,55 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           </div>
         </div>
       </div>
+      <div class="set-sec" data-sec="cashup" hidden>
+        <div class="set-intro"><h2>Cash-up</h2><p>Reading the photos of the Maitre'D reading and the card machine slips.</p></div>
+        <div class="stack">
+        <div class="panel">
+          <div class="panel-head"><h2>Reading photos</h2><span class="pill" id="cuSetPill"></span></div>
+          <div class="panel-body"><p class="muted-text" id="cuSetReader"></p></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Card machines</h2></div>
+          <div class="panel-body">
+            <p class="muted-text">The TID printed at the top of each machine's slip. The photos use it to put each slip in the right box. Only change one if a machine is swapped.</p>
+            <div class="tid-grid" id="cuTidRows"></div>
+          </div>
+        </div>
+        </div>
+      </div>
       <div class="set-sec" data-sec="backup" hidden>
         <div class="set-intro"><h2>Backup</h2><p>Everything is saved on this laptop. Keep a copy somewhere safe.</p></div>
         <div class="stack">
         <div class="panel">
-          <div class="panel-head"><h2>Backup</h2></div>
+          <div class="panel-head"><h2>Backup file</h2></div>
           <div class="panel-body">
             <p class="muted-text" id="backupInfo"></p>
             <div class="btn-pair">
               <button class="btn" id="backupBtn" type="button"><svg class="ic"><use href="#i-download"/></svg>Download backup</button>
               <label class="btn" for="restoreFile"><svg class="ic"><use href="#i-upload"/></svg>Restore backup</label>
               <input type="file" id="restoreFile" accept=".json" class="sr">
+            </div>
+            <div class="bk-unlock" id="bkUnlockBox" hidden>
+              <p class="help" id="bkUnlockText"></p>
+              <div class="bk-row">
+                <input class="input" id="bkUnlockPass" type="password" autocomplete="off" placeholder="That backup's password" aria-label="That backup's password">
+                <button class="btn primary" id="bkUnlockBtn" type="button">Unlock cash-ups</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Cash-ups in the backup</h2><span class="pill" id="bkPill"></span></div>
+          <div class="panel-body">
+            <p class="muted-text" id="bkText"></p>
+            <button class="btn" id="bkChange" type="button" hidden>Change password</button>
+            <div id="bkSetBox">
+              <div class="fields compact bk-two">
+                <div class="f"><label for="bkPass1">Backup password</label><input class="input" id="bkPass1" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
+                <div class="f"><label for="bkPass2">Type it again</label><input class="input" id="bkPass2" type="password" autocomplete="new-password"></div>
+              </div>
+              <p class="help">Write it down and keep it somewhere safe. Without it, the cash-ups in a backup can't be opened, not even by us.</p>
+              <button class="btn primary" id="bkSet" type="button" style="margin-top:12px">Set password</button>
             </div>
           </div>
         </div>
@@ -1133,7 +1212,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
   <section id="tab-gifts" hidden>
     <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-gift"/></svg></span>Gift vouchers</h1><p>Our own vouchers, sold at the desk. Every code is given out once. Spending them, and what's left on them, is done in Maitre'D.</p></div></div>
     <div id="gCodesNote" class="banner" hidden><svg class="ic"><use href="#i-alert"/></svg><span></span><button type="button" class="btn sm" data-goto="settings" data-sec="gifts">Open Settings</button></div>
-    <div id="gBackupNote" class="banner" hidden><svg class="ic"><use href="#i-alert"/></svg><span></span><button type="button" class="btn sm" data-goto="settings" data-sec="backup">Open Settings</button></div>
+    <div id="gBackupNote" class="banner warn" hidden><svg class="ic"><use href="#i-alert"/></svg><span></span><button type="button" class="btn sm" data-goto="settings" data-sec="backup">Open Settings</button></div>
     <div class="layout">
       <div class="stack">
         <div class="panel" id="gSellPanel">
@@ -1178,10 +1257,10 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
 
       <div class="stack right">
         <div class="kpis">
+          <div class="kpi"><div class="kpi-label">Vouchers sold tonight</div><div class="kpi-val num" id="gkCount">0</div></div>
           <div class="kpi"><div class="kpi-label">Sold tonight</div><div class="kpi-val num" id="gkSold">£0</div></div>
           <div class="kpi"><div class="kpi-label">Card tonight</div><div class="kpi-val num" id="gkCard">£0</div></div>
           <div class="kpi"><div class="kpi-label">Cash tonight</div><div class="kpi-val num" id="gkCash">£0</div></div>
-          <div class="kpi"><div class="kpi-label">Vouchers sold tonight</div><div class="kpi-val num" id="gkCount">0</div></div>
         </div>
         <div class="panel">
           <div class="panel-head"><h2>Look up a voucher</h2></div>
@@ -1214,7 +1293,6 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
         <a href="#g-problems">If itison says no</a>
         <a href="#g-gifts">Selling a gift voucher</a>
         <a href="#g-codes">Gift voucher codes running out</a>
-        <a href="#g-end">End of the night</a>
         <a href="#g-cashup">Cashing up</a>
         <a href="#g-trends">Trends</a>
         <a href="#g-history">History</a>
@@ -1226,11 +1304,14 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
 
         <section class="panel" id="g-what"><div class="panel-body">
           <h2>Start here</h2>
-          <p>Voucher Desk keeps a record of every voucher we take and every gift voucher we sell.</p>
-          <p>There are two kinds of voucher. Each has its own page, in its own colour:</p>
+          <p>Voucher Desk keeps a record of every voucher we take and every gift voucher we sell. It also helps cash up at the end of the night.</p>
+          <p>The pages along the top, left to right:</p>
           <table class="g-table"><tbody>
             <tr><td><span class="ui pink">Itison</span> page (pink)</td><td>Vouchers the customer bought on itison. They have a code like <b>1234-ABCDEF</b> and a 4-number PIN.</td></tr>
             <tr><td><span class="ui purple">Gift vouchers</span> page (purple)</td><td>Our own paper gift vouchers, sold here at the desk.</td></tr>
+            <tr><td><span class="ui blue">Cash-up</span></td><td>The night's numbers, from photos of the till reading and card slips.</td></tr>
+            <tr><td><span class="ui blue">Trends</span> and <span class="ui blue">History</span></td><td>Looking back: how we're doing, and everything logged.</td></tr>
+            <tr><td><span class="ui blue">Settings</span> and <span class="ui blue">How to</span></td><td>On the right. Settings is for the manager.</td></tr>
           </tbody></table>
           <div class="g-box rules"><b>Three golden rules</b>
             <ol>
@@ -1253,6 +1334,12 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           </ol>
           <div class="g-box tip">If Voucher Desk asks which deal it is, pick it from the <b>Deal</b> list and press <span class="ui">Accepted, log it</span>. It only asks the first time.</div>
           <div class="g-box tip">To check a table, type its number in <b>Find a table or code</b>, above tonight's list.</div>
+          <h3>At the end of the night</h3>
+          <ol class="g-steps">
+            <li><div>On the <span class="ui pink">Itison</span> page, look at the box <b>To put through the till</b>.</div></li>
+            <li><div>Ring exactly those onto one bill as <b>itison</b>, and cash it off.</div></li>
+            <li><div>Press <span class="ui pink">Done: put through the till</span> twice.</div></li>
+          </ol>
         </div></section>
 
         <section class="panel" id="g-problems"><div class="panel-body">
@@ -1294,22 +1381,11 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <p>How to add a batch is under <a href="#g-settings">For the manager</a>.</p>
         </div></section>
 
-        <section class="panel" id="g-end"><div class="panel-body">
-          <h2>End of the night</h2>
-          <h3>The till</h3>
-          <ol class="g-steps">
-            <li><div>On the <span class="ui pink">Itison</span> page, look at the box <b>To put through the till</b>.</div></li>
-            <li><div>Ring exactly those onto one bill as <b>itison</b>, and cash it off.</div></li>
-            <li><div>Press <span class="ui pink">Done: put through the till</span> twice.</div></li>
-          </ol>
-          <p>The itison check is now part of <a href="#g-cashup">Cashing up</a>.</p>
-        </div></section>
-
         <section class="panel" id="g-cashup"><div class="panel-body">
           <h2>Cashing up</h2>
           <p>Do this in the office, with the 5pm and final Maitre'D readings, the six card machine slips and the tips counted. The Excel sheets stay exactly as they are. Voucher Desk only does the sums and types the numbers in for you.</p>
           <ol class="g-steps">
-            <li><div>Click <span class="ui">Cash-up</span> at the top. Check <b>Night</b> is tonight and choose your name.</div></li>
+            <li><div>Click <span class="ui blue">Cash-up</span> at the top. Check <b>Night</b> is tonight and choose your name.</div></li>
             <li><div><b>1 Photos.</b> Point any phone's camera at the QR code on the left. Tap the link.</div></li>
             <li><div>Lay the final reading and all 6 card machine slips side by side. Take one photo of them all. Fill the photo with the paper. Hold the phone straight over it. If it's dark, turn the flash on.<small>If the phone says <b>Take this one again</b>, do that. If it says it again, take two photos: the reading and 3 slips, then the other 3.</small></div></li>
             <li><div>Take one more photo: the 5pm reading.<small>Only its <b>TIPS DUE</b> is used, for Card tips at 5pm.</small></div></li>
@@ -1333,7 +1409,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
 
         <section class="panel" id="g-trends"><div class="panel-body">
           <h2>Trends</h2>
-          <p>Click <span class="ui">Trends</span> at the top to see how we're doing.</p>
+          <p>Click <span class="ui blue">Trends</span> at the top to see how we're doing.</p>
           <ol class="g-steps">
             <li><div>The top box says it in words: takings, covers, the best night.</div></li>
             <li><div>Pick what to see in <b>Show</b>. Pick <b>Night</b>, <b>Week</b> or <b>Month</b>, and how far back.</div></li>
@@ -1345,10 +1421,11 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
 
         <section class="panel" id="g-history"><div class="panel-body">
           <h2>History</h2>
-          <p>Click <span class="ui">History</span> at the top. There are two buttons at the top of the page:</p>
+          <p>Click <span class="ui blue">History</span> at the top. There are three buttons at the top of the page:</p>
           <table class="g-table"><tbody>
             <tr><td><span class="ui pink">Itison vouchers</span></td><td>Every itison voucher we took, and the itison checks. To check past nights against itison, choose the dates and press <span class="ui">Check with itison</span>.</td></tr>
             <tr><td><span class="ui purple">Gift vouchers</span></td><td>Every gift voucher we sold. Search by code, name or note. Click one to see its details.</td></tr>
+            <tr><td><span class="ui blue">Cash-ups</span></td><td>Every cash-up on this laptop. Click one to open it.</td></tr>
           </tbody></table>
           <div class="g-box tip"><span class="ui">Download CSV</span> saves the list for Excel.</div>
         </div></section>
@@ -1379,7 +1456,12 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           </ol>
           <p>When the top right says <b>● Synced</b>, all the laptops share one record, saved online too.</p>
           <h3>Backup</h3>
-          <p>Click <b>Backup</b>. Press <span class="ui">Download backup</span> once a week and keep the file safe.</p>
+          <ol class="g-steps">
+            <li><div>The first time: click <b>Backup</b>. Under <b>Cash-ups in the backup</b>, set a <b>Backup password</b>. Write it down somewhere safe.<small>The cash-ups in the file are locked with it. Without it, nobody can open them.</small></div></li>
+            <li><div>Once a week, press <span class="ui">Download backup</span> and keep the file safe.</div></li>
+          </ol>
+          <h3>A card machine was swapped</h3>
+          <p>Click <b>Cash-up</b>. Under <b>Card machines</b>, type the new machine's <b>TID</b> from the top of its slip.</p>
         </div></section>
 
         <section class="panel" id="g-help"><div class="panel-body">
@@ -1486,7 +1568,11 @@ function countTo(el, to, fmt = String){
   el._raf = requestAnimationFrame(step);
 }
 const norm = c => String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-const money = n => '£' + (Math.round((+n||0)*100)/100).toFixed(2).replace(/\.00$/,'');
+// One money style everywhere: £1,234.56, a minus sign in front, pence left off whole amounts (money) or always shown
+// (moneyP, for takings, so a column of them lines up).
+const gbp = (n, pence) => { const v = Math.round((+n || 0) * 100) / 100, a = Math.abs(v);
+  return (v < 0 ? '−' : '') + '£' + a.toLocaleString('en-GB', { minimumFractionDigits: pence || a % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+const money = n => gbp(n), moneyP = n => gbp(n, true);
 const pad = n => String(n).padStart(2,'0');
 function nightOf(ts){ const d = new Date(ts - DAY_START_HOUR*3600e3); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 const tonight = () => nightOf(Date.now());
@@ -1521,16 +1607,23 @@ function placeSwitch(){   // moves the History switch's sliding pill under the c
 }
 if (document.fonts) document.fonts.ready.then(placeSwitch);
 addEventListener('resize', placeSwitch);
+// History's three views: each has its own box, rows, page colour and line under the heading.
+const HVIEWS = {
+  itison: { box: 'histItison', body: 'hBody', page: 'tonight', sub: 'Every itison voucher logged. Download it to open in Excel.' },
+  gifts: { box: 'histGifts', body: 'gBody', page: 'gifts', sub: 'Every gift voucher we have sold. Click one to look it up.' },
+  cashups: { box: 'histCash', body: 'cuBody', page: 'history', sub: 'Every cash-up on this laptop. Click one to open it.' },
+};
 function showHistView(v){
   const was = histView;
-  histView = v === 'gifts' ? 'gifts' : 'itison';
+  histView = HVIEWS[v] ? v : 'itison';
   document.querySelectorAll('[data-hview]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.hview === histView)));
   placeSwitch();
-  $('histItison').hidden = histView !== 'itison'; $('histGifts').hidden = histView !== 'gifts';
-  if (was !== histView) fadeIn($(histView === 'gifts' ? 'gBody' : 'hBody'), 'soft-in');
-  $('histSub').textContent = histView === 'gifts' ? 'Every gift voucher we have sold. Click one to look it up.' : 'Every itison voucher logged. Download it to open in Excel.';
-  if (!$('tab-history').hidden) document.body.dataset.page = histView === 'gifts' ? 'gifts' : 'tonight';
+  for (const [k, x] of Object.entries(HVIEWS)) $(x.box).hidden = k !== histView;
+  if (was !== histView) fadeIn($(HVIEWS[histView].body), 'soft-in');
+  $('histSub').textContent = HVIEWS[histView].sub;
+  if (!$('tab-history').hidden) document.body.dataset.page = HVIEWS[histView].page;
   if (histView === 'gifts') renderGiftHistory();
+  if (histView === 'cashups') renderCuPast();
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-hview]'); if (!b || b.dataset.hview === histView) return;
@@ -1543,7 +1636,7 @@ function showTab(t){
   if (!TABS.includes(t)) t = 'tonight';
   if (tabOn && tabOn !== t) fadeIn($('tab-' + t));
   tabOn = t;
-  document.body.dataset.page = t === 'history' ? (histView === 'gifts' ? 'gifts' : 'tonight') : t;   // History takes the colour of what it shows
+  document.body.dataset.page = t === 'history' ? HVIEWS[histView].page : t;   // History takes the colour of what it shows
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   TABS.forEach(x => $('tab-'+x).hidden = x !== t);
   if (t === 'history') { showHistView(histView); renderHistory(); }
@@ -1634,7 +1727,7 @@ function openItison(){
 }
 function setStage(b){
   $('stageA').hidden = b; $('stageB').hidden = !b;
-  const s = $('stepper').children; s[0].classList.toggle('on', !b); s[1].classList.toggle('on', b);
+  const s = $('stepper').children; s[0].classList.toggle('on', !b); s[0].classList.toggle('done', b); s[0].querySelector('i').innerHTML = b ? icon('check') : '1'; s[1].classList.toggle('on', b);
   requestAnimationFrame(fitLeft);
 }
 $('addForm').addEventListener('submit', async e => {
@@ -2189,8 +2282,9 @@ function cuCalc(f){
   const missing = CU_NEEDED.filter(k => v(k) == null).concat(CU_PDQ.every(k => v(k) == null) ? ['pdq'] : []);
   return { v, gross, pdqTotal, expected, sheet, over: sheet == null ? null : -sheet, pmCard, tips, covers: v('covers'), avg: v('covers') ? gross / v('covers') : null, missing };
 }
-const overText = o => o == null ? '–' : o === 0 ? 'Spot on' : money(Math.abs(o)) + (o > 0 ? ' over' : ' under');
-const overCls = o => o == null ? 'mute' : Math.abs(o) < 5 ? 'good' : Math.abs(o) < 20 ? 'warnc' : 'badc';
+const overText = o => o == null ? '–' : o === 0 ? 'Spot on' : moneyP(Math.abs(o)) + (o > 0 ? ' over' : ' under');
+const overCls = (o, nights = 1) => o == null ? 'mute' : Math.abs(o) < 5 * nights ? 'good' : Math.abs(o) < 20 * nights ? 'warnc' : 'badc';
+const OV_COLOUR = { good: 'var(--ok)', warnc: 'var(--warn)', badc: 'var(--bad)', mute: 'var(--ink-3)' };
 
 /* ---------- Cash-up: photos from a phone, read by Claude ----------
    The Cash-up page shows a QR code (/api/pair). Any phone that scans it opens photo.html and can send photos for 12 hours;
@@ -2221,7 +2315,17 @@ function cuMerge(r){
 
 /* What Claude read from a photo sent from the phone page (photo.html → /api/photo): the numbers as printed, next to their names.
    Nothing is thrown away here: the reading's own sums only decide which ones get a "check" mark. */
-const CU_SLIP_PDQ = { 997: 'pdq1', 610: 'pdq2', 611: 'pdq3', 612: 'pdq4', 613: 'pdq5', 614: 'pdq6' };
+// Which card machine a slip is from, by the TID printed on it. The usual machines are told apart by the last 3 digits
+// of their TID (…611 is PDQ 3). If one is swapped, Settings → Cash-up holds its new TID (settings.cuTids, PDQ 1–6).
+const CU_PDQ_ENDS = ['997', '610', '611', '612', '613', '614'];
+const cuTids = () => CU_PDQ_ENDS.map((d, i) => String((state.settings.cuTids || [])[i] || '').replace(/\D/g, '') || d);
+function cuSlipBox(tid){
+  const t = String(tid || '').replace(/\D/g, ''); if (!t) return null;
+  const ids = cuTids();
+  let i = ids.findIndex(x => x.length > 3 && x === t);   // a whole TID typed in Settings
+  if (i < 0) { const hit = ids.map((x, j) => x.slice(-3) === t.slice(-3) ? j : -1).filter(j => j >= 0); if (hit.length === 1) i = hit[0]; }
+  return i < 0 ? null : 'pdq' + (i + 1);
+}
 function cuFromClaude(read){
   const out = { found: [], problems: [], unknown: [], info: [], refunds: {} };
   const ok = v => v != null && isFinite(v);
@@ -2232,9 +2336,8 @@ function cuFromClaude(read){
   const reading = read.reading || null;
   const seen = {};
   slips.forEach(sl => {
-    // Machines are told apart by the last 3 digits of the TID printed on the slip (…611 is PDQ 3).
-    const end = String(sl.tid || '').replace(/\D/g, '').slice(-3), f = CU_SLIP_PDQ[end];
-    if (!ok(sl.sale)) return f && slips.some(o => o !== sl && ok(o.sale) && CU_SLIP_PDQ[String(o.tid || '').replace(/\D/g, '').slice(-3)] === f) ? null   // the other report on the strip was read
+    const f = cuSlipBox(sl.tid);
+    if (!ok(sl.sale)) return f && slips.some(o => o !== sl && ok(o.sale) && cuSlipBox(o.tid) === f) ? null   // the other report on the strip was read
       : out.problems.push("Couldn't read the sales on a card slip. Type it by hand.");
     if (!f) return out.unknown.push({ label: 'Card slip' + (!sl.tid ? ' (no TID read)' : /^\d+$/.test(sl.tid) ? ' TID ' + sl.tid : ' ' + sl.tid), v: sl.sale });
     if (f in seen) {   // each machine's strip has an X REPORT and an End of day receipt: they should say the same
@@ -2427,6 +2530,7 @@ document.addEventListener('change', e => { const id = e.target.dataset && e.targ
 function renderCashup(){
   if (!cuOn) cuOn = tonight();
   $('cuNight').value = cuOn;
+  renderCuBackupNote();
   const put = (box, group) => $(box).innerHTML = CU_FIELDS.filter(f => f[2] === group).map(cuLineHTML).join('');
   put('cuReport', 'report'); put('cuMore', 'more'); put('cuPdq', 'pdq');
   $('cuPdq').insertAdjacentHTML('beforeend', `<div class="cu-line total"><span>Card machines</span><span id="cuPdqTotal">–</span></div>`);
@@ -2454,17 +2558,16 @@ function cuGapHint(c, gap, slips){
 }
 function renderCuSide(){
   const r = cuRec(cuOn), c = cuCalc(r.f);
-  $('cuStatus').textContent = r.saved ? (r.at > r.saved ? 'Changed since it was saved' : 'Saved ' + niceNight(nightOf(r.saved)) + ' ' + timeOf(r.saved)) : r.at ? 'Not saved yet' : niceNight(cuOn);
   $('cuPmCard').textContent = c.pmCard == null ? '–' : money(c.pmCard);
   $('cuPdqTotal').textContent = c.pdqTotal ? money(c.pdqTotal) : '–';
   const kpi = (label, val, sub, cls = '') => `<div class="kpi ${cls}"><div class="kpi-label">${label}</div><div class="kpi-val num${val === '–' ? ' mute' : ''}">${val}</div><div class="kpi-sub">${sub}</div></div>`;
   const has = c.v('foodNet') != null || c.v('drinksNet') != null;
   const oc = overCls(c.over);
   $('cuTotals').innerHTML =
-    kpi('Gross takings', has ? money(c.gross) : '–', c.avg ? `${money(c.avg)} a head · ${c.covers} covers` : 'Food and drinks, with VAT') +
-    kpi('Cash the till expects', has ? money(c.expected) : '–', c.v('cash') == null ? 'WS1 daily sub total' : `Counted ${money(c.v('cash'))}`) +
-    kpi('Overs / unders', c.over == null ? '–' : c.over === 0 ? 'Spot on' : `${money(Math.abs(c.over))}<small>${c.over > 0 ? 'over' : 'under'}</small>`, c.sheet == null ? 'Once the cash is typed' : `${signed(c.sheet)} on the sheet`, oc === 'good' ? 'good' : oc === 'warnc' ? 'attn' : oc === 'badc' ? 'badc' : '') +
-    kpi('Tips today', c.tips ? money(c.tips) : '–', 'Cash and card');
+    kpi('Gross takings', has ? moneyP(c.gross) : '–', c.avg ? `${moneyP(c.avg)} a head · ${c.covers} covers` : 'Food and drinks, with VAT') +
+    kpi('Cash the till expects', has ? moneyP(c.expected) : '–', c.v('cash') == null ? 'WS1 daily sub total' : `Counted ${moneyP(c.v('cash'))}`) +
+    kpi('Overs / unders', c.over == null ? '–' : c.over === 0 ? 'Spot on' : `${moneyP(Math.abs(c.over))}<small>${c.over > 0 ? 'over' : 'under'}</small>`, c.sheet == null ? 'Once the cash is typed' : `${signed(c.sheet)} on the sheet`, oc === 'good' ? 'good' : oc === 'warnc' ? 'attn' : oc === 'badc' ? 'badc' : '') +
+    kpi('Tips today', c.tips ? moneyP(c.tips) : '–', 'Cash and card');
 
   const out = [];
   if (c.missing.length) out.push(resultHTML('warn', 'Still to fill in', esc(c.missing.map(k => k === 'pdq' ? 'the card machines' : CU_LABEL[k]).join(', ')) + '.'));
@@ -2516,12 +2619,13 @@ function renderCuSide(){
     out.push(a < 5 ? resultHTML('ok', a === 0 ? 'Cash is spot on' : `Cash is ${overText(c.over)}`, 'Within £5.')
       : resultHTML(a < 20 ? 'warn' : 'bad', `Cash is ${overText(c.over)}`, 'Check the slips and the report lines above before counting again.'));
   }
+  if (!Object.values(r.f).some(x => cuNum(x) != null)) out.length = 0;   // nothing in yet: no warnings, just the line below
   // Anything to look at is shown in full; what's fine folds into one line that opens to show what was checked.
   const oks = out.filter(h => h.includes('result ok')), todo = out.filter(h => !h.includes('result ok')), n = todo.length;
   $('cuCheckCount').textContent = n ? n + ' ' + plural(n, 'thing') : out.length ? 'All clear' : '';
   const wasOpen = !!document.querySelector('#cuChecks .cu-oks[open]');
   $('cuChecks').innerHTML = todo.join('') + (oks.length ? `<details class="cu-oks"${wasOpen ? ' open' : ''}><summary><div class="result-ic" style="background:var(--ok-soft);color:var(--ok)">${icon('check')}</div><b>${oks.length === 1 ? '1 check is fine' : `${oks.length} checks are fine`}</b><span class="more"></span></summary>${oks.join('')}</details>` : '')
-    || '<div class="panel-body"><p class="help" style="margin:0">Checks show here as the numbers come in.</p></div>';
+    || '<div class="panel-body"><p class="help" style="margin:0">The checks show up here once the photos are in.</p></div>';
   const lines = CU_FIELDS.filter(f => ['report','pdq','more'].includes(f[2])), filled = lines.filter(f => cuNum(r.f[f[0]]) != null).length;
   $('cuAllSub').textContent = `${filled} of ${lines.length} filled` + (cuDoubt.size ? ` · ${cuDoubt.size} to check` : '');
   cuSteps();
@@ -2532,16 +2636,21 @@ function renderCuSide(){
 const cuCell = x => { const n = cuNum(x); return n == null ? '' : String(n); };
 const cuSheetCell = (f, k) => { const n = cuSheet(f, k); return n == null ? '' : String(n); };
 function cuTipsRow(f){ const c = cuCalc(f); return [f.amCash, f.pmCash, f.amCard, c.pmCard].map(cuCell); }
-function renderCuPast(){
-  const nights = Object.keys(cu.nights).sort().reverse();
+function renderCuPast(){   // History → Cash-ups
+  const from = $('cuhFrom').value, to = $('cuhTo').value, q = $('cuhSearch').value.trim().toLowerCase();
+  const all = Object.keys(cu.nights).sort().reverse();
+  const nights = all.filter(n => (!from || n >= from) && (!to || n <= to) && (!q || `${cu.nights[n].by || ''} ${niceNight(n)}`.toLowerCase().includes(q)));
+  let gross = 0;
   $('cuBody').innerHTML = nights.map(n => {
-    const r = cu.nights[n], c = cuCalc(r.f);
-    return `<tr data-cunight="${n}" class="${n === cuOn ? 'on' : ''}"><td>${niceNight(n)}</td><td class="r">${money(c.gross)}</td><td class="r">${money(c.pdqTotal)}</td><td class="r">${c.v('cash') == null ? '–' : money(c.v('cash'))}</td>
-      <td class="r ${c.over == null ? '' : Math.abs(c.over) < 5 ? 'yes' : 'no'}">${overText(c.over)}</td><td class="r">${money(c.tips)}</td><td class="r">${c.covers ?? '–'}</td><td>${esc(r.by || '–')}</td>
+    const r = cu.nights[n], c = cuCalc(r.f); gross += c.gross || 0;
+    return `<tr data-cunight="${n}"><td>${niceNight(n)}</td><td class="r num">${moneyP(c.gross)}</td><td class="r num">${moneyP(c.pdqTotal)}</td><td class="r num">${c.v('cash') == null ? '–' : moneyP(c.v('cash'))}</td>
+      <td class="r num ov-${overCls(c.over)}">${overText(c.over)}</td><td class="r num">${moneyP(c.tips)}</td><td class="r num">${c.covers ?? '–'}</td><td>${esc(r.by || '–')}</td>
       <td>${r.saved && r.at <= r.saved ? '<span class="pill ok">Saved</span>' : '<span class="pill mute">Not saved</span>'}</td></tr>`;
-  }).join('') || '<tr><td colspan="9" class="help">No cash-ups yet.</td></tr>';
-  $('cuSummary').textContent = nights.length ? `${nights.length} ${plural(nights.length, 'night')} on this laptop` : '';
+  }).join('') || `<tr><td colspan="9" class="help">${all.length ? 'No cash-ups match.' : 'No cash-ups on this laptop yet.'}</td></tr>`;
+  $('cuSummary').textContent = nights.length ? `${nights.length} ${plural(nights.length, 'night')} on this laptop` + (nights.length < all.length ? ` (of ${all.length})` : '') : '';
+  $('cuHistTotal').textContent = nights.length ? moneyP(gross) + ' gross' : '';
 }
+['cuhFrom', 'cuhTo', 'cuhSearch'].forEach(id => $(id).addEventListener('input', renderCuPast));
 document.addEventListener('input', e => {
   const id = e.target.dataset && e.target.dataset.cu; if (!id) return;
   const r = cu.nights[cuOn] = cuRec(cuOn);
@@ -2552,7 +2661,8 @@ document.addEventListener('input', e => {
 $('cuBy').addEventListener('change', () => { const r = cu.nights[cuOn] = cuRec(cuOn); r.by = $('cuBy').value; pref('lastStaff', r.by); cuStore(); renderCuPast(); });
 const cuForget = () => { cuRead = null; cuDoubt = new Set(); cuOpenStep = null; };   // what the photos found belongs to the night on screen
 $('cuNight').addEventListener('change', () => { if ($('cuNight').value) { cuOn = $('cuNight').value; cuForget(); renderCashup(); } });
-$('cuBody').addEventListener('click', e => { const tr = e.target.closest('[data-cunight]'); if (tr) { cuOn = tr.dataset.cunight; cuForget(); renderCashup(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+$('cuBody').addEventListener('click', e => { const tr = e.target.closest('[data-cunight]'); if (tr) { cuOn = tr.dataset.cunight; cuForget(); history.replaceState(null, '', '#cashup'); showTab('cashup'); } });
+$('cuAllBtn').addEventListener('click', () => { histView = 'cashups'; history.replaceState(null, '', '#history'); showTab('history'); });
 function cuDoSave(){
   const r = cu.nights[cuOn] = cuRec(cuOn), c = cuCalc(r.f);
   if (!Object.values(r.f).some(x => cuNum(x) != null)) { toast('Nothing typed for this night yet.', 'warn'); return null; }
@@ -2687,7 +2797,7 @@ function historyRows(){
 function renderHistory(){
   const rows = historyRows();
   const tick = ts => ts ? `<span class="yes" title="${timeOf(ts)}">${icon('check')}</span>` : `<span class="no" title="Not done">${icon('x')}</span>`;
-  $('hBody').innerHTML = rows.map(v => `<tr><td>${niceNight(v.night)}</td><td class="num">${timeOf(v.at)}</td><td class="mono">${esc(v.code)}</td><td class="mono">${esc(v.pin||'–')}</td><td>${esc(v.table)}</td><td class="wrap">${esc(v.deal)}</td><td class="r num">${money(v.value)}</td><td>${esc(v.staff)}</td>${v.status==='rejected' ? '<td class="c" colspan="3"><span class="pill bad">Rejected by itison</span></td>' : `<td class="c">${tick(v.steps.itison)}</td><td class="c">${tick(v.steps.till)}</td><td class="c">${tick(v.steps.receipt)}</td>`}<td class="r nowrap"><button type="button" class="icon-btn" data-edit="${v.id}" aria-label="Edit ${esc(v.code)}" title="Edit">${icon('edit')}</button><button type="button" class="icon-btn" data-del="${v.id}" aria-label="Remove ${esc(v.code)}" title="Remove">${icon('trash')}</button></td></tr>`).join('')
+  $('hBody').innerHTML = rows.map(v => `<tr><td>${niceNight(v.night)}</td><td class="num">${timeOf(v.at)}</td><td class="mono">${esc(v.code)}</td><td class="mono">${esc(v.pin||'–')}</td><td>${esc(v.table)}</td><td class="ell" title="${esc(v.deal)}">${esc(v.deal)}</td><td class="r num">${money(v.value)}</td><td>${esc(v.staff)}</td>${v.status==='rejected' ? '<td class="c" colspan="3"><span class="pill bad">Rejected by itison</span></td>' : `<td class="c">${tick(v.steps.itison)}</td><td class="c">${tick(v.steps.till)}</td><td class="c">${tick(v.steps.receipt)}</td>`}<td class="r nowrap"><button type="button" class="icon-btn" data-edit="${v.id}" aria-label="Edit ${esc(v.code)}" title="Edit">${icon('edit')}</button><button type="button" class="icon-btn" data-del="${v.id}" aria-label="Remove ${esc(v.code)}" title="Remove">${icon('trash')}</button></td></tr>`).join('')
     || `<tr><td colspan="12"><div class="empty"><strong>No vouchers match</strong><p>Try a wider date range or a different search.</p></div></td></tr>`;
   const acc = rows.filter(v => v.status !== 'rejected'); const nRej = rows.length - acc.length;
   $('hSummary').textContent = `${acc.length} ${plural(acc.length,'voucher')}` + (nRej ? ` · ${nRej} rejected` : '');
@@ -2830,13 +2940,13 @@ function trColumns(box, o){
                  : `M${x},${top}V${bot - r}Q${x},${bot} ${x + r},${bot}H${x + bw - r}Q${x + bw},${bot} ${x + bw},${bot - r}V${top}Z`;
     svgEl('path', { d, fill: color }, svg);
   };
-  const colour = (se, v) => typeof se.color === 'function' ? se.color(v) : se.color;
+  const colour = (se, v, i) => typeof se.color === 'function' ? se.color(v, i) : se.color;
   o.cats.forEach((_, i) => {
     const x0 = L + band * (i + .5) - (o.stacked ? bw : groups * bw + (groups - 1) * 2) / 2;
     if (o.stacked) {
       let acc = 0; const parts = o.series.map(se => Math.max(0, se.vals[i] || 0)), last = parts.map(v => v > 0).lastIndexOf(true);
       parts.forEach((v, k) => { if (!v) return; const gapPx = k < last ? 2 * (hi - lo) / (H - T - B) : 0; bar(x0, acc, acc + v - gapPx, colour(o.series[k], v), k === last); acc += v; });
-    } else o.series.forEach((se, k) => { const v = se.vals[i]; if (v) bar(x0 + k * (bw + 2), 0, v, colour(se, v), true); });
+    } else o.series.forEach((se, k) => { const v = se.vals[i]; if (v) bar(x0 + k * (bw + 2), 0, v, colour(se, v, i), true); });
   });
   if (o.labelMax && !o.stacked) {   // one direct label: the highest value
     const v = o.series[0].vals, i = v.reduce((m, x, j) => (x ?? -Infinity) > (v[m] ?? -Infinity) ? j : m, 0);
@@ -2847,7 +2957,7 @@ function trColumns(box, o){
     const hit = svgEl('rect', { class: 'tr-hit', x: L + band * i, y: 0, width: band, height: H - B, tabindex: n <= 60 ? 0 : -1, 'aria-label': `${o.titles[i]}: ` + o.series.map(se => `${se.name} ${trFmt(o.kind, se.vals[i])}`).join(', ') }, svg);
     const on = () => {
       hl.setAttribute('x', L + band * i); hl.style.opacity = 1;
-      tip.show(L + band * (i + .5), o.titles[i], o.series.map(se => [colour(se, se.vals[i] || 1), trFmt(o.kind, se.vals[i]), se.name]), o.notes ? o.notes(i) : []);
+      tip.show(L + band * (i + .5), o.titles[i], o.series.map(se => [colour(se, se.vals[i] || 1, i), trFmt(o.kind, se.vals[i]), se.name]), o.notes ? o.notes(i) : []);
     };
     const off = () => { hl.style.opacity = 0; tip.hide(); };
     hit.addEventListener('pointerenter', on); hit.addEventListener('focus', on);
@@ -2969,10 +3079,12 @@ function renderTrendsDeep(v, m){
       + `<div class="tr-paylist">${pay.map(x => `<div><i style="background:${x.color}"></i><span>${esc(x.name)}</span><b>${trFmt('money', x.v)}</b><span>${trPct(x.v / payT)}</span></div>`).join('')}</div>`;
   }
   // Overs and unders
+  // Coloured like Cash-up and History: within £5 a night green, up to £20 a night amber, more red. Up is over, down is under.
   const ov = v.periods.map(x => trAgg('over', v.rows(x.ns)));
+  const ovN = v.periods.map(x => v.rows(x.ns).filter(r => r.over != null).length || 1);
   trColumns($('trOver'), { cats, titles, kind: 'money', height: 220, empty: 'No cash counted in this range yet.',
-    series: [{ name: 'Over or under', color: x => x < 0 ? 'var(--c-neg)' : 'var(--c1)', vals: ov }] });
-  $('trOverKey').innerHTML = ov.some(x => x) ? trKeyHTML([['var(--c1)', 'Over'], ['var(--c-neg)', 'Under']]) : '';
+    series: [{ name: 'Over (up) or under (down)', color: (x, i) => OV_COLOUR[overCls(x, ovN[i])], vals: ov }] });
+  $('trOverKey').innerHTML = ov.some(x => x) ? trKeyHTML([[OV_COLOUR.good, 'Within £5 a night'], [OV_COLOUR.warnc, 'Up to £20 a night'], [OV_COLOUR.badc, 'More']]) : '';
   // itison by deal
   const deals = {}; live().filter(x => v.nights.includes(x.night)).forEach(x => { deals[x.deal || '?'] = (deals[x.deal || '?'] || 0) + 1; });
   const dRows = Object.entries(deals).sort((a, b) => b[1] - a[1]), dMax = dRows.length ? dRows[0][1] : 0;
@@ -3030,7 +3142,7 @@ function renderSettings(){
   if (document.activeElement !== $('sisterName')) $('sisterName').value = state.settings.sisterName;
   if (document.activeElement !== $('sisterLinks')) $('sisterLinks').value = state.settings.itisonSisterExports.join('\n');
   renderLinksNote();
-  $('backupInfo').textContent = `${live().length} ${plural(live().length,'voucher')} saved on this device. ` + (state.lastBackup ? `Last backup ${new Date(state.lastBackup).toLocaleDateString('en-GB')}.` : 'Never backed up.') + ' Download a backup weekly in case the browser gets cleared.';
+  renderBackup();
 }
 function renderLinksNote(){
   const note = (all, id) => { const ok = all.filter(u => EXPORT_RE.test(u)).length, bad = all.length - ok;
@@ -3091,7 +3203,86 @@ $('addDeal').addEventListener('click', () => { state.settings.deals.push({name:'
 function addStaff(){ const n = $('newStaff').value.trim(); if (!n) return; if (state.settings.staff.includes(n)) { toast(`${n} is already on the team.`, 'warn'); return; } state.settings.staff.push(n); $('newStaff').value=''; save(); renderSettings(); fillSelects(); }
 $('addStaff').addEventListener('click', addStaff);
 $('newStaff').addEventListener('keydown', e => { if (e.key==='Enter') { e.preventDefault(); addStaff(); } });
-$('backupBtn').addEventListener('click', () => { state.lastBackup = Date.now(); save(); download(`voucher-desk-backup-${tonight()}.json`, JSON.stringify(state,null,1), 'application/json'); renderSettings(); toast('Backup downloaded.'); });
+/* ---------- backup ----------
+   Cash-ups are only on this laptop (never synced), so they go in the backup file too, but locked: AES-GCM with a key
+   made from the backup password (PBKDF2-SHA256, 310,000 rounds). The password is never stored. Only the key made
+   from it is, in its own key `voucherDesk.backupKey` (never synced, never in the backup), so this laptop can lock
+   each backup without asking. Anyone with just the file can't read the takings. */
+const BK_KEY = 'voucherDesk.backupKey', BK_ITER = 310000;
+const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function bkLoad(){ try { const d = JSON.parse(localStorage.getItem(BK_KEY)); if (d && d.salt && d.key) return d; } catch(e){} return null; }
+async function bkDerive(pass, salt, iter){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+}
+async function bkSetPassword(pass){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), key = await bkDerive(pass, salt, BK_ITER);
+  localStorage.setItem(BK_KEY, JSON.stringify({ salt: toB64(salt), key: toB64(new Uint8Array(await crypto.subtle.exportKey('raw', key))), iter: BK_ITER, at: Date.now() }));
+}
+async function bkLock(obj){
+  const d = bkLoad(); if (!d) return null;
+  const key = await crypto.subtle.importKey('raw', fromB64(d.key), 'AES-GCM', false, ['encrypt']), iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+  return { kind: 'voucher-desk-locked', v: 1, kdf: 'PBKDF2-SHA256', iter: d.iter, salt: d.salt, cipher: 'AES-GCM', iv: toB64(iv), data: toB64(data) };
+}
+async function bkUnlock(lock, pass){   // no pass: try this laptop's own key (works when the backup was made with it)
+  try {
+    let key;
+    if (pass == null) { const d = bkLoad(); if (!d || d.salt !== lock.salt) return null; key = await crypto.subtle.importKey('raw', fromB64(d.key), 'AES-GCM', false, ['decrypt']); }
+    else key = await bkDerive(pass, fromB64(lock.salt), lock.iter || BK_ITER);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(lock.iv) }, key, fromB64(lock.data))));
+  } catch(e){ return null; }
+}
+// A backup's cash-ups: add nights this laptop hasn't got; for one it has, keep whichever was changed last.
+function cuMergeIn(nights){
+  let n = 0;
+  for (const [k, r] of Object.entries(nights || {})) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(k) || !r || typeof r.f !== 'object') continue;
+    const mine = cu.nights[k];
+    if (!mine || (r.at || 0) > (mine.at || 0)) { cu.nights[k] = r; n++; }
+  }
+  if (n) { cuStore(); if (tabOn === 'cashup') renderCashup(); if (tabOn === 'trends') renderTrends(); if (tabOn === 'history') renderHistory(); }
+  return n;
+}
+let bkPending = null;   // a restored backup's cash-ups, locked with another password, waiting for it
+function renderBackup(){
+  const nCu = Object.keys(cu.nights).length, d = bkLoad();
+  $('backupInfo').textContent = `On this laptop: ${live().length} ${plural(live().length,'voucher')}, ${state.gifts.length} gift ${plural(state.gifts.length,'voucher')} and ${nCu} ${plural(nCu,'cash-up')}. `
+    + (state.lastBackup ? `Last backup ${dateText(state.lastBackup)}.` : 'Never backed up.') + ' Download a backup every week in case the browser gets cleared.';
+  $('bkPill').textContent = d ? 'On' : 'Off'; $('bkPill').className = 'pill ' + (d ? 'ok' : 'mute');
+  $('bkText').innerHTML = d
+    ? `Every backup includes this laptop's cash-ups, locked with the backup password (set ${dateText(d.at)}). Without the password, nobody can open them, even with the file.`
+    : `Cash-ups are kept only on this laptop. Set a backup password and they go in the backup file too, locked so only someone with the password can open them.`;
+  $('bkChange').hidden = !d || !$('bkSetBox').hidden;
+  if (!d) $('bkSetBox').hidden = false;
+  $('bkSet').textContent = d ? 'Save new password' : 'Set password';
+  $('bkUnlockBox').hidden = !bkPending;
+  if (bkPending) $('bkUnlockText').textContent = "That backup's cash-ups are locked with a different password. Type it to restore them.";
+}
+$('bkChange').addEventListener('click', () => { $('bkSetBox').hidden = false; $('bkChange').hidden = true; $('bkPass1').focus(); });
+$('bkSet').addEventListener('click', async () => {
+  const a = $('bkPass1').value, b = $('bkPass2').value;
+  if (a.length < 8) { toast('The password needs at least 8 characters.', 'warn'); $('bkPass1').focus(); return; }
+  if (a !== b) { toast("The two passwords don't match.", 'warn'); $('bkPass2').focus(); return; }
+  const had = !!bkLoad();
+  try { await bkSetPassword(a); } catch(e){ toast("Couldn't set the password on this laptop.", 'bad'); return; }
+  $('bkPass1').value = $('bkPass2').value = ''; $('bkSetBox').hidden = true;
+  renderBackup(); renderCuBackupNote();
+  toast(had ? 'New backup password saved. Old backups still need the old one.' : 'Backup password set. Download a backup to include the cash-ups.');
+});
+$('backupBtn').addEventListener('click', async () => {
+  const nCu = Object.keys(cu.nights).length;
+  let lock = null;
+  if (nCu && bkLoad()) { try { lock = await bkLock(cu); } catch(e){ toast("Couldn't lock the cash-ups for the backup.", 'bad'); return; } }
+  state.lastBackup = Date.now(); save();
+  if (lock) { cu.backedUp = state.lastBackup; cuStore(); }
+  const file = { ...state }; if (lock) file.cashups = lock;
+  download(`voucher-desk-backup-${tonight()}.json`, JSON.stringify(file,null,1), 'application/json');
+  renderSettings(); renderCuBackupNote();
+  if (nCu && !lock) toast('Backup downloaded without the cash-ups. Set a backup password to include them.', 'warn');
+  else toast(lock ? `Backup downloaded, with ${nCu} ${plural(nCu,'cash-up')} locked.` : 'Backup downloaded.');
+});
 $('restoreFile').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
@@ -3108,11 +3299,36 @@ $('restoreFile').addEventListener('change', async e => {
       if (i < 0) { state.gifts.push(g); giftsAdded++; }
       else if ((g.uses||[]).length > (state.gifts[i].uses||[]).length || (g.cancelled && !state.gifts[i].cancelled)) state.gifts[i] = g;
     }
-    save(); render(); renderSettings(); renderGifts();
-    toast(`Restored ${added.length} ${plural(added.length,'voucher')}` + (giftsAdded ? ` and ${giftsAdded} gift ${plural(giftsAdded,'voucher')}.` : '.'));
+    save(); render(); renderGifts();
+    let msg = `Restored ${added.length} ${plural(added.length,'voucher')}` + (giftsAdded ? ` and ${giftsAdded} gift ${plural(giftsAdded,'voucher')}` : '');
+    if (data.cashups && data.cashups.data) {
+      const got = await bkUnlock(data.cashups);
+      if (got) { const n = cuMergeIn(got.nights); msg += `, and ${n} ${plural(n,'cash-up')}`; }
+      else { bkPending = data.cashups; msg += ". The cash-ups need that backup's password"; }
+    }
+    renderSettings(); toast(msg + '.', bkPending ? 'warn' : 'ok');
+    if (bkPending) $('bkUnlockPass').focus();
   } catch(err){ toast("That file isn't a Voucher Desk backup.", 'bad'); }
   e.target.value = '';
 });
+$('bkUnlockBtn').addEventListener('click', async () => {
+  if (!bkPending) return;
+  const btn = $('bkUnlockBtn'); btn.disabled = true;
+  const got = await bkUnlock(bkPending, $('bkUnlockPass').value);
+  btn.disabled = false;
+  if (!got) { toast("That password doesn't open these cash-ups.", 'bad'); $('bkUnlockPass').select(); return; }
+  const n = cuMergeIn(got.nights); bkPending = null; $('bkUnlockPass').value = '';
+  renderBackup(); toast(`Restored ${n} ${plural(n,'cash-up')}.`);
+});
+$('bkUnlockPass').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('bkUnlockBtn').click(); } });
+// Cash-up page: nudge when its cash-ups aren't in a recent backup (they're on this laptop only).
+function renderCuBackupNote(){
+  const n = Object.keys(cu.nights).length, d = bkLoad(), days = cu.backedUp ? Math.floor((Date.now() - cu.backedUp) / 864e5) : null;
+  const due = n > 0 && (!d || days == null || days >= 7);
+  $('cuBackupNote').hidden = !due;
+  if (due) $('cuBackupNote').querySelector('span').textContent = !d ? 'Cash-ups are only on this laptop. Set a backup password in Settings so they go in the backup, locked.'
+    : days == null ? "Tonight's cash-ups aren't in a backup yet. Download one in Settings." : `Cash-ups were last backed up ${days} days ago. Download a backup in Settings.`;
+}
 
 // One-off tidy: vouchers logged from the History check for past nights were left with Till and Receipt unticked,
 // so they all sat under "Needs finishing". Those nights are cashed up, so tick them. Safe to run again.
@@ -3797,7 +4013,32 @@ window.addEventListener('online', () => { if (sync) runSync(); });
 if (sync) { setSyncStatus('busy'); runSync(); } else renderSyncSettings();
 
 /* Settings sections: one at a time, picked from the menu on the left. */
+function renderCuSettings(){
+  const set = state.settings.cuTids || [];
+  if (!$('cuTidRows').contains(document.activeElement))
+    $('cuTidRows').innerHTML = CU_PDQ_ENDS.map((d, i) => `<div><label for="cuTid${i}">PDQ ${i + 1}${i === 0 ? ' <small>offline machine</small>' : ''}</label>
+      <input class="input num" id="cuTid${i}" data-tid="${i}" inputmode="numeric" autocomplete="off" value="${esc(set[i] || '')}" placeholder="TID ending ${d}"></div>`).join('');
+  const on = sync && sync.pass, r = cuPair && cuPair.reader;
+  $('cuSetPill').textContent = !on ? 'Off' : !cuPair ? 'Checking…' : r ? 'On' : 'Off';
+  $('cuSetPill').className = 'pill ' + (on && r ? 'ok' : 'mute');
+  $('cuSetReader').innerHTML = !on ? 'Photos come in through the shared log, so this laptop needs connecting first in <a href="#" data-goto="settings" data-sec="sync">Sync laptops</a>.'
+    : !cuPair ? 'Checking with Netlify…'
+    : r ? "Switched on. Staff scan the QR code on the Cash-up page and take the photos. Only the numbers come back. The photos aren't kept."
+    : "Not switched on yet. The manager adds a reading key (Anthropic or Google Gemini) in Netlify, once the owners agree to the photos being read there.";
+}
+document.addEventListener('change', e => {
+  const i = e.target.dataset && e.target.dataset.tid; if (i == null) return;
+  const v = e.target.value.replace(/\D/g, '');
+  if (v && v.length < 6) { toast('A TID is 8 numbers long. Check the slip.', 'warn'); e.target.select(); return; }
+  const set = CU_PDQ_ENDS.map((_, j) => (state.settings.cuTids || [])[j] || ''); set[+i] = v;
+  state.settings.cuTids = set;
+  const ends = cuTids().map(x => x.slice(-3));
+  save(); e.target.value = v;
+  if (new Set(ends).size < ends.length) toast(`PDQ ${+i + 1} saved, but two machines end in the same 3 numbers. Type every machine's whole TID.`, 'warn');
+  else toast(`PDQ ${+i + 1} saved.`);
+});
 function showSettingsSec(k){
+  if (k === 'cashup') { renderCuSettings(); if (sync && sync.pass) renderCuQr().then(renderCuSettings); }
   document.querySelectorAll('.set-nav button').forEach(b => b.setAttribute('aria-current', String(b.dataset.sec === k)));
   document.querySelectorAll('.set-sec').forEach(x => { const was = x.hidden; x.hidden = x.dataset.sec !== k; if (was && !x.hidden) fadeIn(x); });
 }
