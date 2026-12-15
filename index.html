@@ -19,6 +19,8 @@
   --ok:#0f7a55; --ok-soft:#e2f4ec; --warn:#9a5b00; --warn-soft:#fff2dc; --warn-line:#f0cf95;
   --bad:#c42b2b; --bad-soft:#fdeaea;
   --bar:#0e1116; --bar-ink:#f4f6f8; --bar-ink-2:#8c95a3; --bar-line:#232833;
+  /* chart colours (Trends): a validated categorical order, a neutral for "the period before", red for under */
+  --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#008a17; --c-before:#c5cad1; --c-neg:#ec4647;
   --sans:"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono:"Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --r-sm:8px; --r:12px; --h:44px;
@@ -31,7 +33,8 @@
   --accent:var(--blue); --accent-hover:#6680e8; --accent-ink:#ffffff; --accent-soft:#1a1f33;
   --ok:#42cf98; --ok-soft:#0f2a20; --warn:#f3b450; --warn-soft:#2b2110; --warn-line:#5a4318;
   --bad:#ff7b7b; --bad-soft:#341819;
-  --bar:#07080b; --bar-line:#1c2029; --shadow:none; color-scheme:dark}}
+  --bar:#07080b; --bar-line:#1c2029; --shadow:none; color-scheme:dark;
+  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c-before:#4a505a; --c-neg:#eb6263}}
 
 /* The Itison page is itison pink and Gift vouchers is purple, so the two can't be mixed up */
 /* text in the page colour: a lighter shade in dark mode so it stays easy to read */
@@ -251,8 +254,6 @@ dialog.edit .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:2
 .empty p{margin:0 auto;max-width:340px;font-size:14px}
 
 /* ---------- close out ---------- */
-.close-layout{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
-@media (max-width:1000px){.close-layout{grid-template-columns:minmax(0,1fr)}}
 .steps-guide{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .steps-guide li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;font-size:14px;color:var(--ink-2)}
 .steps-guide li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:13px;color:var(--ink)}
@@ -296,18 +297,45 @@ a.code-chip:hover{border-color:var(--accent,#2b59ff);color:var(--accent,#2b59ff)
 a.code-chip .ic{width:12px;height:12px}
 
 /* ---------- cash-up ---------- */
-.cu-top{margin-bottom:4px}
-.cu-sec{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
-.cu-sec h3{font-size:15px;font-weight:600;margin:0 0 14px;display:flex;align-items:center}
-.cu-sec > .help{margin-bottom:12px}
-.cu-step{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:600;margin-right:10px}
+.cu-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:18px}
+.cu-sec{border-top:1px solid var(--line)}
+.cu-sec-head{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:16px 20px;cursor:pointer}
+.cu-sec-head:hover{background:var(--surface-2)}
+.cu-sec-head:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.cu-sec-name{font-size:15px;font-weight:600;flex:1}
+.cu-sec-state{font-size:13px;color:var(--ink-3);white-space:nowrap}
+.cu-sec.done .cu-sec-state{color:var(--ok)}
+.cu-sec-body{display:none;padding:0 20px 20px}
+.cu-sec.open .cu-sec-body{display:block;animation:fadein .2s ease-out}
+.cu-sec-body > .help{margin-bottom:12px}
+.cu-step{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:600;transition:background .2s,color .2s,border-color .2s}
+.cu-sec.open .cu-step{background:var(--accent);border-color:var(--accent);color:#fff}
+.cu-sec.done .cu-step{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
 .fields.compact.cu-two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cu-save-row{display:flex;align-items:center;gap:12px;margin-top:10px}
-.cu-more{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-.cu-more summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--ink-2)}
+.cu-two .lbl small,.cu-two label small{font-weight:400;color:var(--ink-3);margin-left:4px}
+.cu-save-row{display:flex;align-items:flex-start;gap:12px;margin-top:10px;flex-wrap:wrap}
+.cu-fallback{flex:1;min-width:0}
+.cu-fallback summary{cursor:pointer;font-size:13px;color:var(--ink-2);line-height:32px}
 .cu-blocks{display:grid;gap:8px;margin-top:10px}
 .cu-block{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
 .cu-block b{color:var(--ink);font-weight:600;display:block}
+.cu-oks summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.cu-oks summary::-webkit-details-marker{display:none}
+.cu-oks summary:hover{background:var(--surface-2)}
+.cu-oks summary b{font-weight:600}
+.cu-oks summary .more{font-size:13px;color:var(--ink-3)}
+.cu-oks summary .more::before{content:'Show'} .cu-oks[open] summary .more::before{content:'Hide'}
+.cu-oks .result{background:var(--surface-2)}
+.cu-itison-row{display:flex;align-items:center;gap:8px;padding:12px 20px;font-size:13px;color:var(--ink-3);border-top:1px solid var(--line);margin-top:-1px}
+.cu-itison-row > span:first-child{flex:1;min-width:0}
+.cu-itison-row b{color:var(--ink);font-weight:600;margin-right:4px}
+#cuItisonOut .result:first-child{border-top:1px solid var(--line)}
+#cuItisonOut .result:last-child{border-bottom:0}
+.cu-all-wrap > summary{list-style:none;cursor:pointer}
+.cu-all-wrap > summary::-webkit-details-marker{display:none}
+.cu-all-wrap > summary h2::after{content:'';display:inline-block;width:7px;height:7px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:translateY(-3px) rotate(45deg);margin-left:10px;transition:transform .2s}
+.cu-all-wrap[open] > summary h2::after{transform:translateY(0) rotate(-135deg)}
+.cu-all-wrap:not([open]) > summary{border-bottom:0}
 .cu-qr-row{display:flex;gap:16px;align-items:center}
 .cu-qr{flex:none;width:116px;height:116px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm)}
 .cu-qr img{display:block;width:100%;height:100%}
@@ -317,6 +345,7 @@ a.code-chip .ic{width:12px;height:12px}
 #cuQrNote.banner{margin:0}
 #cuPasteOut .banner{margin:12px 0 0}
 .cu-found{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:14px 0;font-size:14px}
+.cu-found:first-child{margin-top:0}
 .cu-found div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:4px}
 .cu-found .num{font-weight:600}
 .cu-found small{color:var(--warn);font-weight:500;margin-left:6px}
@@ -347,6 +376,73 @@ a.code-chip .ic{width:12px;height:12px}
 .cu-line.total span:last-child{padding-right:9px;font-variant-numeric:tabular-nums}
 @media (max-width:1000px){.cu-all{grid-template-columns:minmax(0,1fr)}}
 #cuBody tr{cursor:pointer}
+/* ---- Trends ---- */
+#tab-trends > * + *{margin-top:20px}
+.tr-controls{display:flex;flex-wrap:wrap;gap:16px;align-items:end;padding:16px 20px}
+.tr-controls .f{min-width:0}
+.tr-controls #trShow{min-width:230px} .tr-controls #trRange{min-width:190px}
+.tr-compare{margin-left:auto}
+.tr-seg{display:flex;height:var(--h);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);padding:3px;gap:2px}
+.tr-seg button{all:unset;padding:0 14px;border-radius:6px;font-size:14px;font-weight:500;color:var(--ink-2);cursor:pointer;display:grid;place-items:center}
+.tr-seg button:hover{color:var(--ink)}
+.tr-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(16,19,24,.08)}
+.tr-seg button:focus-visible{outline:2px solid var(--accent)}
+.tr-say ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px;color:var(--ink-2)}
+.tr-say li b{color:var(--ink);font-weight:600}
+.tr-say li:first-child{font-size:17px;color:var(--ink)}
+.tr-delta{font-size:13px;margin-top:4px;color:var(--ink-3)}
+.tr-delta b{font-weight:600}
+.tr-delta.up b{color:var(--ok)} .tr-delta.down b{color:var(--bad)}
+.tr-chart{position:relative}
+.tr-chart svg{display:block;overflow:visible}
+.tr-grid{stroke:var(--line);stroke-width:1;shape-rendering:crispEdges}
+.tr-base{stroke:var(--line-2);stroke-width:1;shape-rendering:crispEdges}
+.tr-tick{font-size:11px;fill:var(--ink-3);font-family:var(--sans)}
+.tr-val{font-size:12px;font-weight:600;fill:var(--ink);font-family:var(--sans)}
+.tr-hl{fill:var(--surface-2);opacity:0;transition:opacity .1s}
+.tr-hit{fill:transparent;cursor:default}
+.tr-hit:focus{outline:none}
+.tr-dot{stroke:var(--surface);stroke-width:2}
+.tr-tip{position:absolute;top:0;z-index:5;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:0 6px 20px rgba(16,19,24,.12);padding:10px 12px;font-size:13px;min-width:170px;white-space:nowrap}
+.tr-tip .tt{font-weight:600;margin-bottom:6px;color:var(--ink)}
+.tr-tip .tr-row{display:flex;align-items:center;gap:8px;color:var(--ink-2);line-height:1.6}
+.tr-tip .tr-row b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.tr-key{display:inline-block;width:12px;height:3px;border-radius:2px;flex:none}
+.tr-tip .note{color:var(--ink-3);margin-top:4px;font-size:12px}
+.tr-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13px;color:var(--ink-2)}
+.tr-legend:empty{display:none}
+.tr-legend span{display:inline-flex;align-items:center;gap:6px}
+.tr-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tr-empty{display:grid;place-items:center;min-height:140px;color:var(--ink-3);font-size:14px;text-align:center;padding:16px}
+.tr-table-wrap{border-top:1px solid var(--line)}
+.tr-table-wrap > summary{cursor:pointer;padding:12px 20px;font-size:13px;color:var(--ink-2)}
+.tr-deep > summary{list-style:none;cursor:pointer}
+.tr-deep > summary::-webkit-details-marker{display:none}
+.tr-deep > summary h2::after{content:'';display:inline-block;width:7px;height:7px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:translateY(-3px) rotate(45deg);margin-left:10px;transition:transform .2s}
+.tr-deep[open] > summary h2::after{transform:translateY(0) rotate(-135deg)}
+.tr-deep:not([open]) > summary{border-bottom:0}
+.tr-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tr-card{padding:20px;border-bottom:1px solid var(--line);min-width:0}
+.tr-card:nth-child(odd):not(.wide){border-right:1px solid var(--line)}
+.tr-card.wide{grid-column:1/-1;border-bottom:0}
+.tr-card h3{font-size:15px;font-weight:600;margin:0}
+.tr-card > .help{margin:2px 0 14px}
+.tr-xy{display:flex;gap:12px;margin-bottom:14px}
+.tr-xy .f{width:240px}
+.tr-hrow{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:13px;min-height:30px}
+.tr-hrow .nm{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr-hrow .tk{height:14px;display:flex}
+.tr-hrow .br{height:100%;background:var(--c1);border-radius:0 4px 4px 0;min-width:2px}
+.tr-hrow .vl{font-weight:600;font-variant-numeric:tabular-nums}
+.tr-segbar{display:flex;gap:2px;height:28px}
+.tr-segbar div{border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:12px;font-weight:600;color:#fff;overflow:hidden;white-space:nowrap;min-width:2px}
+.tr-segbar div.dk{color:#101318}
+.tr-paylist{display:grid;gap:4px;margin-top:14px;font-size:13px}
+.tr-paylist div{display:grid;grid-template-columns:auto minmax(0,1fr) auto 48px;gap:10px;align-items:center;color:var(--ink-2)}
+.tr-paylist i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tr-paylist b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.tr-paylist span:last-child{text-align:right;color:var(--ink-3);font-variant-numeric:tabular-nums}
+@media (max-width:1000px){.tr-cards{grid-template-columns:minmax(0,1fr)}.tr-card:nth-child(odd):not(.wide){border-right:0}.tr-compare{margin-left:0}}
 #cuBody tr.on td{background:var(--accent-soft)}
 /* ---------- history ---------- */
 .toolbar{display:grid;grid-template-columns:160px 160px minmax(0,1fr) auto auto;gap:12px;align-items:end;padding:16px 20px;border-bottom:1px solid var(--line)}
@@ -558,6 +654,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></symbol>
 </svg>
 
@@ -567,8 +664,8 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" data-tab="tonight" aria-selected="true"><span class="dot itison" aria-hidden="true"></span>Itison<span class="count" id="tabCount" hidden></span></button>
       <button class="tab" role="tab" data-tab="gifts" aria-selected="false"><span class="dot gift" aria-hidden="true"></span>Gift vouchers</button>
-      <button class="tab" role="tab" data-tab="close" aria-selected="false">End of shift</button>
       <button class="tab" role="tab" data-tab="cashup" aria-selected="false">Cash-up</button>
+      <button class="tab" role="tab" data-tab="trends" aria-selected="false">Trends</button>
       <button class="tab" role="tab" data-tab="history" aria-selected="false">History</button>
       <button class="tab" role="tab" data-tab="settings" aria-selected="false">Settings</button>
       <button class="tab" role="tab" data-tab="help" aria-selected="false">How to</button>
@@ -698,103 +795,66 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
   </section>
 
   <!-- ================= END OF SHIFT ================= -->
-  <section id="tab-close" hidden>
-    <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-clipboard"/></svg></span>End of shift check</h1><p>Compare tonight's log with the till and itison before you cash up.</p></div></div>
-    <div class="close-layout">
-      <div class="panel">
-        <div class="panel-head"><h2>Enter tonight's figures</h2></div>
-        <div class="panel-body">
-          <div class="fields">
-            <div class="f full">
-              <label for="tillTotal">itison total on the till</label>
-              <div class="money"><input class="input num" id="tillTotal" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></div>
-              <p class="help">From the Maitre'D end-of-day report.</p>
-            </div>
-            <div class="f full">
-              <label for="giftTill">Gift vouchers sold on the till <span style="color:var(--ink-3);font-weight:400">optional</span></label>
-              <div class="money"><input class="input num" id="giftTill" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></div>
-              <p class="help">The total of gift vouchers sold tonight, from the end-of-day report. Not ones that were spent.</p>
-            </div>
-            <div class="f full">
-              <label>itison redemptions</label>
-              <p class="help" id="itisonSource" style="margin:0 0 8px"></p>
-              <label class="btn sm" style="width:fit-content;cursor:pointer"><svg class="ic"><use href="#i-plus"/></svg>Use downloaded files instead<input type="file" id="csvFiles" accept=".csv,text/csv" multiple hidden></label>
-            </div>
-            <div class="f full">
-              <label for="closer">Checked by</label>
-              <select class="select" id="closer"></select>
-            </div>
-          </div>
-          <div class="actions"><button class="btn primary block lg" type="button" id="runCheck">Run the check</button></div>
-        </div>
-      </div>
-      <div class="panel" id="checkPanel">
-        <div class="panel-head"><h2>Result</h2><span class="sub" id="checkWhen"></span></div>
-        <div id="checkOut">
-          <div class="panel-body">
-            <ol class="steps-guide">
-              <li><div><b>Print the end-of-day report</b>Find the itison line on the Maitre'D report and enter its total.</div></li>
-              <li><div><b>Check with itison</b>Voucher Desk fetches each deal's list from itison (or use downloaded files) and flags any voucher that's logged but not redeemed on itison, or redeemed on itison but not logged.</div></li>
-              <li><div><b>Run the check</b>The result shows any voucher with a missing step, and it's saved to History.</div></li>
-            </ol>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ================= CASH-UP ================= -->
   <section id="tab-cashup" hidden>
-    <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-inbox"/></svg></span>Cash-up</h1><p>Photo the readings and the card machine slips, type the tips and the cash, check, then fill Excel. Saved on this laptop only.</p></div></div>
+    <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-inbox"/></svg></span>Cash-up</h1><p>Photo, type the rest, save. Kept on this laptop only.</p></div></div>
     <div class="layout">
       <div class="panel">
         <div class="panel-head"><h2>Tonight's cash-up</h2><span class="sub" id="cuStatus"></span></div>
-        <div class="panel-body">
-          <div class="fields cu-top">
-            <div class="f"><label for="cuNight">Night</label><input class="input" type="date" id="cuNight"></div>
-            <div class="f"><label for="cuBy">Cashed up by</label><select class="select" id="cuBy"></select></div>
-          </div>
-          <section class="cu-sec">
-            <h3><span class="cu-step">1</span>Photos</h3>
+        <div class="panel-body cu-top">
+          <div class="f"><label for="cuNight">Night</label><input class="input" type="date" id="cuNight"></div>
+          <div class="f"><label for="cuBy">Cashed up by</label><select class="select" id="cuBy"></select></div>
+        </div>
+        <section class="cu-sec" data-step="photos">
+          <button type="button" class="cu-sec-head" aria-expanded="false"><span class="cu-step">1</span><span class="cu-sec-name">Photos</span><span class="cu-sec-state" id="cuSt-photos"></span></button>
+          <div class="cu-sec-body">
             <div class="cu-qr-row">
               <div class="cu-qr" id="cuQr" hidden></div>
               <ol class="cu-qr-steps" id="cuQrSteps" hidden>
-                <li>Scan this with any phone's camera.</li>
+                <li>Scan with any phone.</li>
                 <li>Photo the final reading with all 6 slips. Then the 5pm reading.</li>
-                <li>Check the numbers below, then press <b>Fill these in</b>.</li>
               </ol>
             </div>
             <div id="cuQrNote" hidden></div>
             <div id="cuPasteOut" hidden></div>
-          </section>
-          <section class="cu-sec">
-            <h3><span class="cu-step">2</span>Type the rest</h3>
-            <div class="fields compact cu-two" id="cuRest"></div>
-          </section>
-          <section class="cu-sec">
-            <h3><span class="cu-step">3</span>Save and fill Excel</h3>
-            <p class="help">Fix anything orange in <b>To look at</b> first. Open the TAKINGS and DAILY TIPS files in Excel, then press:</p>
+          </div>
+        </section>
+        <section class="cu-sec" data-step="rest">
+          <button type="button" class="cu-sec-head" aria-expanded="false"><span class="cu-step">2</span><span class="cu-sec-name">Type the rest</span><span class="cu-sec-state" id="cuSt-rest"></span></button>
+          <div class="cu-sec-body"><div class="fields compact cu-two" id="cuRest"></div></div>
+        </section>
+        <section class="cu-sec" data-step="save">
+          <button type="button" class="cu-sec-head" aria-expanded="false"><span class="cu-step">3</span><span class="cu-sec-name">Save and fill Excel</span><span class="cu-sec-state" id="cuSt-save"></span></button>
+          <div class="cu-sec-body">
+            <p class="help">Open TAKINGS and DAILY TIPS in Excel first.</p>
             <button class="btn primary block lg" type="button" id="cuSaveFill">Save and fill Excel</button>
             <div class="cu-save-row">
               <button class="btn sm" type="button" id="cuSave">Just save</button>
-              <span class="help">Fill Excel only types into empty cells.</span>
+              <details class="cu-fallback"><summary>No Fill Excel?</summary>
+                <p class="help" style="margin-top:10px">Paste by hand, one block at a time: click tonight's cell next to the first line named, then paste.</p>
+                <div class="cu-blocks" id="cuBlocks"></div>
+                <button class="btn block" type="button" id="cuFill" style="margin-top:12px"><svg class="ic"><use href="#i-copy"/></svg>Copy for the Excel filler</button>
+              </details>
             </div>
-            <details class="cu-more"><summary>No Fill Excel on this laptop?</summary>
-              <p class="help" style="margin-top:12px">Paste by hand, one block at a time: click the cell for tonight next to the first line named, then paste.</p>
-              <div class="cu-blocks" id="cuBlocks"></div>
-              <button class="btn block" type="button" id="cuFill" style="margin-top:12px"><svg class="ic"><use href="#i-copy"/></svg>Copy for the Excel filler</button>
-            </details>
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
       <div class="stack">
         <div class="kpis" id="cuTotals"></div>
         <div class="panel">
           <div class="panel-head"><h2>To look at</h2><span class="sub" id="cuCheckCount"></span></div>
           <div id="cuChecks"></div>
+          <div class="cu-itison">
+            <div class="cu-itison-row">
+              <span><b>itison</b> <span id="itisonSource"></span></span>
+              <label class="btn sm" style="cursor:pointer">Use downloaded files<input type="file" id="csvFiles" accept=".csv,text/csv" multiple hidden></label>
+              <button class="btn sm" type="button" id="cuItisonRun">Check with itison</button>
+            </div>
+            <div id="cuItisonOut"></div>
+          </div>
         </div>
-        <div class="panel">
-          <div class="panel-head"><h2>All the numbers</h2><span class="sub">Click a number to correct it</span></div>
+        <details class="panel cu-all-wrap" id="cuAllWrap">
+          <summary class="panel-head"><h2>All the numbers</h2><span class="sub" id="cuAllSub"></span></summary>
           <div class="panel-body cu-all">
             <div>
               <h3 class="cu-sub">Maitre'D final reading</h3>
@@ -803,11 +863,11 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <div>
               <h3 class="cu-sub">Card machines <small>Totals, SALE on each slip</small></h3>
               <div class="cu-lines" id="cuPdq"></div>
-              <h3 class="cu-sub">Other lines <small>Only if they're on the sheet tonight</small></h3>
+              <h3 class="cu-sub">Other lines <small>Only if they're on the sheet</small></h3>
               <div class="cu-lines" id="cuMore"></div>
             </div>
           </div>
-        </div>
+        </details>
       </div>
     </div>
     <div class="panel" style="margin-top:24px">
@@ -818,6 +878,38 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
       </table></div>
       <div class="table-foot"><span id="cuSummary"></span><span>Click a night to open it.</span></div>
     </div>
+  </section>
+
+  <!-- ================= TRENDS ================= -->
+  <section id="tab-trends" hidden>
+    <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-chart"/></svg></span>Trends</h1><p>How we're doing, from the cash-ups, itison and gift vouchers on this laptop.</p></div></div>
+    <div class="panel tr-controls">
+      <div class="f"><label for="trShow">Show</label><select class="select" id="trShow"></select></div>
+      <div class="f"><span class="lbl">By</span><div class="tr-seg" id="trBy" role="group" aria-label="By"><button type="button" data-by="night">Night</button><button type="button" data-by="week">Week</button><button type="button" data-by="month">Month</button></div></div>
+      <div class="f"><label for="trRange">Over</label><select class="select" id="trRange"><option value="4w">The last 4 weeks</option><option value="3m">The last 3 months</option><option value="12m">The last 12 months</option><option value="all">Everything</option></select></div>
+      <label class="switch tr-compare"><input type="checkbox" id="trCompare"><span class="track"></span>Compare with the time before</label>
+    </div>
+    <div class="panel tr-say"><div class="panel-body" id="trSay"></div></div>
+    <div class="kpis" id="trKpis"></div>
+    <div class="panel">
+      <div class="panel-head"><h2 id="trTitle"></h2><span class="sub" id="trSub"></span></div>
+      <div class="panel-body"><div id="trMain"></div><div class="tr-legend" id="trLegend"></div></div>
+      <details class="tr-table-wrap"><summary>Show the numbers</summary><div class="table-wrap"><table><thead id="trHead"></thead><tbody id="trBody"></tbody></table></div></details>
+    </div>
+    <details class="panel tr-deep" id="trDeep">
+      <summary class="panel-head"><h2>Dig deeper</h2><span class="sub">Food and drinks, days of the week, how people pay, and more</span></summary>
+      <div class="tr-cards">
+        <div class="tr-card"><h3>Food and drinks</h3><p class="help">Gross takings, split</p><div id="trFood"></div><div class="tr-legend" id="trFoodKey"></div></div>
+        <div class="tr-card"><h3 id="trWdTitle">By day of the week</h3><p class="help" id="trWdSub"></p><div id="trWeekday"></div></div>
+        <div class="tr-card"><h3>How people pay</h3><p class="help">From the Maitre'D readings</p><div id="trPay"></div></div>
+        <div class="tr-card"><h3>Overs and unders</h3><p class="help">Cash counted against what the sheet expects</p><div id="trOver"></div><div class="tr-legend" id="trOverKey"></div></div>
+        <div class="tr-card"><h3>itison by deal</h3><p class="help">Vouchers taken</p><div id="trDeals"></div></div>
+        <div class="tr-card"><h3>When itison vouchers come in</h3><p class="help">Vouchers by the hour they were logged</p><div id="trHours"></div></div>
+        <div class="tr-card wide"><h3>Put two things together</h3><p class="help">Each dot is one night. Pick what goes across and up.</p>
+          <div class="tr-xy"><div class="f"><label for="trX">Across</label><select class="select" id="trX"></select></div><div class="f"><label for="trY">Up</label><select class="select" id="trY"></select></div></div>
+          <div id="trScatter"></div></div>
+      </div>
+    </details>
   </section>
 
   <!-- ================= HISTORY ================= -->
@@ -862,7 +954,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
         <div class="table-foot"><span id="hSummary"></span><span id="hTotal" class="num"></span></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h2>End of shift checks</h2></div>
+        <div class="panel-head"><h2>itison checks</h2></div>
         <div class="table-wrap"><table>
           <thead><tr><th>Night</th><th>Checked by</th><th class="r">Logged</th><th class="r">Till</th><th>Till check</th><th>itison check</th></tr></thead>
           <tbody id="cBody"></tbody>
@@ -925,7 +1017,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <div class="f" style="margin-top:16px">
               <label for="exportLinks">itison download links</label>
               <textarea class="textarea" id="exportLinks" rows="3" style="min-height:84px" placeholder="https://www.itison.com/hub/company/…/products/…/guestlists.csv" spellcheck="false"></textarea>
-              <p class="help">One per deal, one per line. On each deal's page in the itison Hub, right-click the download button and choose Copy link address. The End of shift check uses them to see what itison has redeemed tonight.</p>
+              <p class="help">One per deal, one per line. On each deal's page in the itison Hub, right-click the download button and choose Copy link address. The itison check on Cash-up uses them to see what itison has redeemed.</p>
               <p class="help" id="exportLinksNote"></p>
             </div>
             <div class="f" style="margin-top:16px">
@@ -1124,6 +1216,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
         <a href="#g-codes">Gift voucher codes running out</a>
         <a href="#g-end">End of the night</a>
         <a href="#g-cashup">Cashing up</a>
+        <a href="#g-trends">Trends</a>
         <a href="#g-history">History</a>
         <a href="#g-settings">For the manager</a>
         <a href="#g-help">Quick fixes</a>
@@ -1203,27 +1296,13 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
 
         <section class="panel" id="g-end"><div class="panel-body">
           <h2>End of the night</h2>
-          <h3>1. The till</h3>
+          <h3>The till</h3>
           <ol class="g-steps">
             <li><div>On the <span class="ui pink">Itison</span> page, look at the box <b>To put through the till</b>.</div></li>
             <li><div>Ring exactly those onto one bill as <b>itison</b>, and cash it off.</div></li>
             <li><div>Press <span class="ui pink">Done: put through the till</span> twice.</div></li>
           </ol>
-          <h3>2. The check</h3>
-          <ol class="g-steps">
-            <li><div>Print the till's end-of-day report. Find the <b>"It is on"</b> total.</div></li>
-            <li><div>Click <span class="ui">End of shift</span> at the top.</div></li>
-            <li><div>Type that total in <b>itison total on the till</b>. Choose your name under <b>Checked by</b>.<small>Sold gift vouchers tonight? Also type the report's gift voucher total in <b>Gift vouchers sold on the till</b>.</small></div></li>
-            <li><div>Press <span class="ui blue">Run the check</span>.</div></li>
-            <li><div><b>Green</b> means all good. You're finished.</div></li>
-          </ol>
-          <table class="g-table"><tbody>
-            <tr><td>"Till is £… short"</td><td>A voucher wasn't put through the till. Put the missing amount through as itison.</td></tr>
-            <tr><td>"Till is £… over"</td><td>Something went through twice. Tell the manager.</td></tr>
-            <tr><td>"Redeemed on itison but not logged"</td><td>Press <span class="ui">Log it</span> next to it (or <span class="ui blue">Log all</span>).</td></tr>
-            <tr><td>"Logged but not redeemed on itison"</td><td>Click the code and redeem it on itison.</td></tr>
-            <tr><td>"Used at <span class="sister-name">the sister restaurant</span>"</td><td>Tell the manager. It may have been used twice.</td></tr>
-          </tbody></table>
+          <p>The itison check is now part of <a href="#g-cashup">Cashing up</a>.</p>
         </div></section>
 
         <section class="panel" id="g-cashup"><div class="panel-body">
@@ -1236,19 +1315,39 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <li><div>Take one more photo: the 5pm reading.<small>Only its <b>TIPS DUE</b> is used, for Card tips at 5pm.</small></div></li>
             <li><div>The numbers show up on the laptop. Check them against the paper. Lines marked <b>check</b> didn't add up: look at those closely. Then press <span class="ui blue">Fill these in</span>.</div></li>
             <li><div><b>2 Type the rest:</b> the cash tips at 5pm and at close, the cash takings and the covers.<small>Cash takings is <b>WS1 CASH LODGEMENT</b> on the sheet. Covers come from SevenRooms on the iPad. Card tips at close works itself out.</small></div></li>
+            <li><div>Took itison vouchers tonight? Under <b>To look at</b>, press <span class="ui blue">Check with itison</span>. Green means all good.<small>It needs the itison helper on this laptop. If it says it can't, ask the manager.</small></div></li>
             <li><div>Look at <b>To look at</b>, on the right. Green means all good. Fix anything orange or red first.<small>To correct a number, click it under <b>All the numbers</b> and type. Orange doesn't always mean a typo. If it says a gap is the same as a line, like Staff Produce, the till was told the wrong payment. Excel is still right.</small></div></li>
             <li><div><b>3</b> Open the TAKINGS and DAILY TIPS files in Excel. Press <span class="ui blue">Save and fill Excel</span>.<small>The first time, Chrome asks to open Shortcuts. Tick <b>Always allow</b>, then press <b>Open</b>.</small></div></li>
             <li><div>Fill Excel says what it will fill. Press <span class="ui">Fill</span>, check the sheet, then save it as usual.</div></li>
           </ol>
-          <div class="g-box tip">No Fill Excel on this laptop? Open <b>No Fill Excel on this laptop?</b> under the button. Use the <span class="ui">Copy</span> buttons: click tonight's cell on the line it names, then paste. One block at a time.</div>
+          <table class="g-table"><tbody>
+            <tr><td>"Till is £… short"</td><td>A voucher wasn't put through the till. Put the missing amount through as itison.</td></tr>
+            <tr><td>"Till is £… over"</td><td>Something went through twice. Tell the manager.</td></tr>
+            <tr><td>"Redeemed on itison but not logged"</td><td>Press <span class="ui">Log it</span> next to it (or <span class="ui blue">Log all</span>).</td></tr>
+            <tr><td>"Logged but not redeemed on itison"</td><td>Click the code and redeem it on itison.</td></tr>
+            <tr><td>"Used at <span class="sister-name">the sister restaurant</span>"</td><td>Tell the manager. It may have been used twice.</td></tr>
+          </tbody></table>
+          <div class="g-box tip">No Fill Excel on this laptop? Open <b>No Fill Excel?</b> under the button. Use the <span class="ui">Copy</span> buttons: click tonight's cell on the line it names, then paste. One block at a time.</div>
           <div class="g-box tip">Cash-ups are saved on this laptop only. They don't go to the other laptops.</div>
+        </div></section>
+
+        <section class="panel" id="g-trends"><div class="panel-body">
+          <h2>Trends</h2>
+          <p>Click <span class="ui">Trends</span> at the top to see how we're doing.</p>
+          <ol class="g-steps">
+            <li><div>The top box says it in words: takings, covers, the best night.</div></li>
+            <li><div>Pick what to see in <b>Show</b>. Pick <b>Night</b>, <b>Week</b> or <b>Month</b>, and how far back.</div></li>
+            <li><div>Point at a bar to see its numbers.</div></li>
+            <li><div>Want more? Open <b>Dig deeper</b>.<small>Food and drinks, days of the week, how people pay, overs and unders, and itison.</small></div></li>
+          </ol>
+          <div class="g-box tip">It only knows the nights cashed up on this laptop. The more nights, the better it gets.</div>
         </div></section>
 
         <section class="panel" id="g-history"><div class="panel-body">
           <h2>History</h2>
           <p>Click <span class="ui">History</span> at the top. There are two buttons at the top of the page:</p>
           <table class="g-table"><tbody>
-            <tr><td><span class="ui pink">Itison vouchers</span></td><td>Every itison voucher we took, and the end of shift checks. To check past nights against itison, choose the dates and press <span class="ui">Check with itison</span>.</td></tr>
+            <tr><td><span class="ui pink">Itison vouchers</span></td><td>Every itison voucher we took, and the itison checks. To check past nights against itison, choose the dates and press <span class="ui">Check with itison</span>.</td></tr>
             <tr><td><span class="ui purple">Gift vouchers</span></td><td>Every gift voucher we sold. Search by code, name or note. Click one to see its details.</td></tr>
           </tbody></table>
           <div class="g-box tip"><span class="ui">Download CSV</span> saves the list for Excel.</div>
@@ -1411,7 +1510,7 @@ function toast(text, kind='ok'){
 }
 
 /* ---------- tabs (hash so a tab can be bookmarked) ---------- */
-const TABS = ['tonight','close','cashup','history','gifts','settings','help'];
+const TABS = ['tonight','cashup','trends','history','gifts','settings','help'];
 let histView = 'itison';   // History shows itison vouchers or gift vouchers
 const fadeIn = (el, cls = 'fade-in') => { el.classList.remove('fade-in', 'soft-in'); void el.offsetWidth; el.classList.add(cls); };
 function placeSwitch(){   // moves the History switch's sliding pill under the chosen button
@@ -1440,6 +1539,7 @@ document.addEventListener('click', e => {
 });
 let tabOn = null;
 function showTab(t){
+  if (t === 'close') t = 'cashup';   // End of shift was folded into Cash-up
   if (!TABS.includes(t)) t = 'tonight';
   if (tabOn && tabOn !== t) fadeIn($('tab-' + t));
   tabOn = t;
@@ -1448,7 +1548,7 @@ function showTab(t){
   TABS.forEach(x => $('tab-'+x).hidden = x !== t);
   if (t === 'history') { showHistView(histView); renderHistory(); }
   if (t === 'settings') renderSettings();
-  if (t === 'close') renderItisonSource();
+  if (t === 'trends') renderTrends();
   if (t === 'cashup') renderCashup();
   if (t === 'gifts') renderGifts();
   if (t === 'help') document.querySelectorAll('.sister-name').forEach(e => e.textContent = sisterName());
@@ -1461,7 +1561,7 @@ window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 /* ---------- selects ---------- */
 function fillSelects(){
   const staff = state.settings.staff, last = pref('lastStaff');
-  for (const id of ['staff','closer','gSeller','cuBy']) {
+  for (const id of ['staff','gSeller','cuBy']) {
     $(id).innerHTML = staff.length ? staff.map(s => `<option>${esc(s)}</option>`).join('') : '<option value="">Add names in Settings</option>';
     if (last && staff.includes(last)) $(id).value = last;
   }
@@ -1808,7 +1908,7 @@ $('findTable').addEventListener('input', render);
 $('findTable').addEventListener('keydown', e => { if (e.key === 'Escape') { $('findTable').value = ''; render(); } });
 $('findClear').addEventListener('click', () => { $('findTable').value = ''; render(); $('findTable').focus(); });
 
-/* ---------- end of shift check ---------- */
+/* ---------- the itison check (Cash-up and History) ---------- */
 function itisonLookup(code){
   const base = (state.settings.hubUrl || '').split('#')[0];
   return base ? base + (base.includes('?') ? '&' : '?') + 'redeem-code=' + encodeURIComponent(code) : '';
@@ -1882,11 +1982,11 @@ function fetchLists(urls){
 function renderItisonSource(){
   const n = allLinks().length;
   $('itisonSource').innerHTML = itisonFiles
-    ? `Using ${itisonFiles.length} downloaded ${plural(itisonFiles.length,'file')}${itisonFiles.some(f => f.sister) ? ` (${itisonFiles.filter(f => f.sister).length} from ${esc(sisterName())})` : ''}. <a href="#" id="useFetch">Fetch from itison instead</a>`
-    : !helperOn() ? 'Install the itison helper add-on (see Settings) to fetch these from itison automatically, or use downloaded files.'
-    : !helperCanFetch() ? `The itison helper add-on on this laptop is version ${esc(document.documentElement.dataset.vdHelper)}. Update it to 2.8 or later, then refresh this page, to fetch from itison. Or use downloaded files.`
-    : !n ? 'Add the itison download links in Settings to fetch these automatically, or use downloaded files.'
-    : `Fetched from itison (${n} ${plural(n,'deal list')}) when you run the check.`;
+    ? `${itisonFiles.length} downloaded ${plural(itisonFiles.length,'file')}${itisonFiles.some(f => f.sister) ? ` (${itisonFiles.filter(f => f.sister).length} from ${esc(sisterName())})` : ''}. <a href="#" id="useFetch">Fetch from itison instead</a>`
+    : !helperOn() ? 'Needs the itison helper add-on, or downloaded files.'
+    : !helperCanFetch() ? `Update the itison helper add-on (this laptop has ${esc(document.documentElement.dataset.vdHelper)}), or use downloaded files.`
+    : !n ? 'Add the itison download links in Settings, or use downloaded files.'
+    : `${n} ${plural(n,'deal list')}, fetched when you press Check with itison.`;
 }
 $('itisonSource').addEventListener('click', e => { if (e.target.id === 'useFetch') { e.preventDefault(); itisonFiles = null; renderItisonSource(); } });
 $('csvFiles').addEventListener('change', async e => {
@@ -1897,12 +1997,12 @@ $('csvFiles').addEventListener('change', async e => {
   const got = readItison(itisonFiles);
   if (!got.rows.length) { itisonFiles = null; toast("Those don't look like itison's download files.", 'bad'); }
   else toast(`Got ${files.length} ${plural(files.length,'file')} from itison.`);
-  renderItisonSource();
+  renderItisonSource(); $('cuItisonRun').click();
 });
 
-/* ---------- comparing a night's log with itison (End of shift and the History check) ---------- */
+/* ---------- comparing a night's log with itison (Cash-up and the History check) ---------- */
 const nightWord = n => n === tonight() ? 'tonight' : `on ${niceNight(n)}`;
-// Get itison's lists: downloaded files if picked on End of shift, otherwise fetched by the helper add-on.
+// Get itison's lists: downloaded files if picked on Cash-up, otherwise fetched by the helper add-on.
 async function getItison(btn){
   if (itisonFiles) return { itison: readItison(itisonFiles), itisonErr: '' };
   if (!(helperCanFetch() && allLinks().length)) return { itison: null, itisonErr: '' };
@@ -1958,9 +2058,9 @@ function itisonRevenue(rows){
   return { total, unpriced };
 }
 function itisonMissingHTML(itison, itisonErr){
-  if (itisonErr) return resultHTML('warn', itison ? 'Part of itison not checked' : 'itison not checked', esc(itisonErr) + ' Make sure itison is signed in on this laptop, or download the lists from the Hub and choose "Use downloaded files instead" on End of shift.');
+  if (itisonErr) return resultHTML('warn', itison ? 'Part of itison not checked' : 'itison not checked', esc(itisonErr) + ' Make sure itison is signed in on this laptop, or download the lists from the Hub and press "Use downloaded files" on Cash-up.');
   if (itison && !itison.rows.length) return resultHTML('warn','itison not checked',"The itison lists were empty or not in the expected format.");
-  if (!itison) return resultHTML('warn','itison not checked', helperOn() ? 'Add the itison download links in Settings, or choose "Use downloaded files instead" on End of shift, to check against itison.' : 'Install the itison helper add-on, or choose "Use downloaded files instead" on End of shift, to check against itison.');
+  if (!itison) return resultHTML('warn','itison not checked', helperOn() ? 'Add the itison download links in Settings, or press "Use downloaded files" on Cash-up.' : 'Install the itison helper add-on, or press "Use downloaded files" on Cash-up.');
   return '';
 }
 
@@ -1988,7 +2088,7 @@ function logFromItison(scope, i){
   if (live().some(v => norm(v.code) === norm(r.code))) return true;   // already logged
   if (r.title) state.settings.itisonDeals[r.title] = d.name;           // remember the match, like after a redemption
   state.vouchers.push({ id: uid(), code: r.code.toUpperCase(), at: r.at, night: nightOf(r.at), pin: r.pin || '', table: '', deal: d.name, value: d.value,
-    staff: $('closer').value, note: scope === 'close' ? 'Logged from itison at end of shift' : 'Logged from itison (History check)',
+    staff: $(scope === 'cashup' ? 'cuBy' : 'staff').value, note: scope === 'cashup' ? 'Logged from itison at cash-up' : 'Logged from itison (History check)',
     // A past night is already cashed up, so its till and receipt steps count as done. Tonight's still need doing.
     steps: { itison: r.at, till: nightOf(r.at) === tonight() ? null : r.at, receipt: nightOf(r.at) === tonight() ? null : r.at } });
   return true;
@@ -2002,60 +2102,29 @@ document.addEventListener('click', e => {
   save(); render();
   if (missingDeal.length) { toast(`Pick the deal for ${rows[missingDeal[0]].code} first.`, 'bad'); if (idx.length === missingDeal.length) return; }
   else toast(idx.length === 1 ? `${rows[idx[0]].code} logged.` : `${idx.length} vouchers logged.`);
-  if (scope === 'close') $('runCheck').click();   // check again, so the result shows the log as it is now
+  if (scope === 'cashup') $('cuItisonRun').click();   // check again, so the result shows the log as it is now
   else { renderHistory(); renderHistoryCheck(); }
 });
 
-$('runCheck').addEventListener('click', async () => {
-  const n = tonight();
-  const t = live().filter(v => v.night === n);
-  const logged = t.reduce((s,v) => s + v.value, 0);
-  const tillRaw = $('tillTotal').value.trim();
-  const canItison = !!itisonFiles || (helperCanFetch() && allLinks().length > 0);
-  const giftRaw = $('giftTill').value.trim();
-  if (!t.length && !tillRaw && !canItison && !giftRaw && !state.gifts.some(g => g.night === n && !g.cancelled)) { toast('Nothing logged tonight and no till total entered.', 'warn'); return; }
-
-  const { itison, itisonErr } = await getItison($('runCheck'));
-  const till = tillRaw === '' ? null : parseFloat(tillRaw);
-  const diff = till == null ? null : Math.round((till - logged)*100)/100;
-  const out = [];
-
-  if (diff === null) out.push(resultHTML('warn','Till not checked',"Enter the itison total from the Maitre'D report to compare it with the log."));
-  else if (diff === 0) out.push(resultHTML('ok','Till matches the log',`${money(logged)} from ${t.length} ${plural(t.length,'voucher')}.`));
-  else if (diff < 0) out.push(resultHTML('bad',`Till is ${money(-diff)} short`,'A voucher was probably redeemed but never put through the till. Not ticked as through the till:', t.filter(v => !v.steps.till)));
-  else out.push(resultHTML('bad',`Till is ${money(diff)} over`,'Something went through the till as itison without being logged, or went through twice.'));
-
-  let missing = null;
+// Cash-up's itison check: the night's log against itison's own lists (what End of shift used to do). Saved to History.
+let cuItison = null;   // { night, html }
+$('cuItisonRun').addEventListener('click', async () => {
+  const n = cuOn, t = live().filter(v => v.night === n), logged = cents(t.reduce((s,v) => s + v.value, 0));
+  const { itison, itisonErr } = await getItison($('cuItisonRun'));
+  const out = []; let missing = null;
   const gap = itisonMissingHTML(itison, itisonErr);
   if (gap) out.push(gap);
-  if (itison && itison.rows.length) { const c = compareNight(n, itison, itisonErr, 'close'); out.push(...c.out); missing = c.missing; }
-
-  // Our own gift vouchers: what the till says was sold tonight against what Voucher Desk gave codes for.
-  const giftsTonight = state.gifts.filter(g => g.night === n && !g.cancelled), giftSold = cents(giftsTonight.reduce((s,g) => s + g.amount, 0));
-  let giftDiff = null;
-  if (giftRaw !== '') {
-    giftDiff = cents(parseFloat(giftRaw) - giftSold);
-    const list = giftsTonight.map(g => `${g.code} · ${money(g.amount)} · ${g.pay}`);
-    if (giftDiff === 0) out.push(resultHTML('ok','Gift voucher sales match', `${money(giftSold)} from ${giftsTonight.length} ${plural(giftsTonight.length,'gift voucher')}.`));
-    else if (giftDiff > 0) out.push(resultHTML('bad',`Gift voucher sales: till is ${money(giftDiff)} more`, "A gift voucher was probably sold on the till without being given a code in Voucher Desk, or an amount was typed wrong. Voucher Desk has these tonight:", list));
-    else out.push(resultHTML('bad',`Gift voucher sales: till is ${money(-giftDiff)} less`, "A gift voucher was given a code but not put through the till, or the payment failed and it wasn't cancelled. Voucher Desk has these tonight:", list));
-  } else if (giftsTonight.length) out.push(resultHTML('warn','Gift voucher sales not checked', `Voucher Desk gave out ${giftsTonight.length} ${plural(giftsTonight.length,'gift voucher')} tonight (${money(giftSold)}). Enter the gift voucher sales from the end-of-day report to check them.`));
-  if (giftDiff) missing = (missing || 0) + 1;
-
+  if (itison && itison.rows.length) { const c = compareNight(n, itison, itisonErr, 'cashup'); out.push(...c.out); missing = c.missing; }
   const open = t.filter(v => !isDone(v));
-  if (open.length) out.push(resultHTML('warn',`${open.length} ${plural(open.length,'voucher')} with steps not ticked`,'They stay under Needs finishing on the Itison tab.', open));
-
-  const sumCls = diff === null ? '' : diff === 0 ? 'good' : 'badc';
-  $('checkOut').innerHTML = `<div class="sum">
-      <div><div class="kpi-label">Logged</div><div class="kpi-val num">${money(logged)}</div></div>
-      <div><div class="kpi-label">Till</div><div class="kpi-val num">${till == null ? '–' : money(till)}</div></div>
-      <div><div class="kpi-label">Difference</div><div class="kpi-val num ${sumCls}">${diff == null ? '–' : diff === 0 ? '£0' : (diff > 0 ? '+' : '−') + money(Math.abs(diff))}</div></div>
-    </div>` + out.join('');
-  $('checkWhen').textContent = 'Saved ' + timeOf(Date.now());
-
-  state.checks = state.checks.filter(c => c.night !== n);
-  state.checks.push({ night:n, at:Date.now(), by:$('closer').value, logged, till, diff, missing });
-  save();
+  if (open.length) out.push(resultHTML('warn',`${open.length} ${plural(open.length,'voucher')} with steps not ticked`,'They stay under Needs finishing on the Itison page.', open));
+  cuItison = { night: n, html: out.join('') };
+  $('cuItisonOut').innerHTML = cuItison.html;
+  if (missing != null) {   // only a real comparison is saved, with the reading's itison line as "till"
+    const f = cuRec(n).f, till = cuNum(f.itDisc) ?? cuNum(f.itRev), diff = till == null ? null : cents(till - logged);
+    state.checks = state.checks.filter(c => c.night !== n);
+    state.checks.push({ night: n, at: Date.now(), by: $('cuBy').value, logged, till, diff, missing });
+    save();
+  }
 });
 
 /* ---------- Cash-up ----------
@@ -2234,6 +2303,7 @@ function cuTakeClaude(read){
 }
 function renderCuPaste(){
   const box = $('cuPasteOut'), f = cuRec(cuOn).f;
+  cuSteps();
   if (!cuRead) { box.hidden = true; box.innerHTML = ''; return; }
   const order = CU_FIELDS.map(f => f[0]);
   const found = Object.values(cuRead.found).sort((a, b) => order.indexOf(a.field) - order.indexOf(b.field));
@@ -2253,6 +2323,8 @@ $('cuPasteOut').addEventListener('click', e => {
   found.forEach(x => { r.f[x.field] = String(x.v); const i = $('cu-' + x.field); if (i) i.value = cuShow(x.field, x.v); });
   cuDoubt = new Set(found.filter(x => x.doubt).map(x => x.field));
   document.querySelectorAll('.cu-line').forEach(l => l.classList.toggle('doubt', cuDoubt.has(l.dataset.line)));
+  if (cuDoubt.size) $('cuAllWrap').open = true;   // show the lines marked "check"
+  cuOpenStep = null;
   r.at = Date.now(); if (!r.by) r.by = $('cuBy').value;
   cuRead = null; renderCuPaste(); cuStore(); renderCuSide(); renderCuPast();
   toast(`Filled in ${found.length} ${plural(found.length, 'box', 'boxes')} from the photos. Check them against the paper.`, 'ok');
@@ -2319,7 +2391,35 @@ function cuLineHTML([id, label, , help]){
   const isCount = id === 'covers';
   return `<div class="cu-line${isCount ? ' count' : ''}" data-line="${id}"><label for="cu-${id}"${help ? ` title="${esc(help)}"` : ''}>${esc(label)}</label><span class="cu-in"><input id="cu-${id}" data-cu="${id}" type="number" step="${isCount ? 1 : 0.01}"${RD_SIGNED.includes(id) ? '' : ' min="0"'} inputmode="decimal" placeholder="–" autocomplete="off"></span></div>`;
 }
-const CU_REST_HELP = { amCard: 'From the 5pm photo', cash: 'WS1 CASH LODGEMENT', covers: 'From SevenRooms' };
+const CU_REST_HINT = { amCard: 'from the 5pm photo', cash: 'WS1 lodgement', covers: 'SevenRooms' };
+const CU_REST = ['amCard', 'amCash', 'pmCash', 'cash', 'covers'];
+// The left column shows one step at a time. Until someone opens one, it's the first step not done yet.
+let cuOpenStep = null;
+function cuSteps(){
+  const r = cuRec(cuOn), f = r.f, has = k => cuNum(f[k]) != null;
+  const photo = ['foodNet','drinksNet','pdqTips','pdq1','pdq2','pdq3','pdq4','pdq5','pdq6'].filter(has).length, rest = CU_REST.filter(has).length;
+  const saved = r.saved && r.at <= r.saved;
+  const st = {
+    photos: cuRead ? { done: false, text: 'Numbers to check' } : photo >= 5 ? { done: true, text: 'Filled in' } : { done: false, text: photo ? 'Part filled in' : 'Waiting for photos' },
+    rest: { done: rest === CU_REST.length, text: rest === CU_REST.length ? 'All typed' : `${rest} of ${CU_REST.length}` },
+    save: { done: !!saved, text: saved ? 'Saved ' + timeOf(r.saved) : r.saved ? 'Changed since saving' : '' },
+  };
+  const open = cuOpenStep || (cuRead ? 'photos' : ['photos','rest','save'].find(k => !st[k].done) || 'save');
+  document.querySelectorAll('#tab-cashup .cu-sec').forEach(sec => {
+    const k = sec.dataset.step, o = st[k];
+    sec.classList.toggle('open', k === open); sec.classList.toggle('done', o.done);
+    sec.querySelector('.cu-sec-head').setAttribute('aria-expanded', String(k === open));
+    sec.querySelector('.cu-step').innerHTML = o.done && k !== open ? icon('check') : ({ photos: 1, rest: 2, save: 3 })[k];
+    $('cuSt-' + k).textContent = o.text;
+  });
+}
+document.addEventListener('click', e => {
+  const h = e.target.closest('#tab-cashup .cu-sec-head'); if (!h) return;
+  const k = h.closest('.cu-sec').dataset.step;
+  cuOpenStep = h.closest('.cu-sec').classList.contains('open') ? null : k;
+  if (cuOpenStep === null) cuOpenStep = ['photos','rest','save'].find(x => x !== k);   // a click on the open one shows the next
+  cuSteps();
+});
 let cuDoubt = new Set();
 // Money shows with pence (520.10, not 520.1); what was typed is kept as it is.
 const cuShow = (id, raw) => { const n = cuNum(raw); return n == null ? (raw ?? '') : id === 'covers' ? String(n) : n.toFixed(2); };
@@ -2330,10 +2430,12 @@ function renderCashup(){
   const put = (box, group) => $(box).innerHTML = CU_FIELDS.filter(f => f[2] === group).map(cuLineHTML).join('');
   put('cuReport', 'report'); put('cuMore', 'more'); put('cuPdq', 'pdq');
   $('cuPdq').insertAdjacentHTML('beforeend', `<div class="cu-line total"><span>Card machines</span><span id="cuPdqTotal">–</span></div>`);
-  const field = id => { const f = CU_FIELDS.find(f => f[0] === id); return cuFieldHTML([f[0], f[1], f[2], CU_REST_HELP[id] || '']); };
+  const field = id => cuFieldHTML(CU_FIELDS.find(f => f[0] === id).slice(0, 3)).replace('</label>', CU_REST_HINT[id] ? ` <small>${CU_REST_HINT[id]}</small></label>` : '</label>');
   $('cuRest').innerHTML = field('amCard')
-    + `<div class="f"><span class="lbl">Card tips at close</span><div class="worked num" id="cuPmCard">–</div><p class="help">Whole day less 5pm</p></div>`
+    + `<div class="f"><span class="lbl">Card tips at close <small>worked out</small></span><div class="worked num" id="cuPmCard">–</div></div>`
     + field('amCash') + field('pmCash') + field('cash') + field('covers');
+  renderItisonSource();
+  $('cuItisonOut').innerHTML = cuItison && cuItison.night === cuOn ? cuItison.html : '';
   const r = cuRec(cuOn);
   document.querySelectorAll('[data-cu]').forEach(i => i.value = cuShow(i.dataset.cu, r.f[i.dataset.cu]));
   if (r.by && [...$('cuBy').options].some(o => o.value === r.by)) $('cuBy').value = r.by;
@@ -2403,7 +2505,7 @@ function renderCuSide(){
   if ((itD != null || itR != null) && (logged || itD || itR)) {
     const hit = [[itD, 'itison £50 & £100 discount'], [itR, 'itison revenue']].find(([x]) => x != null && cents(x - logged) === 0);
     out.push(hit ? resultHTML('ok', 'itison matches Voucher Desk', `${money(logged)} logged on the Itison page, the same as ${esc(hit[1])}.`)
-      : resultHTML('warn', 'itison differs from Voucher Desk', `Voucher Desk logged ${money(logged)}. The report says ${[[itD, 'discount'], [itR, 'revenue']].filter(([x]) => x != null).map(([x, n]) => `${money(x)} (${n})`).join(' and ')}. Check it on the End of shift page.`));
+      : resultHTML('warn', 'itison differs from Voucher Desk', `Voucher Desk logged ${money(logged)}. The report says ${[[itD, 'discount'], [itR, 'revenue']].filter(([x]) => x != null).map(([x, n]) => `${money(x)} (${n})`).join(' and ')}. Press Check with itison below.`));
   }
   const gifts = cents(state.gifts.filter(g => g.night === cuOn && !g.cancelled).reduce((s,g) => s + g.amount, 0)), gs = c.v('giftSold');
   if (gifts && gs == null) out.push(resultHTML('warn', 'Gift voucher sales not typed', `Voucher Desk sold ${money(gifts)} of gift vouchers tonight. Type it in GIFT CERTIFICATE.`));
@@ -2414,9 +2516,15 @@ function renderCuSide(){
     out.push(a < 5 ? resultHTML('ok', a === 0 ? 'Cash is spot on' : `Cash is ${overText(c.over)}`, 'Within £5.')
       : resultHTML(a < 20 ? 'warn' : 'bad', `Cash is ${overText(c.over)}`, 'Check the slips and the report lines above before counting again.'));
   }
-  const n = out.filter(h => !h.includes('result ok')).length;
+  // Anything to look at is shown in full; what's fine folds into one line that opens to show what was checked.
+  const oks = out.filter(h => h.includes('result ok')), todo = out.filter(h => !h.includes('result ok')), n = todo.length;
   $('cuCheckCount').textContent = n ? n + ' ' + plural(n, 'thing') : out.length ? 'All clear' : '';
-  $('cuChecks').innerHTML = out.join('') || '<div class="panel-body"><p class="help" style="margin:0">Checks show here as you type.</p></div>';
+  const wasOpen = !!document.querySelector('#cuChecks .cu-oks[open]');
+  $('cuChecks').innerHTML = todo.join('') + (oks.length ? `<details class="cu-oks"${wasOpen ? ' open' : ''}><summary><div class="result-ic" style="background:var(--ok-soft);color:var(--ok)">${icon('check')}</div><b>${oks.length === 1 ? '1 check is fine' : `${oks.length} checks are fine`}</b><span class="more"></span></summary>${oks.join('')}</details>` : '')
+    || '<div class="panel-body"><p class="help" style="margin:0">Checks show here as the numbers come in.</p></div>';
+  const lines = CU_FIELDS.filter(f => ['report','pdq','more'].includes(f[2])), filled = lines.filter(f => cuNum(r.f[f[0]]) != null).length;
+  $('cuAllSub').textContent = `${filled} of ${lines.length} filled` + (cuDoubt.size ? ` · ${cuDoubt.size} to check` : '');
+  cuSteps();
 
   $('cuBlocks').innerHTML = CU_BLOCKS.map((b, i) => `<div class="cu-block"><span><b>${b.name}</b>Starts at ${esc(b.first)} · ${b.ids.length} ${plural(b.ids.length, 'line')}</span><button class="btn sm" type="button" data-cublock="${i}"><svg class="ic"><use href="#i-copy"/></svg>Copy</button></div>`).join('')
     + `<div class="cu-block"><span><b>Tips sheet</b>Tonight's row, in the cash AM cell · 4 cells</span><button class="btn sm" type="button" data-cublock="tips"><svg class="ic"><use href="#i-copy"/></svg>Copy</button></div>`;
@@ -2442,7 +2550,7 @@ document.addEventListener('input', e => {
   cuStore(); renderCuSide(); renderCuPast();
 });
 $('cuBy').addEventListener('change', () => { const r = cu.nights[cuOn] = cuRec(cuOn); r.by = $('cuBy').value; pref('lastStaff', r.by); cuStore(); renderCuPast(); });
-const cuForget = () => { cuRead = null; cuDoubt = new Set(); };   // what the photos found belongs to the night on screen
+const cuForget = () => { cuRead = null; cuDoubt = new Set(); cuOpenStep = null; };   // what the photos found belongs to the night on screen
 $('cuNight').addEventListener('change', () => { if ($('cuNight').value) { cuOn = $('cuNight').value; cuForget(); renderCashup(); } });
 $('cuBody').addEventListener('click', e => { const tr = e.target.closest('[data-cunight]'); if (tr) { cuOn = tr.dataset.cunight; cuForget(); renderCashup(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
 function cuDoSave(){
@@ -2586,8 +2694,309 @@ function renderHistory(){
   $('hTotal').textContent = money(acc.reduce((s,v)=>s+v.value,0));
   const pill = (ok, okText, badText) => ok == null ? '<span class="pill mute">Not checked</span>' : ok ? `<span class="pill ok">${okText}</span>` : `<span class="pill bad">${badText}</span>`;
   $('cBody').innerHTML = [...state.checks].sort((a,b) => b.at - a.at).map(c => `<tr><td>${niceNight(c.night)}</td><td>${esc(c.by)||'–'}</td><td class="r num">${money(c.logged)}</td><td class="r num">${c.till==null?'–':money(c.till)}</td><td>${pill(c.diff==null?null:c.diff===0,'Matched',(c.diff>0?'+':'−')+money(Math.abs(c.diff||0)))}</td><td>${pill(c.missing==null?null:c.missing===0,'All on itison',`${c.missing} missing`)}</td></tr>`).join('')
-    || `<tr><td colspan="6"><div class="empty"><strong>No checks yet</strong><p>Run one from the End of shift tab and it's saved here.</p></div></td></tr>`;
+    || `<tr><td colspan="6"><div class="empty"><strong>No checks yet</strong><p>Press Check with itison on the Cash-up page and it's saved here.</p></div></td></tr>`;
 }
+/* ---------- Trends ----------
+   Charts of what this laptop holds: its cash-ups (voucherDesk.cashup), itison vouchers and gift vouchers. The page
+   saves nothing but which view was picked. Plain SVG, no library. Colours are a validated categorical order (--c1…). */
+const TR_METRICS = [   // [id, label, group, kind]
+  ['gross', 'Gross takings', 'Takings', 'money'], ['food', 'Food', 'Takings', 'money'], ['drinks', 'Drinks', 'Takings', 'money'],
+  ['covers', 'Covers', 'Takings', 'count'], ['avg', 'Average spend a head', 'Takings', 'money'],
+  ['cards', 'Card machines', 'Takings', 'money'], ['cash', 'Cash takings', 'Takings', 'money'],
+  ['tips', 'Tips', 'Tips and cash', 'money'], ['over', 'Overs and unders', 'Tips and cash', 'money'],
+  ['itCount', 'itison vouchers', 'Vouchers', 'count'], ['itValue', 'itison vouchers (£)', 'Vouchers', 'money'],
+  ['giftCount', 'Gift vouchers sold', 'Vouchers', 'count'], ['giftValue', 'Gift voucher sales (£)', 'Vouchers', 'money'],
+];
+const TR_M = Object.fromEntries(TR_METRICS.map(([id, label, group, kind]) => [id, { id, label, group, kind }]));
+const TR_PAY = [['visa', 'Visa'], ['mastercard', 'Mastercard'], ['amex', 'Amex'], ['offline', 'Offline Card'], ['giftRedeemed', 'Gift cards'], ['tillCash', 'Cash']];
+const TR_DAYS = { '4w': 28, '3m': 91, '12m': 365 };
+const TR_WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const trDate = n => { const [y, m, d] = n.split('-').map(Number); return new Date(y, m - 1, d); };
+const trKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const trAdd = (n, days) => { const d = trDate(n); d.setDate(d.getDate() + days); return trKey(d); };
+const trPeriod = (n, by) => by === 'night' ? n : by === 'month' ? n.slice(0, 7) : trAdd(n, (7 - trDate(n).getDay()) % 7);   // weeks end on Sunday, like the sheets
+const trMonth = (p, long) => new Date(+p.slice(0, 4), +p.slice(5, 7) - 1, 1).toLocaleDateString('en-GB', long ? { month: 'long', year: 'numeric' } : { month: 'short' });
+function trLabel(p, by, short){
+  if (by === 'month') return trMonth(p, !short);
+  const d = trDate(p), dm = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  if (by === 'week') return short ? dm : 'Week ending ' + d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  return short ? dm : niceNight(p);
+}
+function trFmt(kind, x, compact){
+  if (x == null) return '–';
+  const a = Math.abs(x), sg = x < 0 ? '−' : '';
+  if (kind === 'count') return sg + (compact && a >= 10000 ? Math.round(a / 1000) + 'K' : Math.round(a).toLocaleString('en-GB'));
+  if (compact) return sg + '£' + (a >= 10000 ? Math.round(a / 1000) + 'K' : Math.round(a).toLocaleString('en-GB'));
+  return sg + '£' + a.toLocaleString('en-GB', { minimumFractionDigits: Math.round(a * 100) % 100 ? 2 : 0, maximumFractionDigits: 2 });
+}
+const trPct = x => Math.round(x * 100) + '%';
+
+// Everything per night. A cash-up line that wasn't typed stays missing (null), so it's never drawn as £0.
+function trNights(){
+  const out = new Map(), get = n => { if (!out.has(n)) out.set(n, { night: n }); return out.get(n); };
+  Object.entries(cu.nights).forEach(([n, r]) => {
+    const c = cuCalc(r.f), z = k => cuNum(r.f[k]), o = get(n);
+    if (z('foodNet') != null || z('drinksNet') != null) {
+      o.gross = c.gross; o.food = cents((z('foodNet') || 0) * 1.2 - (z('discount') || 0) - (z('itDisc') || 0)); o.drinks = cents((z('drinksNet') || 0) * 1.2);
+    }
+    if (c.covers != null) o.covers = c.covers;
+    if (c.pdqTotal) o.cards = c.pdqTotal;
+    if (z('cash') != null) o.cash = z('cash');
+    if (['amCash', 'pmCash', 'pdqTips'].some(k => z(k) != null)) o.tips = c.tips;
+    if (c.over != null) o.over = c.over;
+    const pay = {}; TR_PAY.forEach(([k]) => { if (z(k) != null) pay[k] = z(k); });
+    if (Object.keys(pay).length) o.pay = pay;
+  });
+  live().forEach(v => { const o = get(v.night); o.itCount = (o.itCount || 0) + 1; o.itValue = cents((o.itValue || 0) + (v.value || 0)); });
+  state.gifts.filter(g => !g.cancelled && g.night).forEach(g => { const o = get(g.night); o.giftCount = (o.giftCount || 0) + 1; o.giftValue = cents((o.giftValue || 0) + (g.amount || 0)); });
+  return out;
+}
+// One number for a group of nights: a total, except average spend (all takings ÷ all covers). Vouchers count as 0 when none.
+function trAgg(id, rows){
+  if (id === 'avg') { const ok = rows.filter(r => r && r.gross != null && r.covers); const c = ok.reduce((s, r) => s + r.covers, 0); return c ? cents(ok.reduce((s, r) => s + r.gross, 0) / c) : null; }
+  const vals = rows.map(r => r && r[id]).filter(x => x != null);
+  if (!vals.length) return /^(it|gift)/.test(id) ? 0 : null;
+  return cents(vals.reduce((a, b) => a + b, 0));
+}
+function trView(){
+  const by = ['night', 'week', 'month'].includes(pref('trBy')) ? pref('trBy') : 'night';
+  const range = $('trRange').value, data = trNights(), end = tonight();
+  const first = [...data.keys()].sort()[0] || end;
+  const days = TR_DAYS[range] || Math.max(1, Math.round((trDate(end) - trDate(first)) / 864e5) + 1);
+  const span = (from, n) => { const ns = []; for (let i = 0; i < n; i++) ns.push(trAdd(from, i)); return ns; };
+  const nights = span(trAdd(end, -(days - 1)), days), before = range === 'all' ? [] : span(trAdd(end, -(2 * days - 1)), days);
+  const group = ns => { const m = new Map(); ns.forEach(n => { const p = trPeriod(n, by); if (!m.has(p)) m.set(p, []); m.get(p).push(n); }); return [...m.entries()].map(([p, ns]) => ({ p, ns })); };
+  return { by, range, data, nights, before, periods: group(nights), prev: group(before), rows: ns => ns.map(n => data.get(n)).filter(Boolean),
+    rangeText: range === 'all' ? 'everything so far' : $('trRange').selectedOptions[0].textContent.replace(/^The /, 'the '),
+    beforeText: range === 'all' ? '' : 'the ' + $('trRange').selectedOptions[0].textContent.replace(/^The last /, '') + ' before' };
+}
+
+/* --- small SVG chart kit --- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent){ const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function trTicks(lo, hi){
+  const span = (hi - lo) || 1, raw = span / 4, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(m => m * p).find(x => x >= raw);
+  const t = []; for (let x = Math.floor(lo / step) * step; x <= Math.ceil(hi / step) * step + step / 1e6; x += step) t.push(+x.toFixed(6));
+  return t.length > 1 ? t : [0, step];
+}
+// The tooltip: the title, then one row per series (a short line key, the value bold, the name after it), then notes.
+function trTip(box){
+  let tip = box.querySelector('.tr-tip');
+  if (!tip) { tip = document.createElement('div'); tip.className = 'tr-tip'; tip.hidden = true; box.appendChild(tip); }
+  return {
+    show(x, title, rows, notes){
+      tip.replaceChildren();
+      const t = document.createElement('div'); t.className = 'tt'; t.textContent = title; tip.appendChild(t);
+      rows.forEach(([color, value, name]) => {
+        const r = document.createElement('div'); r.className = 'tr-row';
+        if (color) { const k = document.createElement('span'); k.className = 'tr-key'; k.style.background = color; r.appendChild(k); }
+        const b = document.createElement('b'); b.textContent = value; r.appendChild(b);
+        if (name) { const nm = document.createElement('span'); nm.textContent = name; r.appendChild(nm); }
+        tip.appendChild(r);
+      });
+      (notes || []).forEach(n => { const d = document.createElement('div'); d.className = 'note'; d.textContent = n; tip.appendChild(d); });
+      tip.hidden = false;
+      const w = tip.offsetWidth, W = box.clientWidth;
+      tip.style.left = Math.max(0, Math.min(W - w, x + 14 + w > W ? x - w - 14 : x + 14)) + 'px';
+    },
+    hide(){ tip.hidden = true; }
+  };
+}
+const trEmpty = (box, text) => { box.classList.remove('tr-chart'); box.innerHTML = `<div class="tr-empty">${esc(text || 'Nothing in this range yet.')}</div>`; };
+/* Columns: o = { cats, titles, series: [{ name, color (or v => colour), vals }], kind, stacked, height, labelMax, notes(i) } */
+function trColumns(box, o){
+  if (!o.series.some(se => se.vals.some(v => v != null && v !== 0))) return trEmpty(box, o.empty);
+  box.innerHTML = ''; box.classList.add('tr-chart');
+  const W = Math.max(280, box.clientWidth), H = o.height || 240, L = 48, R = 6, T = 18, B = 24, n = o.cats.length;
+  const tops = o.cats.map((_, i) => o.stacked ? o.series.reduce((s, se) => s + Math.max(0, se.vals[i] || 0), 0) : Math.max(0, ...o.series.map(se => se.vals[i] || 0)));
+  const lows = o.cats.map((_, i) => Math.min(0, ...o.series.map(se => se.vals[i] || 0)));
+  const ticks = trTicks(Math.min(0, ...lows), Math.max(0, ...tops)), lo = ticks[0], hi = ticks[ticks.length - 1];
+  const y = v => T + (H - T - B) * (1 - (v - lo) / ((hi - lo) || 1));
+  const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.title || '' }, box);
+  const band = (W - L - R) / n, groups = o.stacked ? 1 : o.series.length;
+  const hl = svgEl('rect', { class: 'tr-hl', y: T - 6, height: H - T - B + 6, width: band, x: L, rx: 4 }, svg);
+  ticks.forEach(t => {
+    svgEl('line', { x1: L, x2: W - R, y1: y(t), y2: y(t), class: t === 0 ? 'tr-base' : 'tr-grid' }, svg);
+    svgEl('text', { x: L - 8, y: y(t) + 4, class: 'tr-tick', 'text-anchor': 'end' }, svg).textContent = trFmt(o.kind, t, true);
+  });
+  const bw = Math.max(1, Math.min(24, (band * 0.72 - (groups - 1) * 2) / groups));
+  const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor((W - L - R) / 58))));
+  o.cats.forEach((c, i) => { if ((n - 1 - i) % every === 0) svgEl('text', { x: L + band * (i + .5), y: H - 6, class: 'tr-tick', 'text-anchor': 'middle' }, svg).textContent = c; });
+  // A bar grows from the baseline; only its data end is rounded (4px). Touching stacked parts get a 2px gap.
+  const bar = (x, a, b, color, round) => {
+    let top = y(Math.max(a, b)), bot = y(Math.min(a, b)); if (bot - top < 0.5) return;
+    const up = b >= a, r = round ? Math.min(4, bw / 2, bot - top) : 0;
+    const d = up ? `M${x},${bot}V${top + r}Q${x},${top} ${x + r},${top}H${x + bw - r}Q${x + bw},${top} ${x + bw},${top + r}V${bot}Z`
+                 : `M${x},${top}V${bot - r}Q${x},${bot} ${x + r},${bot}H${x + bw - r}Q${x + bw},${bot} ${x + bw},${bot - r}V${top}Z`;
+    svgEl('path', { d, fill: color }, svg);
+  };
+  const colour = (se, v) => typeof se.color === 'function' ? se.color(v) : se.color;
+  o.cats.forEach((_, i) => {
+    const x0 = L + band * (i + .5) - (o.stacked ? bw : groups * bw + (groups - 1) * 2) / 2;
+    if (o.stacked) {
+      let acc = 0; const parts = o.series.map(se => Math.max(0, se.vals[i] || 0)), last = parts.map(v => v > 0).lastIndexOf(true);
+      parts.forEach((v, k) => { if (!v) return; const gapPx = k < last ? 2 * (hi - lo) / (H - T - B) : 0; bar(x0, acc, acc + v - gapPx, colour(o.series[k], v), k === last); acc += v; });
+    } else o.series.forEach((se, k) => { const v = se.vals[i]; if (v) bar(x0 + k * (bw + 2), 0, v, colour(se, v), true); });
+  });
+  if (o.labelMax && !o.stacked) {   // one direct label: the highest value
+    const v = o.series[0].vals, i = v.reduce((m, x, j) => (x ?? -Infinity) > (v[m] ?? -Infinity) ? j : m, 0);
+    if (v[i] > 0) svgEl('text', { x: L + band * (i + .5) - (groups > 1 ? (bw + 2) / 2 : 0), y: y(v[i]) - 6, class: 'tr-val', 'text-anchor': 'middle' }, svg).textContent = trFmt(o.kind, v[i], true);
+  }
+  const tip = trTip(box);
+  o.cats.forEach((_, i) => {
+    const hit = svgEl('rect', { class: 'tr-hit', x: L + band * i, y: 0, width: band, height: H - B, tabindex: n <= 60 ? 0 : -1, 'aria-label': `${o.titles[i]}: ` + o.series.map(se => `${se.name} ${trFmt(o.kind, se.vals[i])}`).join(', ') }, svg);
+    const on = () => {
+      hl.setAttribute('x', L + band * i); hl.style.opacity = 1;
+      tip.show(L + band * (i + .5), o.titles[i], o.series.map(se => [colour(se, se.vals[i] || 1), trFmt(o.kind, se.vals[i]), se.name]), o.notes ? o.notes(i) : []);
+    };
+    const off = () => { hl.style.opacity = 0; tip.hide(); };
+    hit.addEventListener('pointerenter', on); hit.addEventListener('focus', on);
+    hit.addEventListener('pointerleave', off); hit.addEventListener('blur', off);
+  });
+}
+// Dots, one per night: pts = [{ x, y, title }]
+function trScatter(box, pts, xm, ym){
+  if (pts.length < 2) return trEmpty(box, 'Needs at least two nights with both of these.');
+  box.innerHTML = ''; box.classList.add('tr-chart');
+  const W = Math.max(280, box.clientWidth), H = 300, L = 52, R = 12, T = 12, B = 40;
+  const xt = trTicks(Math.min(0, ...pts.map(p => p.x)), Math.max(...pts.map(p => p.x))), yt = trTicks(Math.min(0, ...pts.map(p => p.y)), Math.max(...pts.map(p => p.y)));
+  const X = v => L + (W - L - R) * (v - xt[0]) / ((xt[xt.length - 1] - xt[0]) || 1), Y = v => T + (H - T - B) * (1 - (v - yt[0]) / ((yt[yt.length - 1] - yt[0]) || 1));
+  const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${ym.label} against ${xm.label}` }, box);
+  yt.forEach(t => { svgEl('line', { x1: L, x2: W - R, y1: Y(t), y2: Y(t), class: t === 0 ? 'tr-base' : 'tr-grid' }, svg); svgEl('text', { x: L - 8, y: Y(t) + 4, class: 'tr-tick', 'text-anchor': 'end' }, svg).textContent = trFmt(ym.kind, t, true); });
+  xt.forEach(t => svgEl('text', { x: X(t), y: H - 22, class: 'tr-tick', 'text-anchor': 'middle' }, svg).textContent = trFmt(xm.kind, t, true));
+  svgEl('text', { x: (L + W - R) / 2, y: H - 4, class: 'tr-tick', 'text-anchor': 'middle' }, svg).textContent = xm.label + ' →';
+  const tip = trTip(box);
+  pts.forEach(p => {
+    svgEl('circle', { cx: X(p.x), cy: Y(p.y), r: 5, fill: 'var(--c1)', class: 'tr-dot' }, svg);
+    const hit = svgEl('circle', { cx: X(p.x), cy: Y(p.y), r: 12, class: 'tr-hit', tabindex: 0, 'aria-label': `${p.title}: ${xm.label} ${trFmt(xm.kind, p.x)}, ${ym.label} ${trFmt(ym.kind, p.y)}` }, svg);
+    const on = () => tip.show(X(p.x), p.title, [[null, trFmt(xm.kind, p.x), xm.label], [null, trFmt(ym.kind, p.y), ym.label]]);
+    hit.addEventListener('pointerenter', on); hit.addEventListener('focus', on);
+    hit.addEventListener('pointerleave', () => tip.hide()); hit.addEventListener('blur', () => tip.hide());
+  });
+}
+const trKeyHTML = items => items.map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('');
+
+/* --- the page --- */
+function trFillSelects(){
+  if ($('trShow').options.length) return;
+  const opts = sel => [...new Set(TR_METRICS.map(m => m[2]))].map(g => `<optgroup label="${g}">${TR_METRICS.filter(m => m[2] === g).map(([id, l]) => `<option value="${id}">${esc(l)}</option>`).join('')}</optgroup>`).join('');
+  $('trShow').innerHTML = opts(); $('trX').innerHTML = opts(); $('trY').innerHTML = opts();
+  $('trShow').value = TR_M[pref('trShow')] ? pref('trShow') : 'gross';
+  $('trRange').value = TR_DAYS[pref('trRange')] || pref('trRange') === 'all' ? pref('trRange') : '4w';
+  $('trCompare').checked = pref('trCompare') === '1';
+  $('trX').value = TR_M[pref('trX')] ? pref('trX') : 'covers'; $('trY').value = TR_M[pref('trY')] ? pref('trY') : 'gross';
+  $('trDeep').open = pref('trDeep') === '1';
+}
+function renderTrends(){
+  trFillSelects();
+  const v = trView(), m = TR_M[$('trShow').value], cmp = $('trCompare').checked && v.prev.length;
+  document.querySelectorAll('#trBy [data-by]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.by === v.by)));
+  $('trCompare').disabled = v.range === 'all';
+  const R = v.rows(v.nights), P = v.rows(v.before);
+  const cuNightsIn = R.filter(r => r.gross != null);
+
+  // 1. The plain answer
+  const say = [];
+  const g = trAgg('gross', R), cov = trAgg('covers', R), avg = trAgg('avg', R), gB = trAgg('gross', P);
+  if (cuNightsIn.length) {
+    say.push(`<b>${trFmt('money', g)}</b> gross takings in ${esc(v.rangeText)}${cov ? `, from <b>${trFmt('count', cov)}</b> covers (${trFmt('money', avg)} a head)` : ''}. ${cuNightsIn.length} ${plural(cuNightsIn.length, 'night')} cashed up.`);
+    if (gB) { const ch = (g - gB) / gB; say.push(`That's <b>${trPct(Math.abs(ch))} ${ch >= 0 ? 'more' : 'less'}</b> than ${esc(v.beforeText)}.`); }
+    const best = cuNightsIn.reduce((a, b) => b.gross > a.gross ? b : a);
+    say.push(`Best night: <b>${esc(niceNight(best.night))}</b>, ${trFmt('money', best.gross)}.`);
+    const fd = trAgg('food', R), dr = trAgg('drinks', R);
+    if (fd + dr > 0) say.push(`Food is ${trPct(fd / (fd + dr))} of takings, drinks ${trPct(dr / (fd + dr))}.`);
+    const ov = R.filter(r => r.over != null);
+    if (ov.length) { const ok = ov.filter(r => Math.abs(r.over) < 5).length; say.push(`Cash was within £5 on ${ok} of ${ov.length} ${plural(ov.length, 'night')}.`); }
+  } else say.push(`No cash-ups saved in ${esc(v.rangeText)} yet. The takings charts fill in as nights are cashed up.`);
+  const itc = trAgg('itCount', R), gc = trAgg('giftCount', R);
+  if (itc || gc) say.push([itc ? `${itc} itison ${plural(itc, 'voucher')} (${trFmt('money', trAgg('itValue', R))})` : '', gc ? `${gc} gift ${plural(gc, 'voucher')} sold (${trFmt('money', trAgg('giftValue', R))})` : ''].filter(Boolean).join(' and ') + '.');
+  $('trSay').innerHTML = '<ul>' + say.map(t => `<li>${t.charAt(0) === '<' ? t : t.charAt(0).toUpperCase() + t.slice(1)}</li>`).join('') + '</ul>';
+
+  // 2. Four numbers, each against the time before
+  $('trKpis').innerHTML = [['gross'], ['covers'], ['avg'], ['tips']].map(([id]) => {
+    const now = trAgg(id, R), was = trAgg(id, P), mm = TR_M[id];
+    const d = now != null && was ? (now - was) / Math.abs(was) : null;
+    const delta = v.range === 'all' ? 'Everything so far' : d == null ? `Nothing to compare with` : Math.abs(d) < 0.005 ? `<b>Same</b> as ${esc(v.beforeText)}` : `<b>${d > 0 ? '▲' : '▼'} ${trPct(Math.abs(d))}</b> on ${esc(v.beforeText)}`;
+    return `<div class="kpi"><div class="kpi-label">${mm.label}</div><div class="kpi-val">${trFmt(mm.kind, now)}</div><div class="tr-delta ${d == null || Math.abs(d) < 0.005 ? '' : d > 0 ? 'up' : 'down'}">${delta}</div></div>`;
+  }).join('');
+
+  // 3. The main chart
+  const byWord = { night: 'Each night', week: 'Each week', month: 'Each month' }[v.by];
+  $('trTitle').textContent = m.label;
+  $('trSub').textContent = `${byWord}, ${v.rangeText}`;
+  const cats = v.periods.map(x => trLabel(x.p, v.by, true)), titles = v.periods.map(x => trLabel(x.p, v.by));
+  const vals = v.periods.map(x => trAgg(m.id, v.rows(x.ns)));
+  const prevVals = cmp ? v.periods.map((_, i) => { const q = v.prev[i]; return q ? trAgg(m.id, v.rows(q.ns)) : null; }) : null;
+  const series = [{ name: cmp ? 'This time' : m.label, color: m.id === 'over' ? (x => x < 0 ? 'var(--c-neg)' : 'var(--c1)') : 'var(--c1)', vals }];
+  if (cmp) series.push({ name: 'The time before', color: 'var(--c-before)', vals: prevVals });
+  trColumns($('trMain'), { cats, titles, series, kind: m.kind, height: 280, labelMax: m.id !== 'over', title: m.label,
+    empty: /^(it|gift)/.test(m.id) ? 'None in this range.' : 'No cash-ups in this range yet.',
+    notes: i => {
+      const rows = v.rows(v.periods[i].ns), out = [];
+      if (cmp && v.prev[i]) out.push('Before: ' + trLabel(v.prev[i].p, v.by));
+      if (v.by !== 'night') { const k = rows.filter(r => r.gross != null).length; if (k && m.group !== 'Vouchers') out.push(`${k} ${plural(k, 'night')} cashed up`); }
+      if (m.id === 'gross' && trAgg('covers', rows)) out.push(`${trFmt('count', trAgg('covers', rows))} covers · ${trFmt('money', trAgg('avg', rows))} a head`);
+      return out;
+    } });
+  $('trLegend').innerHTML = cmp ? trKeyHTML([['var(--c1)', 'This time'], ['var(--c-before)', 'The time before']]) : m.id === 'over' ? trKeyHTML([['var(--c1)', 'Over'], ['var(--c-neg)', 'Under']]) : '';
+  $('trHead').innerHTML = `<tr><th>${{ night: 'Night', week: 'Week ending', month: 'Month' }[v.by]}</th><th class="r">${esc(m.label)}</th>${cmp ? '<th class="r">The time before</th>' : ''}</tr>`;
+  $('trBody').innerHTML = v.periods.map((x, i) => `<tr><td>${esc(titles[i])}</td><td class="r num">${trFmt(m.kind, vals[i])}</td>${cmp ? `<td class="r num">${trFmt(m.kind, prevVals[i])}</td>` : ''}</tr>`).reverse().join('');
+
+  if ($('trDeep').open) renderTrendsDeep(v, m);
+}
+function renderTrendsDeep(v, m){
+  const R = v.rows(v.nights), cats = v.periods.map(x => trLabel(x.p, v.by, true)), titles = v.periods.map(x => trLabel(x.p, v.by));
+  // Food and drinks, stacked
+  const fd = v.periods.map(x => trAgg('food', v.rows(x.ns))), dr = v.periods.map(x => trAgg('drinks', v.rows(x.ns)));
+  trColumns($('trFood'), { cats, titles, kind: 'money', stacked: true, height: 220, empty: 'No cash-ups in this range yet.',
+    series: [{ name: 'Food', color: 'var(--c1)', vals: fd }, { name: 'Drinks', color: 'var(--c2)', vals: dr }],
+    notes: i => fd[i] + dr[i] > 0 ? [`Food ${trPct(fd[i] / (fd[i] + dr[i]))}, drinks ${trPct(dr[i] / (fd[i] + dr[i]))}`] : [] });
+  $('trFoodKey').innerHTML = fd.some(Boolean) || dr.some(Boolean) ? trKeyHTML([['var(--c1)', 'Food'], ['var(--c2)', 'Drinks']]) : '';
+  // By day of the week: the average night for each day, Monday first
+  const order = [1, 2, 3, 4, 5, 6, 0], wd = order.map(d => R.filter(r => trDate(r.night).getDay() === d && (/^(it|gift)/.test(m.id) || r[m.id === 'avg' ? 'gross' : m.id] != null)));
+  const wdVal = wd.map(rows => !rows.length ? null : m.id === 'avg' ? trAgg('avg', rows) : cents(trAgg(m.id, rows) / rows.length));
+  $('trWdTitle').textContent = `${m.label} by day of the week`;
+  $('trWdSub').textContent = m.id === 'avg' ? 'Across all those nights' : 'An average night';
+  trColumns($('trWeekday'), { cats: order.map(d => TR_WD[d].slice(0, 3)), titles: order.map(d => TR_WD[d] + 's'), kind: m.kind, height: 220, labelMax: true,
+    series: [{ name: m.id === 'avg' ? m.label : 'Average', color: 'var(--c1)', vals: wdVal }], notes: i => wd[i].length ? [`From ${wd[i].length} ${plural(wd[i].length, 'night')}`] : [] });
+  // How people pay: one bar split into its parts
+  const pay = TR_PAY.map(([k, name], i) => ({ name, color: `var(--c${i + 1})`, dark: [1, 2, 3, 4].includes(i), v: cents(R.reduce((s, r) => s + Math.max(0, (r.pay && r.pay[k]) || 0), 0)) })).filter(x => x.v > 0);
+  const payT = pay.reduce((s, x) => s + x.v, 0);
+  if (!payT) trEmpty($('trPay'), 'No cash-ups in this range yet.');
+  else {
+    $('trPay').classList.remove('tr-chart');
+    $('trPay').innerHTML = `<div class="tr-segbar" role="img" aria-label="${esc(pay.map(x => `${x.name} ${trPct(x.v / payT)}`).join(', '))}">${pay.map(x => `<div class="${x.dark ? 'dk' : ''}" style="flex:${x.v} 1 0;background:${x.color}" title="${esc(x.name)}: ${trFmt('money', x.v)} (${trPct(x.v / payT)})">${x.v / payT >= 0.08 ? trPct(x.v / payT) : ''}</div>`).join('')}</div>`
+      + `<div class="tr-paylist">${pay.map(x => `<div><i style="background:${x.color}"></i><span>${esc(x.name)}</span><b>${trFmt('money', x.v)}</b><span>${trPct(x.v / payT)}</span></div>`).join('')}</div>`;
+  }
+  // Overs and unders
+  const ov = v.periods.map(x => trAgg('over', v.rows(x.ns)));
+  trColumns($('trOver'), { cats, titles, kind: 'money', height: 220, empty: 'No cash counted in this range yet.',
+    series: [{ name: 'Over or under', color: x => x < 0 ? 'var(--c-neg)' : 'var(--c1)', vals: ov }] });
+  $('trOverKey').innerHTML = ov.some(x => x) ? trKeyHTML([['var(--c1)', 'Over'], ['var(--c-neg)', 'Under']]) : '';
+  // itison by deal
+  const deals = {}; live().filter(x => v.nights.includes(x.night)).forEach(x => { deals[x.deal || '?'] = (deals[x.deal || '?'] || 0) + 1; });
+  const dRows = Object.entries(deals).sort((a, b) => b[1] - a[1]), dMax = dRows.length ? dRows[0][1] : 0;
+  if (!dRows.length) trEmpty($('trDeals'), 'No itison vouchers in this range.');
+  else { $('trDeals').classList.remove('tr-chart'); $('trDeals').innerHTML = dRows.map(([d, n]) => `<div class="tr-hrow"><span class="nm" title="${esc(d)}">${esc(d)}</span><span class="tk"><span class="br" style="width:${n / dMax * 100}%"></span></span><span class="vl">${n}</span></div>`).join(''); }
+  // When itison vouchers come in
+  const hrs = {}; live().filter(x => v.nights.includes(x.night)).forEach(x => { const h = new Date(x.at).getHours(); hrs[h] = (hrs[h] || 0) + 1; });
+  const hk = Object.keys(hrs).map(Number); const hFrom = hk.length ? Math.min(12, ...hk.map(h => h < DAY_START_HOUR ? h + 24 : h)) : 12, hTo = hk.length ? Math.max(22, ...hk.map(h => h < DAY_START_HOUR ? h + 24 : h)) : 22;
+  const hours = []; for (let h = hFrom; h <= hTo; h++) hours.push(h % 24);
+  const hLab = h => (h % 12 || 12) + (h < 12 ? 'am' : 'pm');
+  trColumns($('trHours'), { cats: hours.map(hLab), titles: hours.map(h => `${hLab(h)} to ${hLab((h + 1) % 24)}`), kind: 'count', height: 220, labelMax: true, empty: 'No itison vouchers in this range.',
+    series: [{ name: 'Vouchers', color: 'var(--c1)', vals: hours.map(h => hrs[h] || 0) }] });
+  // Two things together
+  const xm = TR_M[$('trX').value], ym = TR_M[$('trY').value];
+  const val = (r, id) => id === 'avg' ? (r.gross != null && r.covers ? cents(r.gross / r.covers) : null) : /^(it|gift)/.test(id) ? (r[id] || 0) : r[id];
+  trScatter($('trScatter'), R.filter(r => r.gross != null || r.cash != null).map(r => ({ x: val(r, xm.id), y: val(r, ym.id), title: niceNight(r.night) })).filter(p => p.x != null && p.y != null), xm, ym);
+}
+['trShow', 'trRange', 'trX', 'trY'].forEach(id => $(id).addEventListener('change', () => { pref(id, $(id).value); renderTrends(); }));
+$('trCompare').addEventListener('change', () => { pref('trCompare', $('trCompare').checked ? '1' : '0'); renderTrends(); });
+$('trBy').addEventListener('click', e => { const b = e.target.closest('[data-by]'); if (b) { pref('trBy', b.dataset.by); renderTrends(); } });
+$('trDeep').addEventListener('toggle', () => { pref('trDeep', $('trDeep').open ? '1' : '0'); if ($('trDeep').open) renderTrends(); });
+let trResize = 0;
+addEventListener('resize', () => { clearTimeout(trResize); trResize = setTimeout(() => { if (tabOn === 'trends') renderTrends(); }, 150); });
+
 function download(name, text, type){
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], {type}));
@@ -3214,7 +3623,7 @@ $('codeSuggest').addEventListener('mousedown', e => {   // mousedown, so it runs
    Each laptop keeps its own copy of the log (localStorage, as before) and, once connected, sends its changes to the
    shared log (netlify/functions/sync.mjs) and picks up the other laptops' changes: right after every change, every
    20 seconds while Voucher Desk is open, and when the window comes back into view. Records are vouchers ("v:id"),
-   gift vouchers ("g:id"), end of shift checks ("c:night") and settings ("s:name"). The newest change to each wins.
+   gift vouchers ("g:id"), itison checks ("c:night") and settings ("s:name"). The newest change to each wins.
    `shadow` holds a fingerprint of each record as this laptop last had it, to spot what changed; `pending` the changes
    not yet accepted by the shared log. The passcode is kept on this laptop only (never in the backup file). */
 function loadSyncMeta(){ try { return JSON.parse(localStorage.getItem('voucherDesk.sync')) || null; } catch(e){ return null; } }
@@ -3347,7 +3756,7 @@ function renderSyncSettings(){
   const waiting = on ? Object.keys(sync.pending).length : 0;
   $('syncText').innerHTML = !on
     ? (syncInfo || "This laptop isn't connected. Everything is saved on this laptop only. To share the log with the other work laptops, type the sync passcode and press <b>Connect this laptop</b>.")
-    : st === 'ok' ? `Connected. Vouchers, gift vouchers, end of shift checks and settings are shared with the other laptops, and saved online as a live backup. Last synced ${timeOf(sync.lastOk)}.`
+    : st === 'ok' ? `Connected. Vouchers, gift vouchers, itison checks and settings are shared with the other laptops, and saved online as a live backup. Last synced ${timeOf(sync.lastOk)}.`
     : st === 'offline' ? `Can't reach the shared log right now (no internet?). Everything is still saved on this laptop${waiting ? `, and ${waiting} ${plural(waiting, 'change')} will be sent when it's back` : ''}. Gift vouchers can't be sold until it's back, so two laptops can't give out the same code.`
     : st === 'badpass' ? 'The sync passcode is wrong, or it was changed in Netlify. Disconnect this laptop, then connect it again with the right passcode.'
     : st === 'notsetup' ? "Sync isn't set up on Netlify yet: the VD_PASSCODE setting is missing. Everything is saved on this laptop until it is."
