@@ -296,42 +296,56 @@ a.code-chip:hover{border-color:var(--accent,#2b59ff);color:var(--accent,#2b59ff)
 a.code-chip .ic{width:12px;height:12px}
 
 /* ---------- cash-up ---------- */
-.cu-layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
-@media (max-width:1100px){.cu-layout{grid-template-columns:minmax(0,1fr)}}
-.cu-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line)}
-.cu-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line);font-size:14px}
-.cu-row:last-child{border-bottom:0}
-.cu-row .num{font-weight:600;text-align:right}
-.cu-row.big{padding:14px 20px}
-.cu-row.big .num{font-size:22px;letter-spacing:-.4px}
-.cu-row small{display:block;font-size:12px;color:var(--ink-3);font-weight:400;letter-spacing:0}
-.cu-row .good{color:var(--ok)} .cu-row .warnc{color:var(--warn)} .cu-row .badc{color:var(--bad)}
-.cu-row .mute{color:var(--ink-3)}
-.fields.compact.cu-four{grid-template-columns:repeat(4,minmax(0,1fr))}
-.cu-more{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
-.cu-step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;margin-right:10px;vertical-align:2px}
-.cu-sub{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 0 12px}
-.cu-sub small{font-weight:400;color:var(--ink-3);margin-left:6px}
-.cu-sub:not(:first-child){margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.cu-top{margin-bottom:4px}
+.cu-sec{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+.cu-sec h3{font-size:15px;font-weight:600;margin:0 0 14px;display:flex;align-items:center}
+.cu-sec > .help{margin-bottom:12px}
+.cu-step{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:600;margin-right:10px}
+.fields.compact.cu-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cu-save-row{display:flex;align-items:center;gap:12px;margin-top:10px}
+.cu-more{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .cu-more summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--ink-2)}
-.cu-more .fields{margin-top:14px}
 .cu-blocks{display:grid;gap:8px;margin-top:10px}
-.cu-qr-row{display:flex;gap:24px;align-items:center}
-.cu-qr{flex:none;width:156px;height:156px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm)}
+.cu-block{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
+.cu-block b{color:var(--ink);font-weight:600;display:block}
+.cu-qr-row{display:flex;gap:16px;align-items:center}
+.cu-qr{flex:none;width:116px;height:116px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm)}
 .cu-qr img{display:block;width:100%;height:100%}
-.cu-qr-steps{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--ink-2);font-size:14px}
-.cu-qr-steps li::marker{color:var(--accent-text);font-weight:600}
+.cu-qr-steps{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--ink-2);font-size:13px}
+.cu-qr-steps li::marker{color:var(--ink-3);font-weight:600}
 #cuQrNote .btn{margin-left:auto}
+#cuQrNote.banner{margin:0}
 #cuPasteOut .banner{margin:12px 0 0}
-.cu-found{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;margin:14px 0;font-size:14px}
+.cu-found{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:14px 0;font-size:14px}
 .cu-found div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:4px}
 .cu-found .num{font-weight:600}
 .cu-found small{color:var(--warn);font-weight:500;margin-left:6px}
-.cu-found .doubt span:first-child::after{content:'check';margin-left:8px;padding:1px 7px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:11px;font-weight:600}
+.cu-found .doubt span:first-child::after,.cu-line.doubt label::after{content:'check';margin-left:8px;padding:1px 7px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:11px;font-weight:600}
 .cu-photo-btns{display:flex;gap:8px;margin-top:12px}
-.cu-block{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
-.cu-block b{color:var(--ink);font-weight:600;display:block}
 .f .worked{height:var(--h);display:flex;align-items:center;font-weight:600;font-variant-numeric:tabular-nums}
+#cuTotals .kpi-sub{font-size:12px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cuTotals .kpi.good .kpi-val{color:var(--ok)} #cuTotals .kpi.badc{background:var(--bad-soft,var(--warn-soft));border-color:var(--bad-line,var(--warn-line))} #cuTotals .kpi.badc .kpi-val,#cuTotals .kpi.badc .kpi-label{color:var(--bad)}
+#cuTotals .kpi-val.mute{color:var(--ink-3)}
+#cuTotals .kpi-val{white-space:nowrap} #cuTotals .kpi-val small{font-size:15px;font-weight:500;letter-spacing:0;margin-left:4px}
+.cu-all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;align-items:start}
+.cu-sub{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 0 4px}
+.cu-sub small{font-weight:400;color:var(--ink-3);margin-left:6px}
+.cu-lines + .cu-sub{margin-top:22px}
+.cu-line{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);min-height:36px;font-size:14px}
+.cu-line:last-child{border-bottom:0}
+.cu-line label{color:var(--ink-2);cursor:pointer;min-width:0}
+.cu-line .cu-in{display:flex;align-items:center;flex:none}
+.cu-line .cu-in::before{content:"£";color:var(--ink-3);margin-right:2px}
+.cu-line .cu-in:has(input:placeholder-shown)::before{visibility:hidden}
+.cu-line.count .cu-in::before{content:none}
+.cu-line input{field-sizing:content;min-width:56px;max-width:140px;height:30px;text-align:right;border:1px solid transparent;background:transparent;border-radius:var(--r-sm);padding:0 8px 0 4px;font:inherit;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield;transition:border-color .15s,background .15s}
+.cu-line input::-webkit-outer-spin-button,.cu-line input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cu-line input::placeholder{color:var(--ink-3);font-weight:400}
+.cu-line input:hover{border-color:var(--line)}
+.cu-line input:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-soft)}
+.cu-line.total{font-weight:600}
+.cu-line.total span:last-child{padding-right:9px;font-variant-numeric:tabular-nums}
+@media (max-width:1000px){.cu-all{grid-template-columns:minmax(0,1fr)}}
 #cuBody tr{cursor:pointer}
 #cuBody tr.on td{background:var(--accent-soft)}
 /* ---------- history ---------- */
@@ -732,64 +746,66 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
   <!-- ================= CASH-UP ================= -->
   <section id="tab-cashup" hidden>
     <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-inbox"/></svg></span>Cash-up</h1><p>Photo the readings and the card machine slips, type the tips and the cash, check, then fill Excel. Saved on this laptop only.</p></div></div>
-    <div class="cu-layout">
-      <div class="stack">
-        <div class="panel">
-          <div class="panel-head"><h2><span class="cu-step">1</span>Photos</h2><span class="sub">The readings and the card slips, from any phone</span></div>
-          <div class="panel-body">
+    <div class="layout">
+      <div class="panel">
+        <div class="panel-head"><h2>Tonight's cash-up</h2><span class="sub" id="cuStatus"></span></div>
+        <div class="panel-body">
+          <div class="fields cu-top">
+            <div class="f"><label for="cuNight">Night</label><input class="input" type="date" id="cuNight"></div>
+            <div class="f"><label for="cuBy">Cashed up by</label><select class="select" id="cuBy"></select></div>
+          </div>
+          <section class="cu-sec">
+            <h3><span class="cu-step">1</span>Photos</h3>
             <div class="cu-qr-row">
               <div class="cu-qr" id="cuQr" hidden></div>
               <ol class="cu-qr-steps" id="cuQrSteps" hidden>
-                <li>Point any phone's camera at this code. Tap the link.</li>
-                <li>Lay the final reading and all 6 card machine slips side by side. Take one photo of them all. Then one of the 5pm reading.</li>
-                <li>The numbers show up here. Check them against the paper, then press <b>Fill these in</b>.</li>
+                <li>Scan this with any phone's camera.</li>
+                <li>Photo the final reading with all 6 slips. Then the 5pm reading.</li>
+                <li>Check the numbers below, then press <b>Fill these in</b>.</li>
               </ol>
             </div>
             <div id="cuQrNote" hidden></div>
             <div id="cuPasteOut" hidden></div>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h2><span class="cu-step">2</span>Type the rest</h2><span class="sub">The tips box, the cash and SevenRooms</span></div>
-          <div class="panel-body"><div class="fields compact cu-four" id="cuRest"></div></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h2>All the numbers</h2><span class="sub">Filled in from the photos. Check or correct them here</span></div>
-          <div class="panel-body">
-            <h3 class="cu-sub">Maitre'D final reading</h3>
-            <div class="fields compact" id="cuReport"></div>
-            <details class="cu-more" id="cuMoreWrap"><summary>More lines <span id="cuMoreCount"></span></summary><div class="fields compact" id="cuMore"></div></details>
-            <h3 class="cu-sub">Card machines <small>On each slip: Totals, SALE Amount</small></h3>
-            <div class="fields compact" id="cuPdq"></div>
-          </div>
-        </div>
-      </div>
-      <div class="stack cu-side">
-        <div class="panel">
-          <div class="panel-head"><h2>Tonight</h2><span class="sub" id="cuStatus"></span></div>
-          <div class="panel-body cu-top">
-            <div class="f"><label for="cuNight">Night</label><input class="input" type="date" id="cuNight"></div>
-            <div class="f"><label for="cuBy">Cashed up by</label><select class="select" id="cuBy"></select></div>
-          </div>
-          <div id="cuTotals"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h2><span class="cu-step">3</span>To look at</h2><span class="sub" id="cuCheckCount"></span></div>
-          <div id="cuChecks"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h2><span class="cu-step">4</span>Save and fill Excel</h2></div>
-          <div class="panel-body">
-            <p class="help" style="margin-top:0">Open the TAKINGS and DAILY TIPS files in Excel first. Fill Excel only types numbers into empty cells.</p>
-            <div class="actions">
-              <button class="btn primary block lg" type="button" id="cuSaveFill">Save and fill Excel</button>
-              <button class="btn block" type="button" id="cuSave">Just save</button>
+          </section>
+          <section class="cu-sec">
+            <h3><span class="cu-step">2</span>Type the rest</h3>
+            <div class="fields compact cu-two" id="cuRest"></div>
+          </section>
+          <section class="cu-sec">
+            <h3><span class="cu-step">3</span>Save and fill Excel</h3>
+            <p class="help">Fix anything orange in <b>To look at</b> first. Open the TAKINGS and DAILY TIPS files in Excel, then press:</p>
+            <button class="btn primary block lg" type="button" id="cuSaveFill">Save and fill Excel</button>
+            <div class="cu-save-row">
+              <button class="btn sm" type="button" id="cuSave">Just save</button>
+              <span class="help">Fill Excel only types into empty cells.</span>
             </div>
             <details class="cu-more"><summary>No Fill Excel on this laptop?</summary>
               <p class="help" style="margin-top:12px">Paste by hand, one block at a time: click the cell for tonight next to the first line named, then paste.</p>
               <div class="cu-blocks" id="cuBlocks"></div>
               <button class="btn block" type="button" id="cuFill" style="margin-top:12px"><svg class="ic"><use href="#i-copy"/></svg>Copy for the Excel filler</button>
             </details>
+          </section>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="kpis" id="cuTotals"></div>
+        <div class="panel">
+          <div class="panel-head"><h2>To look at</h2><span class="sub" id="cuCheckCount"></span></div>
+          <div id="cuChecks"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>All the numbers</h2><span class="sub">Click a number to correct it</span></div>
+          <div class="panel-body cu-all">
+            <div>
+              <h3 class="cu-sub">Maitre'D final reading</h3>
+              <div class="cu-lines" id="cuReport"></div>
+            </div>
+            <div>
+              <h3 class="cu-sub">Card machines <small>Totals, SALE on each slip</small></h3>
+              <div class="cu-lines" id="cuPdq"></div>
+              <h3 class="cu-sub">Other lines <small>Only if they're on the sheet tonight</small></h3>
+              <div class="cu-lines" id="cuMore"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1215,13 +1231,13 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <p>Do this in the office, with the 5pm and final Maitre'D readings, the six card machine slips and the tips counted. The Excel sheets stay exactly as they are. Voucher Desk only does the sums and types the numbers in for you.</p>
           <ol class="g-steps">
             <li><div>Click <span class="ui">Cash-up</span> at the top. Check <b>Night</b> is tonight and choose your name.</div></li>
-            <li><div><b>1 Photos.</b> Point any phone's camera at the QR code on the Cash-up page. Tap the link.</div></li>
+            <li><div><b>1 Photos.</b> Point any phone's camera at the QR code on the left. Tap the link.</div></li>
             <li><div>Lay the final reading and all 6 card machine slips side by side. Take one photo of them all. Fill the photo with the paper. Hold the phone straight over it. If it's dark, turn the flash on.<small>If the phone says <b>Take this one again</b>, do that. If it says it again, take two photos: the reading and 3 slips, then the other 3.</small></div></li>
             <li><div>Take one more photo: the 5pm reading.<small>Only its <b>TIPS DUE</b> is used, for Card tips at 5pm.</small></div></li>
             <li><div>The numbers show up on the laptop. Check them against the paper. Lines marked <b>check</b> didn't add up: look at those closely. Then press <span class="ui blue">Fill these in</span>.</div></li>
             <li><div><b>2 Type the rest:</b> the cash tips at 5pm and at close, the cash takings and the covers.<small>Cash takings is <b>WS1 CASH LODGEMENT</b> on the sheet. Covers come from SevenRooms on the iPad. Card tips at close works itself out.</small></div></li>
-            <li><div><b>3 To look at</b>, on the right. Green means all good. Fix anything orange or red first.<small>Every number is under <b>All the numbers</b>, to correct by hand. Orange doesn't always mean a typo. If it says a gap is the same as a line, like Staff Produce, the till was told the wrong payment. Excel is still right.</small></div></li>
-            <li><div><b>4</b> Open the TAKINGS and DAILY TIPS files in Excel. Press <span class="ui blue">Save and fill Excel</span>.<small>The first time, Chrome asks to open Shortcuts. Tick <b>Always allow</b>, then press <b>Open</b>.</small></div></li>
+            <li><div>Look at <b>To look at</b>, on the right. Green means all good. Fix anything orange or red first.<small>To correct a number, click it under <b>All the numbers</b> and type. Orange doesn't always mean a typo. If it says a gap is the same as a line, like Staff Produce, the till was told the wrong payment. Excel is still right.</small></div></li>
+            <li><div><b>3</b> Open the TAKINGS and DAILY TIPS files in Excel. Press <span class="ui blue">Save and fill Excel</span>.<small>The first time, Chrome asks to open Shortcuts. Tick <b>Always allow</b>, then press <b>Open</b>.</small></div></li>
             <li><div>Fill Excel says what it will fill. Press <span class="ui">Fill</span>, check the sheet, then save it as usual.</div></li>
           </ol>
           <div class="g-box tip">No Fill Excel on this laptop? Open <b>No Fill Excel on this laptop?</b> under the button. Use the <span class="ui">Copy</span> buttons: click tonight's cell on the line it names, then paste. One block at a time.</div>
@@ -2234,7 +2250,9 @@ $('cuPasteOut').addEventListener('click', e => {
   if (e.target.closest('#cuPasteClear')) { cuRead = null; renderCuPaste(); return; }
   if (!e.target.closest('#cuPasteFill') || !cuRead) return;
   const r = cu.nights[cuOn] = cuRec(cuOn), found = Object.values(cuRead.found);
-  found.forEach(x => { r.f[x.field] = String(x.v); const i = $('cu-' + x.field); if (i) i.value = String(x.v); });
+  found.forEach(x => { r.f[x.field] = String(x.v); const i = $('cu-' + x.field); if (i) i.value = cuShow(x.field, x.v); });
+  cuDoubt = new Set(found.filter(x => x.doubt).map(x => x.field));
+  document.querySelectorAll('.cu-line').forEach(l => l.classList.toggle('doubt', cuDoubt.has(l.dataset.line)));
   r.at = Date.now(); if (!r.by) r.by = $('cuBy').value;
   cuRead = null; renderCuPaste(); cuStore(); renderCuSide(); renderCuPast();
   toast(`Filled in ${found.length} ${plural(found.length, 'box', 'boxes')} from the photos. Check them against the paper.`, 'ok');
@@ -2296,20 +2314,30 @@ function cuFieldHTML([id, label, , help]){
   const input = `<input class="input num" id="cu-${id}" data-cu="${id}" type="number" step="${isCount ? 1 : 0.01}"${RD_SIGNED.includes(id) ? '' : ' min="0"'} inputmode="decimal" placeholder="${isCount ? '0' : '0.00'}" autocomplete="off">`;
   return `<div class="f"><label for="cu-${id}">${esc(label)}</label>${isCount ? input : `<div class="money">${input}</div>`}${help ? `<p class="help">${esc(help)}</p>` : ''}</div>`;
 }
+// One line of "All the numbers": the name, and the number as a quiet box that only shows its border on hover or click.
+function cuLineHTML([id, label, , help]){
+  const isCount = id === 'covers';
+  return `<div class="cu-line${isCount ? ' count' : ''}" data-line="${id}"><label for="cu-${id}"${help ? ` title="${esc(help)}"` : ''}>${esc(label)}</label><span class="cu-in"><input id="cu-${id}" data-cu="${id}" type="number" step="${isCount ? 1 : 0.01}"${RD_SIGNED.includes(id) ? '' : ' min="0"'} inputmode="decimal" placeholder="–" autocomplete="off"></span></div>`;
+}
+const CU_REST_HELP = { amCard: 'From the 5pm photo', cash: 'WS1 CASH LODGEMENT', covers: 'From SevenRooms' };
+let cuDoubt = new Set();
+// Money shows with pence (520.10, not 520.1); what was typed is kept as it is.
+const cuShow = (id, raw) => { const n = cuNum(raw); return n == null ? (raw ?? '') : id === 'covers' ? String(n) : n.toFixed(2); };
+document.addEventListener('change', e => { const id = e.target.dataset && e.target.dataset.cu; if (id && cuNum(e.target.value) != null) e.target.value = cuShow(id, e.target.value); });   // lines the photos weren't sure of, marked "check" until they're changed or the night changes
 function renderCashup(){
   if (!cuOn) cuOn = tonight();
   $('cuNight').value = cuOn;
-  const put = (box, group) => $(box).innerHTML = CU_FIELDS.filter(f => f[2] === group).map(cuFieldHTML).join('');
+  const put = (box, group) => $(box).innerHTML = CU_FIELDS.filter(f => f[2] === group).map(cuLineHTML).join('');
   put('cuReport', 'report'); put('cuMore', 'more'); put('cuPdq', 'pdq');
-  const field = id => cuFieldHTML(CU_FIELDS.find(f => f[0] === id));
-  $('cuRest').innerHTML = ['amCard', 'amCash', 'pmCash'].map(field).join('')
+  $('cuPdq').insertAdjacentHTML('beforeend', `<div class="cu-line total"><span>Card machines</span><span id="cuPdqTotal">–</span></div>`);
+  const field = id => { const f = CU_FIELDS.find(f => f[0] === id); return cuFieldHTML([f[0], f[1], f[2], CU_REST_HELP[id] || '']); };
+  $('cuRest').innerHTML = field('amCard')
     + `<div class="f"><span class="lbl">Card tips at close</span><div class="worked num" id="cuPmCard">–</div><p class="help">Whole day less 5pm</p></div>`
-    + ['cash', 'covers'].map(field).join('');
+    + field('amCash') + field('pmCash') + field('cash') + field('covers');
   const r = cuRec(cuOn);
-  document.querySelectorAll('[data-cu]').forEach(i => i.value = r.f[i.dataset.cu] ?? '');
+  document.querySelectorAll('[data-cu]').forEach(i => i.value = cuShow(i.dataset.cu, r.f[i.dataset.cu]));
   if (r.by && [...$('cuBy').options].some(o => o.value === r.by)) $('cuBy').value = r.by;
-  const moreUsed = CU_FIELDS.filter(f => f[2] === 'more' && cuNum(r.f[f[0]]) != null).length;
-  $('cuMoreWrap').open = moreUsed > 0;
+  cuDoubt.forEach(id => { const l = document.querySelector(`.cu-line[data-line="${id}"]`); if (l) l.classList.add('doubt'); });
   renderCuPaste(); renderCuQr();
   renderCuSide(); renderCuPast();
 }
@@ -2326,16 +2354,15 @@ function renderCuSide(){
   const r = cuRec(cuOn), c = cuCalc(r.f);
   $('cuStatus').textContent = r.saved ? (r.at > r.saved ? 'Changed since it was saved' : 'Saved ' + niceNight(nightOf(r.saved)) + ' ' + timeOf(r.saved)) : r.at ? 'Not saved yet' : niceNight(cuOn);
   $('cuPmCard').textContent = c.pmCard == null ? '–' : money(c.pmCard);
-  $('cuMoreCount').textContent = '(itison revenue, deposits, comps)';
-  const row = (label, val, cls = '', sub = '', big = false) => `<div class="cu-row${big ? ' big' : ''}"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><span class="num ${cls}">${val}</span></div>`;
+  $('cuPdqTotal').textContent = c.pdqTotal ? money(c.pdqTotal) : '–';
+  const kpi = (label, val, sub, cls = '') => `<div class="kpi ${cls}"><div class="kpi-label">${label}</div><div class="kpi-val num${val === '–' ? ' mute' : ''}">${val}</div><div class="kpi-sub">${sub}</div></div>`;
   const has = c.v('foodNet') != null || c.v('drinksNet') != null;
+  const oc = overCls(c.over);
   $('cuTotals').innerHTML =
-    row('Gross takings', has ? money(c.gross) : '–', has ? '' : 'mute', c.avg ? `Average spend ${money(c.avg)} · ${c.covers} covers` : '', true) +
-    row('Card machines', c.pdqTotal ? money(c.pdqTotal) : '–', c.pdqTotal ? '' : 'mute') +
-    row('Cash the till expects', has ? money(c.expected) : '–', has ? '' : 'mute', 'WS1 daily sub total') +
-    row('Cash counted', c.v('cash') == null ? '–' : money(c.v('cash')), c.v('cash') == null ? 'mute' : '') +
-    row('Overs / unders', overText(c.over), overCls(c.over), c.sheet == null ? '' : `${signed(c.sheet)} on the sheet`, true) +
-    row('Tips today', c.tips ? money(c.tips) : '–', c.tips ? '' : 'mute', 'Cash and card, AM and PM');
+    kpi('Gross takings', has ? money(c.gross) : '–', c.avg ? `${money(c.avg)} a head · ${c.covers} covers` : 'Food and drinks, with VAT') +
+    kpi('Cash the till expects', has ? money(c.expected) : '–', c.v('cash') == null ? 'WS1 daily sub total' : `Counted ${money(c.v('cash'))}`) +
+    kpi('Overs / unders', c.over == null ? '–' : c.over === 0 ? 'Spot on' : `${money(Math.abs(c.over))}<small>${c.over > 0 ? 'over' : 'under'}</small>`, c.sheet == null ? 'Once the cash is typed' : `${signed(c.sheet)} on the sheet`, oc === 'good' ? 'good' : oc === 'warnc' ? 'attn' : oc === 'badc' ? 'badc' : '') +
+    kpi('Tips today', c.tips ? money(c.tips) : '–', 'Cash and card');
 
   const out = [];
   if (c.missing.length) out.push(resultHTML('warn', 'Still to fill in', esc(c.missing.map(k => k === 'pdq' ? 'the card machines' : CU_LABEL[k]).join(', ')) + '.'));
@@ -2411,10 +2438,11 @@ document.addEventListener('input', e => {
   const id = e.target.dataset && e.target.dataset.cu; if (!id) return;
   const r = cu.nights[cuOn] = cuRec(cuOn);
   r.f[id] = e.target.value; r.at = Date.now(); if (!r.by) r.by = $('cuBy').value;
+  if (cuDoubt.delete(id)) { const l = e.target.closest('.cu-line'); if (l) l.classList.remove('doubt'); }
   cuStore(); renderCuSide(); renderCuPast();
 });
 $('cuBy').addEventListener('change', () => { const r = cu.nights[cuOn] = cuRec(cuOn); r.by = $('cuBy').value; pref('lastStaff', r.by); cuStore(); renderCuPast(); });
-const cuForget = () => { cuRead = null; };   // what the photos found belongs to the night on screen
+const cuForget = () => { cuRead = null; cuDoubt = new Set(); };   // what the photos found belongs to the night on screen
 $('cuNight').addEventListener('change', () => { if ($('cuNight').value) { cuOn = $('cuNight').value; cuForget(); renderCashup(); } });
 $('cuBody').addEventListener('click', e => { const tr = e.target.closest('[data-cunight]'); if (tr) { cuOn = tr.dataset.cunight; cuForget(); renderCashup(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
 function cuDoSave(){
