@@ -382,72 +382,148 @@ a.code-chip .ic{width:12px;height:12px}
 @media (max-width:1000px){.cu-all{grid-template-columns:minmax(0,1fr)}}
 #cuBody tr{cursor:pointer}
 /* ---- Trends ---- */
-#tab-trends > * + *{margin-top:20px}
-.tr-controls{display:flex;flex-wrap:wrap;gap:16px;align-items:end;padding:16px 20px}
-.tr-controls .f{min-width:0}
-.tr-controls #trShow{min-width:230px} .tr-controls #trRange{min-width:190px}
-.tr-compare{margin-left:auto}
+#tab-trends > * + *, #trBody > * + *{margin-top:20px}
 .tr-seg{display:flex;height:var(--h);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);padding:3px;gap:2px}
-.tr-seg button{all:unset;padding:0 14px;border-radius:6px;font-size:14px;font-weight:500;color:var(--ink-2);cursor:pointer;display:grid;place-items:center}
+.tr-seg button{all:unset;padding:0 12px;border-radius:6px;font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;white-space:nowrap}
 .tr-seg button:hover{color:var(--ink)}
 .tr-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(16,19,24,.08)}
 .tr-seg button:focus-visible{outline:2px solid var(--accent)}
-.tr-say ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px;color:var(--ink-2)}
-.tr-say li b{color:var(--ink);font-weight:600}
-.tr-say li:first-child{font-size:17px;color:var(--ink)}
-.tr-delta{font-size:13px;margin-top:4px;color:var(--ink-3)}
-.tr-delta b{font-weight:600}
-.tr-delta.up b{color:var(--ok)} .tr-delta.down b{color:var(--bad)}
-.tr-chart{position:relative}
-.tr-chart svg{display:block;overflow:visible}
-.tr-grid{stroke:var(--line);stroke-width:1;shape-rendering:crispEdges}
 .tr-base{stroke:var(--line-2);stroke-width:1;shape-rendering:crispEdges}
-.tr-tick{font-size:11px;fill:var(--ink-3);font-family:var(--sans)}
-.tr-val{font-size:12px;font-weight:600;fill:var(--ink);font-family:var(--sans)}
-.tr-hl{fill:var(--surface-2);opacity:0;transition:opacity .1s}
-.tr-hit{fill:transparent;cursor:default}
-.tr-hit:focus{outline:none}
-.tr-dot{stroke:var(--surface);stroke-width:2}
-.tr-tip{position:absolute;top:0;z-index:5;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:0 6px 20px rgba(16,19,24,.12);padding:10px 12px;font-size:13px;min-width:170px;white-space:nowrap}
-.tr-tip .tt{font-weight:600;margin-bottom:6px;color:var(--ink)}
-.tr-tip .tr-row{display:flex;align-items:center;gap:8px;color:var(--ink-2);line-height:1.6}
-.tr-tip .tr-row b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.tr-key{display:inline-block;width:12px;height:3px;border-radius:2px;flex:none}
-.tr-tip .note{color:var(--ink-3);margin-top:4px;font-size:12px}
-.tr-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13px;color:var(--ink-2)}
-.tr-legend:empty{display:none}
-.tr-legend span{display:inline-flex;align-items:center;gap:6px}
-.tr-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .tr-empty{display:grid;place-items:center;min-height:140px;color:var(--ink-3);font-size:14px;text-align:center;padding:16px}
-.tr-table-wrap{border-top:1px solid var(--line)}
-.tr-table-wrap > summary{cursor:pointer;padding:12px 20px;font-size:13px;color:var(--ink-2)}
-.tr-deep > summary{list-style:none;cursor:pointer}
-.tr-deep > summary::-webkit-details-marker{display:none}
-.tr-deep > summary h2::after{content:'';display:inline-block;width:7px;height:7px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:translateY(-3px) rotate(45deg);margin-left:10px;transition:transform .2s}
-.tr-deep[open] > summary h2::after{transform:translateY(0) rotate(-135deg)}
-.tr-deep:not([open]) > summary{border-bottom:0}
-.tr-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.tr-card{padding:20px;border-bottom:1px solid var(--line);min-width:0}
-.tr-card:nth-child(odd):not(.wide){border-right:1px solid var(--line)}
-.tr-card.wide{grid-column:1/-1;border-bottom:0}
-.tr-card h3{font-size:15px;font-weight:600;margin:0}
-.tr-card > .help{margin:2px 0 14px}
-.tr-xy{display:flex;gap:12px;margin-bottom:14px}
-.tr-xy .f{width:240px}
-.tr-hrow{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:13px;min-height:30px}
-.tr-hrow .nm{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tr-hrow .tk{height:14px;display:flex}
-.tr-hrow .br{height:100%;background:var(--c1);border-radius:0 4px 4px 0;min-width:2px}
-.tr-hrow .vl{font-weight:600;font-variant-numeric:tabular-nums}
-.tr-segbar{display:flex;gap:2px;height:28px}
-.tr-segbar div{border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:12px;font-weight:600;color:#fff;overflow:hidden;white-space:nowrap;min-width:2px}
-.tr-segbar div.dk{color:#101318}
-.tr-paylist{display:grid;gap:4px;margin-top:14px;font-size:13px}
-.tr-paylist div{display:grid;grid-template-columns:auto minmax(0,1fr) auto 48px;gap:10px;align-items:center;color:var(--ink-2)}
-.tr-paylist i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.tr-paylist b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
-.tr-paylist span:last-child{text-align:right;color:var(--ink-3);font-variant-numeric:tabular-nums}
-@media (max-width:1000px){.tr-cards{grid-template-columns:minmax(0,1fr)}.tr-card:nth-child(odd):not(.wide){border-right:0}.tr-compare{margin-left:0}}
+.tr-demo{width:max-content;margin-left:auto}
+#tab-trends{--band-1:rgba(132,140,153,.16);--band-2:rgba(132,140,153,.34)}
+@media (prefers-color-scheme:dark){#tab-trends{--band-1:rgba(150,160,175,.14);--band-2:rgba(150,160,175,.30)}}
+.wk-head{align-items:flex-end}
+.wk-ctl{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.wk-step{display:flex;align-items:center;gap:6px}
+.wk-step .btn{width:var(--h);padding:0}
+.wk-step .btn:disabled{opacity:.4;cursor:default}
+.wk-label{min-width:230px;text-align:center;line-height:1.25}
+.wk-label b{display:block;font-size:16px;font-weight:600;letter-spacing:-.2px}
+.wk-label span{font-size:12px;color:var(--ink-3)}
+.say{padding:20px 24px}
+.say p{margin:0;max-width:1060px;font-size:15px;color:var(--ink-2);line-height:1.6}
+.say p.lead{font-size:19px;color:var(--ink);letter-spacing:-.2px;line-height:1.45;margin-bottom:6px}
+.say p.sm{font-size:13px;color:var(--ink-3);margin-top:6px}
+.say b{color:var(--ink);font-weight:600}
+#tab-trends .panel-head .hgroup{display:flex;flex-direction:column;gap:2px}
+#tab-trends .panel-head .hgroup .sub{font-size:13px;color:var(--ink-3)}
+/* the week in numbers */
+.wt{table-layout:fixed}
+.wt th{position:static}
+.wt th .th2{display:block;font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink-3);font-size:11px;margin-top:1px}
+.wt td{padding:14px 16px;vertical-align:middle}
+.wt tbody tr{cursor:pointer}
+.wt tbody tr:hover td{background:transparent}
+.wt tbody tr.hov td{background:var(--surface-2)}
+.wt .m-name{font-weight:500;color:var(--ink)}
+.wt .m-name .go{display:block;font-size:12px;color:var(--ink-3);font-weight:400;opacity:0;transition:opacity .12s}
+.wt tbody tr.hov .m-name .go,.wt tbody tr:focus-visible .m-name .go{opacity:1}
+.wt .big{font-size:20px;font-weight:600;letter-spacing:-.4px;line-height:1.2;font-variant-numeric:tabular-nums}
+.wt .big small{font-size:13px;font-weight:500;color:var(--ink-2);letter-spacing:0}
+.wt .sm{font-size:12px;color:var(--ink-3);margin-top:2px}
+.wt svg{display:block;overflow:visible}
+.dl{font-variant-numeric:tabular-nums;line-height:1.3}
+.dl .main{font-weight:600;color:var(--ink);font-size:14px;display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.dl .sub{font-size:12px;color:var(--ink-3)}
+#tab-trends .arr{font-size:10px;line-height:1}
+#tab-trends .arr.up{color:var(--ok)} #tab-trends .arr.down{color:var(--bad)} #tab-trends .arr.flat{color:var(--ink-3);font-size:13px}
+#tab-trends .na{color:var(--ink-3);font-size:13px;font-weight:400}
+.spark-line{fill:none;stroke:var(--ink-3);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.spark-zero{stroke:var(--line-2);stroke-width:1;shape-rendering:crispEdges}
+.spark-mm{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.25}
+.spark-now{fill:var(--c1);stroke:var(--surface);stroke-width:2}
+.b-band1{fill:var(--band-1)} .b-band2{fill:var(--band-2)}
+.b-bar{fill:var(--c1)}
+.b-tick{fill:var(--ink)}
+.b-dot{fill:var(--c1);stroke:var(--surface);stroke-width:2}
+.b-dot.out{fill:var(--c-neg)}
+.b-zero{stroke:var(--ink-3);stroke-width:1}
+.pick{border-bottom:1px solid var(--line);padding:16px 20px 18px;background:var(--surface-2)}
+.pick-intro{font-size:13px;color:var(--ink-2);margin:0 0 12px}
+.pick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 24px}
+.pick-grid h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.4px}
+.pick-grid label{display:flex;align-items:center;gap:9px;font-size:14px;padding:4px 0;cursor:pointer}
+.pick-grid input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.pick-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+/* keys */
+.keyrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;font-size:12px;color:var(--ink-2);padding:12px 20px;border-top:1px solid var(--line)}
+.keyrow[hidden]{display:none}
+.keyrow span{display:inline-flex;align-items:center;gap:7px}
+.keyrow .push{margin-left:auto;color:var(--ink-3)}
+.k-band{width:22px;height:12px;border-radius:2px;background:var(--band-1)}
+.k-band.inner{background:var(--band-2)}
+.k-bar{width:22px;height:6px;border-radius:0 3px 3px 0;background:var(--c1)}
+.k-tick{width:2px;height:14px;background:var(--ink);border-radius:1px}
+.k-dot{width:10px;height:10px;border-radius:50%;background:var(--c1)}
+.k-dot.neg{background:var(--c-neg)} .k-dot.grey{background:var(--ink-3)}
+.k-ring{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink-2);background:var(--surface)}
+.k-ring.blue{border-color:var(--c1)}
+.k-line{width:22px;height:0;border-top:1.5px dashed var(--ink-2)}
+.k-sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* look closer */
+.closer{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start;margin-top:32px!important}
+.closer-h{grid-column:1 / -1;margin-bottom:-8px}
+.closer-h h2{font-size:18px;font-weight:600;margin:0;letter-spacing:-.2px}
+.closer-h p{margin:2px 0 0;color:var(--ink-2);font-size:14px}
+.closer .set-nav button small{display:block;font-weight:400;font-size:12px;color:var(--ink-3);margin-top:1px}
+.closer .set-nav button[aria-current="true"] small{color:var(--accent-text);opacity:.8}
+.topic .answer{font-size:15px;color:var(--ink-2);margin-top:4px;max-width:720px;line-height:1.5}
+.topic .answer b{color:var(--ink);font-weight:600}
+.topic .ctl{display:flex;flex-wrap:wrap;gap:10px 16px;padding:12px 20px;border-bottom:1px solid var(--line);align-items:flex-end}
+.numbers{border-top:1px solid var(--line)}
+.numbers[hidden]{display:none}
+.numbers > summary{cursor:pointer;padding:12px 20px;font-size:13px;color:var(--ink-2)}
+.numbers table th{position:static}
+.numbers td{padding:9px 16px}
+/* this week, night by night */
+.nights{padding:8px 20px 4px}
+.nrow{display:grid;grid-template-columns:110px 96px minmax(0,1fr) 230px;align-items:center;gap:0 18px;min-height:52px;border-bottom:1px solid var(--line);border-radius:6px}
+.nrow:last-child{border-bottom:0}
+.nrow.hov{background:var(--surface-2)}
+.nrow.axis{min-height:28px;border-bottom:0}
+.nrow .day{font-weight:600;padding-left:8px;line-height:1.2}
+.nrow .val{text-align:right;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.nrow .lab{line-height:1.3;font-size:14px}
+.nrow .lab .l1{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.nrow .lab .l2{font-size:12px;color:var(--ink-3)}
+.nrow .l2.good{color:var(--ok)} .nrow .l2.warnc{color:var(--warn)} .nrow .l2.badc{color:var(--bad)}
+.nrow.shut{min-height:40px}
+.nrow.shut .day{color:var(--ink-3)}
+.nrow.shut .shutline{grid-column:2 / -1;font-size:13px;color:var(--ink-3);display:flex;align-items:center;gap:12px}
+.nrow.shut .shutline::after{content:"";flex:1;border-top:1px solid var(--line)}
+.nrow svg{display:block;overflow:visible}
+.ax-t{font-size:11px;fill:var(--ink-3);font-family:var(--sans);font-variant-numeric:tabular-nums}
+.ax-g{stroke:var(--line);stroke-width:1;shape-rendering:crispEdges}
+.n-last{fill:var(--surface);stroke:var(--ink-2);stroke-width:2}
+/* week by week */
+.wk-chart{position:relative;padding:12px 20px 8px}
+.wk-chart svg{display:block;overflow:visible}
+.col{fill:var(--c-before)} .col.on{fill:var(--c1)}
+.seg-dim{opacity:.42}
+.colhit{fill:transparent;cursor:pointer}
+.colhit:focus{outline:none}
+.colhl{fill:var(--surface-2)}
+.ref{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:6 4}
+.ref-t{font-size:12px;fill:var(--ink-2);font-family:var(--sans);font-variant-numeric:tabular-nums}
+.cap-t{font-size:12px;font-weight:600;fill:var(--ink);font-family:var(--sans);font-variant-numeric:tabular-nums}
+.x-t{font-size:12px;fill:var(--ink-3);font-family:var(--sans)}
+.x-t.on{fill:var(--ink);font-weight:600}
+.r-line{fill:none;stroke:var(--c1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.r-dot{fill:var(--c1);stroke:var(--surface);stroke-width:2}
+.r-dot.off{fill:var(--surface);stroke:var(--c1)}
+.run-dot{fill:var(--ink-3);stroke:var(--surface);stroke-width:1.5}
+.run-dot.out{fill:var(--c-neg)} .run-dot.on{fill:var(--c1)} .run-dot.on.out{fill:var(--c-neg);stroke:var(--ink)}
+/* tooltip */
+.tr-ftip{position:fixed;z-index:50;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:0 6px 20px rgba(16,19,24,.14);padding:10px 12px;font-size:13px;min-width:190px;white-space:nowrap}
+.tr-ftip[hidden]{display:none}
+.tr-ftip .tt{font-weight:600;margin-bottom:6px;color:var(--ink)}
+.tr-ftip .rw{display:flex;justify-content:space-between;gap:18px;color:var(--ink-2);line-height:1.65}
+.tr-ftip .rw span{display:inline-flex;align-items:center;gap:7px}
+.tr-ftip .rw b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.tr-ftip .nt{color:var(--ink-3);margin-top:4px;font-size:12px;white-space:normal;max-width:260px}
+@media (max-width:860px){.closer{grid-template-columns:minmax(0,1fr)}.closer .set-nav{position:static;flex-direction:row;flex-wrap:wrap}.pick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.nrow{grid-template-columns:72px 70px minmax(0,1fr);gap:0 10px}.nrow .lab{grid-column:2 / -1;padding:0 0 8px}.nrow.axis > div:last-child{display:none}.nrow .day{padding-left:4px;font-size:13px}.wk-label{min-width:0}}
 #cuBody tr.on td{background:var(--accent-soft)}
 /* ---------- history ---------- */
 .toolbar{display:grid;grid-template-columns:160px 160px minmax(0,1fr) auto auto;gap:12px;align-items:end;padding:16px 20px;border-bottom:1px solid var(--line)}
@@ -658,6 +734,9 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
   <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
@@ -892,34 +971,57 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
 
   <!-- ================= TRENDS ================= -->
   <section id="tab-trends" hidden>
-    <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-chart"/></svg></span>Trends</h1><p>How we're doing, from the cash-ups, itison and gift vouchers on this laptop.</p></div></div>
-    <div class="panel tr-controls">
-      <div class="f"><label for="trShow">Show</label><select class="select" id="trShow"></select></div>
-      <div class="f"><span class="lbl">By</span><div class="tr-seg" id="trBy" role="group" aria-label="By"><button type="button" data-by="night">Night</button><button type="button" data-by="week">Week</button><button type="button" data-by="month">Month</button></div></div>
-      <div class="f"><label for="trRange">Over</label><select class="select" id="trRange"><option value="4w">The last 4 weeks</option><option value="3m">The last 3 months</option><option value="12m">The last 12 months</option><option value="all">Everything</option></select></div>
-      <label class="switch tr-compare"><input type="checkbox" id="trCompare"><span class="track"></span>Compare with the time before</label>
-    </div>
-    <div class="panel tr-say"><div class="panel-body" id="trSay"></div></div>
-    <div class="kpis" id="trKpis"></div>
-    <div class="panel">
-      <div class="panel-head"><h2 id="trTitle"></h2><span class="sub" id="trSub"></span></div>
-      <div class="panel-body"><div id="trMain"></div><div class="tr-legend" id="trLegend"></div></div>
-      <details class="tr-table-wrap"><summary>Show the numbers</summary><div class="table-wrap"><table><thead id="trHead"></thead><tbody id="trBody"></tbody></table></div></details>
-    </div>
-    <details class="panel tr-deep" id="trDeep">
-      <summary class="panel-head"><h2>Dig deeper</h2><span class="sub">Food and drinks, days of the week, how people pay, and more</span></summary>
-      <div class="tr-cards">
-        <div class="tr-card"><h3>Food and drinks</h3><p class="help">Gross takings, split</p><div id="trFood"></div><div class="tr-legend" id="trFoodKey"></div></div>
-        <div class="tr-card"><h3 id="trWdTitle">By day of the week</h3><p class="help" id="trWdSub"></p><div id="trWeekday"></div></div>
-        <div class="tr-card"><h3>How people pay</h3><p class="help">From the Maitre'D readings</p><div id="trPay"></div></div>
-        <div class="tr-card"><h3>Overs and unders</h3><p class="help">Cash counted against what the sheet expects</p><div id="trOver"></div><div class="tr-legend" id="trOverKey"></div></div>
-        <div class="tr-card"><h3>itison by deal</h3><p class="help">Vouchers taken</p><div id="trDeals"></div></div>
-        <div class="tr-card"><h3>When itison vouchers come in</h3><p class="help">Vouchers by the hour they were logged</p><div id="trHours"></div></div>
-        <div class="tr-card wide"><h3>Put two things together</h3><p class="help">Each dot is one night. Pick what goes across and up.</p>
-          <div class="tr-xy"><div class="f"><label for="trX">Across</label><select class="select" id="trX"></select></div><div class="f"><label for="trY">Up</label><select class="select" id="trY"></select></div></div>
-          <div id="trScatter"></div></div>
+    <div class="page-head wk-head">
+      <div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-chart"/></svg></span>Trends</h1><p>How the week went, from the cash-ups, itison and gift vouchers on this laptop.</p></div>
+      <div class="wk-ctl">
+        <div class="f"><span class="lbl">Week</span>
+          <div class="wk-step">
+            <button class="btn" type="button" id="trPrev" aria-label="Week before"><svg class="ic"><use href="#i-left"/></svg></button>
+            <div class="wk-label" aria-live="polite"><b id="trWkName"></b><span id="trWkDates"></span></div>
+            <button class="btn" type="button" id="trNext" aria-label="Week after"><svg class="ic"><use href="#i-right"/></svg></button>
+          </div>
+        </div>
+        <div class="f"><span class="lbl">Compare with</span>
+          <div class="tr-seg" id="trCmp" role="group" aria-label="Compare with"><button type="button" data-cmp="usual">Usual week (last 8)</button><button type="button" data-cmp="last">Last week</button></div>
+        </div>
       </div>
-    </details>
+    </div>
+    <div class="banner warn" id="trDemoNote" hidden><svg class="ic"><use href="#i-alert"/></svg><span><b>Example numbers.</b> These are made up so you can try the page. They are never saved. Switch off <b>Example numbers</b> below to see this laptop's own.</span></div>
+    <div id="trNone" class="panel" hidden><div class="empty"><strong>Nothing to show yet</strong><p>Trends fills in from the cash-ups saved on this laptop, and the itison and gift vouchers logged here.</p></div></div>
+    <div id="trBody">
+      <div class="panel say" id="trSay"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="hgroup"><h2>The week in numbers</h2><span class="sub" id="trTableSub"></span></div>
+          <button class="btn sm" type="button" id="trPickBtn" aria-expanded="false" aria-controls="trPick"><svg class="ic"><use href="#i-sliders"/></svg>Choose rows</button>
+        </div>
+        <div class="pick" id="trPick" hidden>
+          <p class="pick-intro">Tick the numbers you want in this table. This laptop remembers your choice.</p>
+          <div class="pick-grid" id="trPickGrid"></div>
+          <div class="pick-foot"><button class="btn sm" type="button" id="trPickReset">Back to the usual rows</button><button class="btn sm primary" type="button" id="trPickDone">Done</button></div>
+        </div>
+        <div class="table-wrap">
+          <table class="wt">
+            <colgroup><col style="width:190px"><col style="width:160px"><col style="width:180px"><col style="width:160px"><col style="width:180px"><col></colgroup>
+            <thead><tr><th>Measure</th><th class="r">This week</th><th>Last 12 weeks<span class="th2">○ highest and lowest</span></th><th class="r">Against last week</th><th class="r">Against a usual week<span class="th2">average of the 8 before</span></th><th>Where it sits<span class="th2">against the 12 weeks before</span></th></tr></thead>
+            <tbody id="trRowsBody"></tbody>
+          </table>
+        </div>
+        <div class="keyrow"><span><i class="k-dot"></i>This week</span><span><i class="k-band"></i>Lowest to highest of the 12 weeks before</span><span><i class="k-band inner"></i>Middle half of them</span><span><i class="k-tick"></i>Usual week</span><span class="push">Click a row to look closer</span></div>
+      </div>
+      <div class="closer" id="trCloser">
+        <div class="closer-h"><h2>Look closer</h2><p>Pick a topic, then what to show and how. Each topic remembers how you left it.</p></div>
+        <nav class="set-nav" id="trTopicNav" aria-label="Topics"></nav>
+        <div class="panel topic">
+          <div class="panel-head"><div class="hgroup"><h2 id="trTName"></h2><div class="answer" id="trTAnswer"></div></div></div>
+          <div class="ctl" id="trTCtl"></div>
+          <div id="trTChart"></div>
+          <div class="keyrow" id="trTKey"></div>
+          <details class="numbers" id="trTNumbers"><summary>Show the numbers</summary><div class="table-wrap"><table><thead id="trTHead"></thead><tbody id="trTBody"></tbody></table></div></details>
+        </div>
+      </div>
+    </div>
+    <label class="switch tr-demo"><input type="checkbox" id="trDemo"><span class="track"></span>Example numbers</label>
   </section>
 
   <!-- ================= HISTORY ================= -->
@@ -993,7 +1095,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
   <section id="tab-settings" hidden>
     <div class="page-head"><div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-gear"/></svg></span>Settings</h1><p id="settingsSaved">Saved on this device only.</p></div></div>
     <div class="settings">
-      <nav class="set-nav" aria-label="Settings sections">
+      <nav class="set-nav" id="setNav" aria-label="Settings sections">
         <button type="button" data-sec="deals" aria-current="true">Deals &amp; team</button>
         <button type="button" data-sec="itison">itison links</button>
         <button type="button" data-sec="gifts">Gift vouchers</button>
@@ -1411,11 +1513,13 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <h2>Trends</h2>
           <p>Click <span class="ui blue">Trends</span> at the top to see how we're doing.</p>
           <ol class="g-steps">
-            <li><div>The top box says it in words: takings, covers, the best night.</div></li>
-            <li><div>Pick what to see in <b>Show</b>. Pick <b>Night</b>, <b>Week</b> or <b>Month</b>, and how far back.</div></li>
-            <li><div>Point at a bar to see its numbers.</div></li>
-            <li><div>Want more? Open <b>Dig deeper</b>.<small>Food and drinks, days of the week, how people pay, overs and unders, and itison.</small></div></li>
+            <li><div>Pick a week with the arrows. The top box says how it went, in words.</div></li>
+            <li><div><b>The week in numbers</b> shows each number against last week and a usual week.<small>Press <span class="ui">Choose rows</span> to pick which numbers show.</small></div></li>
+            <li><div>Click a row, or a topic under <b>Look closer</b>, to see more.</div></li>
+            <li><div>Pick what to <b>Show</b>, then <b>This week, night by night</b> or <b>Week by week</b>.</div></li>
+            <li><div>Point at a bar or dot to see its numbers.</div></li>
           </ol>
+          <div class="g-box tip"><b>Example numbers</b> at the bottom shows made-up numbers to try the page. Switch it off to see this laptop's own.</div>
           <div class="g-box tip">It only knows the nights cashed up on this laptop. The more nights, the better it gets.</div>
         </div></section>
 
@@ -2807,42 +2911,66 @@ function renderHistory(){
     || `<tr><td colspan="6"><div class="empty"><strong>No checks yet</strong><p>Press Check with itison on the Cash-up page and it's saved here.</p></div></td></tr>`;
 }
 /* ---------- Trends ----------
-   Charts of what this laptop holds: its cash-ups (voucherDesk.cashup), itison vouchers and gift vouchers. The page
-   saves nothing but which view was picked. Plain SVG, no library. Colours are a validated categorical order (--c1…). */
-const TR_METRICS = [   // [id, label, group, kind]
-  ['gross', 'Gross takings', 'Takings', 'money'], ['food', 'Food', 'Takings', 'money'], ['drinks', 'Drinks', 'Takings', 'money'],
-  ['covers', 'Covers', 'Takings', 'count'], ['avg', 'Average spend a head', 'Takings', 'money'],
-  ['cards', 'Card machines', 'Takings', 'money'], ['cash', 'Cash takings', 'Takings', 'money'],
-  ['tips', 'Tips', 'Tips and cash', 'money'], ['over', 'Overs and unders', 'Tips and cash', 'money'],
-  ['itCount', 'itison vouchers', 'Vouchers', 'count'], ['itValue', 'itison vouchers (£)', 'Vouchers', 'money'],
-  ['giftCount', 'Gift vouchers sold', 'Vouchers', 'count'], ['giftValue', 'Gift voucher sales (£)', 'Vouchers', 'money'],
-];
-const TR_M = Object.fromEntries(TR_METRICS.map(([id, label, group, kind]) => [id, { id, label, group, kind }]));
-const TR_PAY = [['visa', 'Visa'], ['mastercard', 'Mastercard'], ['amex', 'Amex'], ['offline', 'Offline Card'], ['giftRedeemed', 'Gift cards'], ['tillCash', 'Cash']];
-const TR_DAYS = { '4w': 28, '3m': 91, '12m': 365 };
-const TR_WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const trDate = n => { const [y, m, d] = n.split('-').map(Number); return new Date(y, m - 1, d); };
-const trKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-const trAdd = (n, days) => { const d = trDate(n); d.setDate(d.getDate() + days); return trKey(d); };
-const trPeriod = (n, by) => by === 'night' ? n : by === 'month' ? n.slice(0, 7) : trAdd(n, (7 - trDate(n).getDay()) % 7);   // weeks end on Sunday, like the sheets
-const trMonth = (p, long) => new Date(+p.slice(0, 4), +p.slice(5, 7) - 1, 1).toLocaleDateString('en-GB', long ? { month: 'long', year: 'numeric' } : { month: 'short' });
-function trLabel(p, by, short){
-  if (by === 'month') return trMonth(p, !short);
-  const d = trDate(p), dm = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  if (by === 'week') return short ? dm : 'Week ending ' + d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-  return short ? dm : niceNight(p);
-}
-function trFmt(kind, x, compact){
-  if (x == null) return '–';
-  const a = Math.abs(x), sg = x < 0 ? '−' : '';
-  if (kind === 'count') return sg + (compact && a >= 10000 ? Math.round(a / 1000) + 'K' : Math.round(a).toLocaleString('en-GB'));
-  if (compact) return sg + '£' + (a >= 10000 ? Math.round(a / 1000) + 'K' : Math.round(a).toLocaleString('en-GB'));
-  return sg + '£' + a.toLocaleString('en-GB', { minimumFractionDigits: Math.round(a * 100) % 100 ? 2 : 0, maximumFractionDigits: 2 });
-}
-const trPct = x => Math.round(x * 100) + '%';
+   Two parts: "The week in numbers" (rows the user picks, kept in pref('trRows')) and "Look closer" (a topic from TR_TOPICS,
+   with Show / How / Over remembered per topic in pref('trTopics')). Every measure works on a list of nights, so the same
+   thing gives a night or a week. "Usual" = the last 8 of the same weekday (a night) or the 8 weeks before (a week), shown
+   once there are 3. Data comes from trNights(): this laptop's cash-ups, itison and gift vouchers. "Example numbers"
+   (pref('trDemo'), on until switched off) swaps in made-up nights from trDemo(): never saved, never synced.
+   Plain SVG, no library. Colours: --c1… in fixed order, --c-before for other weeks, --c-neg for nights out by over £5. */
+var trApi;
+function renderTrends(){ if (trApi) trApi.render(); }
+trApi = (() => {
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DY = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pd = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const addD = (k, n) => { const d = pd(k); d.setDate(d.getDate() + n); return key(d); };
+const dm = k => { const d = pd(k); return d.getDate() + ' ' + MON[d.getMonth()]; };
+const ddm = k => { const d = pd(k); return DY[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()]; };
+const comma = n => Math.round(n).toLocaleString('en-GB');
+const m0 = n => money(Math.round(n));
+const pct1 = v => v.toFixed(1) + '%';
+const signed = (n, f) => (n > 0 ? '+' : n < 0 ? '−' : '') + f(Math.abs(n));
+const pct = (a, b) => b ? (a - b) / b * 100 : null;
+const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const avg = a => a.length ? a.reduce((t, x) => t + x, 0) / a.length : null;
+const share = (a, b) => b ? a / b * 100 : 0;
+const quant = (arr, q) => { const a = arr.slice().sort((x, y) => x - y); if (!a.length) return null; const p = (a.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return a[lo] + (a[hi] - a[lo]) * (p - lo); };
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const txt = (parent, x, y, s, cls, anchor) => { const t = el('text', {x, y, class: cls, 'text-anchor': anchor || 'start'}, parent); t.textContent = s; return t; };
+const hbar = (x0, x1, y, h, r) => { const w = Math.max(0, x1 - x0); r = Math.min(r, w, h / 2); return `M${x0},${y}H${x1 - r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 - r},${y + h}H${x0}Z`; };
+const vbar = (x, w, y0, y1, r) => { const h = Math.max(0, y0 - y1); r = Math.min(r, h, w / 2); return `M${x},${y0}V${y1 + r}Q${x},${y1} ${x + r},${y1}H${x + w - r}Q${x + w},${y1} ${x + w},${y1 + r}V${y0}Z`; };
+const niceMax = v => { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; };
+const niceStep = (max, n) => { if (!(max > 0)) return 1; const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= raw) return m * p; return 10 * p; };
+const cssv = v => getComputedStyle(document.body).getPropertyValue(v).trim();
+const arrowHTML = cls => cls === 'flat' ? '<span class="arr flat" aria-hidden="true">≈</span>' : `<span class="arr ${cls}" aria-hidden="true">${cls === 'up' ? '▲' : '▼'}</span>`;
+const jget = (k, d) => { try { const v = JSON.parse(pref(k)); return v == null ? d : v; } catch (e) { return d; } };
 
-// Everything per night. A cash-up line that wasn't typed stays missing (null), so it's never drawn as £0.
-function trNights(){
+/* tooltip, built with textContent */
+const tipEl = document.createElement('div'); tipEl.className = 'tr-ftip'; tipEl.hidden = true; document.body.appendChild(tipEl);
+function tip(ev, title, rows, note){
+  tipEl.replaceChildren();
+  const t = document.createElement('div'); t.className = 'tt'; t.textContent = title; tipEl.appendChild(t);
+  for (const [a, b, sw] of rows) {
+    const r = document.createElement('div'); r.className = 'rw'; const s = document.createElement('span');
+    if (sw) { const i = document.createElement('i'); i.className = 'k-sw'; i.style.background = `var(${sw})`; s.appendChild(i); }
+    s.append(a); const v = document.createElement('b'); v.textContent = b; r.append(s, v); tipEl.appendChild(r);
+  }
+  if (note) { const n = document.createElement('div'); n.className = 'nt'; n.textContent = note; tipEl.appendChild(n); }
+  tipEl.hidden = false;
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let x = ev.clientX + 16, y = ev.clientY + 16;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 16;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 16;
+  tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+}
+const untip = () => { tipEl.hidden = true; };
+
+/* ---------- the nights ---------- */
+// This laptop: one object per night that has anything. A cash-up line that wasn't typed stays null, so it's never drawn as £0.
+function realNights(){
   const out = new Map(), get = n => { if (!out.has(n)) out.set(n, { night: n }); return out.get(n); };
   Object.entries(cu.nights).forEach(([n, r]) => {
     const c = cuCalc(r.f), z = k => cuNum(r.f[k]), o = get(n);
@@ -2850,264 +2978,544 @@ function trNights(){
       o.gross = c.gross; o.food = cents((z('foodNet') || 0) * 1.2 - (z('discount') || 0) - (z('itDisc') || 0)); o.drinks = cents((z('drinksNet') || 0) * 1.2);
     }
     if (c.covers != null) o.covers = c.covers;
-    if (c.pdqTotal) o.cards = c.pdqTotal;
-    if (z('cash') != null) o.cash = z('cash');
     if (['amCash', 'pmCash', 'pdqTips'].some(k => z(k) != null)) o.tips = c.tips;
     if (c.over != null) o.over = c.over;
-    const pay = {}; TR_PAY.forEach(([k]) => { if (z(k) != null) pay[k] = z(k); });
+    const pay = {}; ['visa', 'mastercard', 'amex', 'offline', 'giftRedeemed', 'tillCash'].forEach(k => { if (z(k) != null) pay[k] = z(k); });
     if (Object.keys(pay).length) o.pay = pay;
   });
-  live().forEach(v => { const o = get(v.night); o.itCount = (o.itCount || 0) + 1; o.itValue = cents((o.itValue || 0) + (v.value || 0)); });
+  live().forEach(v => { const o = get(v.night); o.itCount = (o.itCount || 0) + 1; o.itValue = cents((o.itValue || 0) + (v.value || 0)); (o.itDeals = o.itDeals || {})[v.deal || 'Other'] = (o.itDeals[v.deal || 'Other'] || 0) + 1; });
   state.gifts.filter(g => !g.cancelled && g.night).forEach(g => { const o = get(g.night); o.giftCount = (o.giftCount || 0) + 1; o.giftValue = cents((o.giftValue || 0) + (g.amount || 0)); });
   return out;
 }
-// One number for a group of nights: a total, except average spend (all takings ÷ all covers). Vouchers count as 0 when none.
-function trAgg(id, rows){
-  if (id === 'avg') { const ok = rows.filter(r => r && r.gross != null && r.covers); const c = ok.reduce((s, r) => s + r.covers, 0); return c ? cents(ok.reduce((s, r) => s + r.gross, 0) / c) : null; }
-  const vals = rows.map(r => r && r[id]).filter(x => x != null);
-  if (!vals.length) return /^(it|gift)/.test(id) ? 0 : null;
-  return cents(vals.reduce((a, b) => a + b, 0));
-}
-function trView(){
-  const by = ['night', 'week', 'month'].includes(pref('trBy')) ? pref('trBy') : 'night';
-  const range = $('trRange').value, data = trNights(), end = tonight();
-  const first = [...data.keys()].sort()[0] || end;
-  const days = TR_DAYS[range] || Math.max(1, Math.round((trDate(end) - trDate(first)) / 864e5) + 1);
-  const span = (from, n) => { const ns = []; for (let i = 0; i < n; i++) ns.push(trAdd(from, i)); return ns; };
-  const nights = span(trAdd(end, -(days - 1)), days), before = range === 'all' ? [] : span(trAdd(end, -(2 * days - 1)), days);
-  const group = ns => { const m = new Map(); ns.forEach(n => { const p = trPeriod(n, by); if (!m.has(p)) m.set(p, []); m.get(p).push(n); }); return [...m.entries()].map(([p, ns]) => ({ p, ns })); };
-  return { by, range, data, nights, before, periods: group(nights), prev: group(before), rows: ns => ns.map(n => data.get(n)).filter(Boolean),
-    rangeText: range === 'all' ? 'everything so far' : $('trRange').selectedOptions[0].textContent.replace(/^The /, 'the '),
-    beforeText: range === 'all' ? '' : 'the ' + $('trRange').selectedOptions[0].textContent.replace(/^The last /, '') + ' before' };
-}
-
-/* --- small SVG chart kit --- */
-const SVGNS = 'http://www.w3.org/2000/svg';
-function svgEl(tag, attrs, parent){ const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
-function trTicks(lo, hi){
-  const span = (hi - lo) || 1, raw = span / 4, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(m => m * p).find(x => x >= raw);
-  const t = []; for (let x = Math.floor(lo / step) * step; x <= Math.ceil(hi / step) * step + step / 1e6; x += step) t.push(+x.toFixed(6));
-  return t.length > 1 ? t : [0, step];
-}
-// The tooltip: the title, then one row per series (a short line key, the value bold, the name after it), then notes.
-function trTip(box){
-  let tip = box.querySelector('.tr-tip');
-  if (!tip) { tip = document.createElement('div'); tip.className = 'tr-tip'; tip.hidden = true; box.appendChild(tip); }
-  return {
-    show(x, title, rows, notes){
-      tip.replaceChildren();
-      const t = document.createElement('div'); t.className = 'tt'; t.textContent = title; tip.appendChild(t);
-      rows.forEach(([color, value, name]) => {
-        const r = document.createElement('div'); r.className = 'tr-row';
-        if (color) { const k = document.createElement('span'); k.className = 'tr-key'; k.style.background = color; r.appendChild(k); }
-        const b = document.createElement('b'); b.textContent = value; r.appendChild(b);
-        if (name) { const nm = document.createElement('span'); nm.textContent = name; r.appendChild(nm); }
-        tip.appendChild(r);
-      });
-      (notes || []).forEach(n => { const d = document.createElement('div'); d.className = 'note'; d.textContent = n; tip.appendChild(d); });
-      tip.hidden = false;
-      const w = tip.offsetWidth, W = box.clientWidth;
-      tip.style.left = Math.max(0, Math.min(W - w, x + 14 + w > W ? x - w - 14 : x + 14)) + 'px';
-    },
-    hide(){ tip.hidden = true; }
-  };
-}
-const trEmpty = (box, text) => { box.classList.remove('tr-chart'); box.innerHTML = `<div class="tr-empty">${esc(text || 'Nothing in this range yet.')}</div>`; };
-/* Columns: o = { cats, titles, series: [{ name, color (or v => colour), vals }], kind, stacked, height, labelMax, notes(i) } */
-function trColumns(box, o){
-  if (!o.series.some(se => se.vals.some(v => v != null && v !== 0))) return trEmpty(box, o.empty);
-  box.innerHTML = ''; box.classList.add('tr-chart');
-  const W = Math.max(280, box.clientWidth), H = o.height || 240, L = 48, R = 6, T = 18, B = 24, n = o.cats.length;
-  const tops = o.cats.map((_, i) => o.stacked ? o.series.reduce((s, se) => s + Math.max(0, se.vals[i] || 0), 0) : Math.max(0, ...o.series.map(se => se.vals[i] || 0)));
-  const lows = o.cats.map((_, i) => Math.min(0, ...o.series.map(se => se.vals[i] || 0)));
-  const ticks = trTicks(Math.min(0, ...lows), Math.max(0, ...tops)), lo = ticks[0], hi = ticks[ticks.length - 1];
-  const y = v => T + (H - T - B) * (1 - (v - lo) / ((hi - lo) || 1));
-  const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.title || '' }, box);
-  const band = (W - L - R) / n, groups = o.stacked ? 1 : o.series.length;
-  const hl = svgEl('rect', { class: 'tr-hl', y: T - 6, height: H - T - B + 6, width: band, x: L, rx: 4 }, svg);
-  ticks.forEach(t => {
-    svgEl('line', { x1: L, x2: W - R, y1: y(t), y2: y(t), class: t === 0 ? 'tr-base' : 'tr-grid' }, svg);
-    svgEl('text', { x: L - 8, y: y(t) + 4, class: 'tr-tick', 'text-anchor': 'end' }, svg).textContent = trFmt(o.kind, t, true);
-  });
-  const bw = Math.max(1, Math.min(24, (band * 0.72 - (groups - 1) * 2) / groups));
-  const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor((W - L - R) / 58))));
-  o.cats.forEach((c, i) => { if ((n - 1 - i) % every === 0) svgEl('text', { x: L + band * (i + .5), y: H - 6, class: 'tr-tick', 'text-anchor': 'middle' }, svg).textContent = c; });
-  // A bar grows from the baseline; only its data end is rounded (4px). Touching stacked parts get a 2px gap.
-  const bar = (x, a, b, color, round) => {
-    let top = y(Math.max(a, b)), bot = y(Math.min(a, b)); if (bot - top < 0.5) return;
-    const up = b >= a, r = round ? Math.min(4, bw / 2, bot - top) : 0;
-    const d = up ? `M${x},${bot}V${top + r}Q${x},${top} ${x + r},${top}H${x + bw - r}Q${x + bw},${top} ${x + bw},${top + r}V${bot}Z`
-                 : `M${x},${top}V${bot - r}Q${x},${bot} ${x + r},${bot}H${x + bw - r}Q${x + bw},${bot} ${x + bw},${bot - r}V${top}Z`;
-    svgEl('path', { d, fill: color }, svg);
-  };
-  const colour = (se, v, i) => typeof se.color === 'function' ? se.color(v, i) : se.color;
-  o.cats.forEach((_, i) => {
-    const x0 = L + band * (i + .5) - (o.stacked ? bw : groups * bw + (groups - 1) * 2) / 2;
-    if (o.stacked) {
-      let acc = 0; const parts = o.series.map(se => Math.max(0, se.vals[i] || 0)), last = parts.map(v => v > 0).lastIndexOf(true);
-      parts.forEach((v, k) => { if (!v) return; const gapPx = k < last ? 2 * (hi - lo) / (H - T - B) : 0; bar(x0, acc, acc + v - gapPx, colour(o.series[k], v), k === last); acc += v; });
-    } else o.series.forEach((se, k) => { const v = se.vals[i]; if (v) bar(x0 + k * (bw + 2), 0, v, colour(se, v, i), true); });
-  });
-  if (o.labelMax && !o.stacked) {   // one direct label: the highest value
-    const v = o.series[0].vals, i = v.reduce((m, x, j) => (x ?? -Infinity) > (v[m] ?? -Infinity) ? j : m, 0);
-    if (v[i] > 0) svgEl('text', { x: L + band * (i + .5) - (groups > 1 ? (bw + 2) / 2 : 0), y: y(v[i]) - 6, class: 'tr-val', 'text-anchor': 'middle' }, svg).textContent = trFmt(o.kind, v[i], true);
+// Made-up nights to try the page: 26 weeks up to last night, Mondays shut, the same every time (seeded).
+const DEMO_DEALS = ['£50 food & drinks', '£100 food & drinks', '2 course lunch for 2', '3 course dinner for 2'];
+function demoNights(){
+  let s = 20261213; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += rnd(); return u - 3; };
+  const base = { 0: 2950, 2: 2350, 3: 2550, 4: 2800, 5: 3550, 6: 3900 }, vals = { [DEMO_DEALS[0]]: 50, [DEMO_DEALS[1]]: 100, [DEMO_DEALS[2]]: 30, [DEMO_DEALS[3]]: 55 };
+  const end = addD(tonight(), -1), out = new Map();
+  let d = addD(end, -26 * 7 + 1);
+  for (let i = 0; d <= end; d = addD(d, 1), i++) {
+    const wd = pd(d).getDay(); if (wd === 1) continue;
+    const mo = pd(d).getMonth(), season = 1 + 0.10 * Math.sin((i / 182) * Math.PI * 2 - 1.2) + (mo === 11 ? 0.12 : 0) + i * 0.0006;
+    let gross = base[wd] * season * (1 + gauss() * 0.07);
+    if (i === 129) gross *= 1.32; if (i === 90) gross *= 0.72;   // a party booking, a quiet storm night
+    gross = cents(gross);
+    const drinks = cents(gross * (0.31 + (wd === 5 || wd === 6 ? 0.04 : 0) + gauss() * 0.01)), food = cents(gross - drinks);
+    const covers = Math.round(gross / (26 + (wd === 6 ? 2.5 : wd === 5 ? 1.5 : 0) + i * 0.004 + gauss() * 0.9));
+    const tips = cents(gross * (0.066 + gauss() * 0.006));
+    let over = cents(gauss() * 4); if (rnd() < 0.07) over = cents(gauss() * 30 + (rnd() < .5 ? 25 : -25)); if (Math.abs(over) < 0.5 && rnd() < 0.5) over = 0;
+    const cashSh = Math.max(0.06, 0.15 - i * 0.0003 + gauss() * 0.015), amex = 0.03 + rnd() * 0.02, offline = 0.03 + rnd() * 0.02, gift = rnd() < 0.5 ? 0 : 0.01 + rnd() * 0.02;
+    const rest = 1 - cashSh - amex - offline - gift, total = gross + tips, P = x => cents(total * x);
+    const pay = { visa: P(rest * 0.46), mastercard: P(rest * 0.54), amex: P(amex), offline: P(offline), giftRedeemed: P(gift), tillCash: P(cashSh) };
+    const itCount = Math.max(0, Math.round((wd === 5 || wd === 6 ? 9 : wd === 0 ? 7 : 4) * season + gauss() * 2)), itDeals = {}; let itValue = 0;
+    for (let k = 0; k < itCount; k++) { const r = rnd(), dl = rnd() < (wd === 0 || wd === 6 ? 0.35 : 0.2) ? DEMO_DEALS[2] : r < 0.5 ? DEMO_DEALS[0] : r < 0.72 ? DEMO_DEALS[3] : DEMO_DEALS[1]; itDeals[dl] = (itDeals[dl] || 0) + 1; itValue += vals[dl]; }
+    const giftCount = rnd() < 0.35 ? (rnd() < 0.8 ? 1 : 2) : 0, giftValue = giftCount * [25, 50, 50, 100][Math.floor(rnd() * 4)];
+    out.set(d, { night: d, gross, food, drinks, covers, tips, over, pay, itCount, itValue, itDeals, giftCount, giftValue });
   }
-  const tip = trTip(box);
-  o.cats.forEach((_, i) => {
-    const hit = svgEl('rect', { class: 'tr-hit', x: L + band * i, y: 0, width: band, height: H - B, tabindex: n <= 60 ? 0 : -1, 'aria-label': `${o.titles[i]}: ` + o.series.map(se => `${se.name} ${trFmt(o.kind, se.vals[i])}`).join(', ') }, svg);
-    const on = () => {
-      hl.setAttribute('x', L + band * i); hl.style.opacity = 1;
-      tip.show(L + band * (i + .5), o.titles[i], o.series.map(se => [colour(se, se.vals[i] || 1, i), trFmt(o.kind, se.vals[i]), se.name]), o.notes ? o.notes(i) : []);
-    };
-    const off = () => { hl.style.opacity = 0; tip.hide(); };
-    hit.addEventListener('pointerenter', on); hit.addEventListener('focus', on);
-    hit.addEventListener('pointerleave', off); hit.addEventListener('blur', off);
+  return out;
+}
+const demoOn = () => pref('trDemo') !== '0';
+
+/* ---------- what can be measured ---------- */
+const tv = (o, k) => { let s = 0, any = false; for (const n of o) if (n[k] != null) { s += n[k]; any = true; } return any ? s : null; };
+const cnt = (o, k) => o.some(n => !n.empty) ? sum(o, n => n[k] || 0) : null;
+const ratio = (o, a, b, x) => { const ok = o.filter(n => n[a] != null && n[b] != null); const d = sum(ok, n => n[b]); return ok.length && d ? sum(ok, n => n[a]) / d * (x || 1) : null; };
+const payTot = n => sum(Object.values(n.pay || {}), v => v);
+const T = v => '£' + (v >= 10000 ? v / 1000 + 'K' : comma(v));
+let deals = [];
+const M = {
+  gross:     { topic: 'takings', name: 'Gross takings', kind: 'sum', f: o => tv(o, 'gross'), fmt: m0, help: o => { const c = o.filter(n => n.gross != null).length; return c + (c === 1 ? ' night cashed up' : ' nights cashed up'); }, tick: T },
+  covers:    { topic: 'covers', name: 'Covers', kind: 'sum', f: o => tv(o, 'covers'), fmt: comma, help: o => { const c = o.filter(n => n.covers != null); return 'About ' + comma(sum(c, n => n.covers) / Math.max(1, c.length)) + ' a night'; }, tick: comma },
+  spend:     { topic: 'covers', name: 'Spend a head', kind: 'ratio', f: o => ratio(o, 'gross', 'covers'), fmt: moneyP, help: () => 'Gross takings ÷ covers', tick: v => '£' + v.toFixed(2) },
+  sellSplit: { topic: 'sell', name: 'Food and drinks', kind: 'split', parts: () => [{ name: 'Food', f: n => n.food || 0, c: '--c1' }, { name: 'Drinks', f: n => n.drinks || 0, c: '--c2' }], fmt: m0, tick: T },
+  drinkShare:{ topic: 'sell', name: 'Drinks share', kind: 'ratio', pts: true, f: o => { const ok = o.filter(n => n.food != null && n.drinks != null); const t = sum(ok, n => n.food + n.drinks); return t ? share(sum(ok, n => n.drinks), t) : null; }, fmt: pct1, help: () => 'Drinks ÷ food and drinks', tick: v => v + '%' },
+  food:      { topic: 'sell', name: 'Food', kind: 'sum', f: o => tv(o, 'food'), fmt: m0, help: o => { const r = ratio(o, 'food', 'gross', 100); return r == null ? '' : pct1(r) + ' of takings'; }, tick: T },
+  drinks:    { topic: 'sell', name: 'Drinks', kind: 'sum', f: o => tv(o, 'drinks'), fmt: m0, help: o => { const r = ratio(o, 'drinks', 'gross', 100); return r == null ? '' : pct1(r) + ' of takings'; }, tick: T },
+  tips:      { topic: 'tips', name: 'Tips', kind: 'sum', f: o => tv(o, 'tips'), fmt: m0, help: o => { const r = ratio(o, 'tips', 'gross', 100); return r == null ? '' : pct1(r) + ' of takings'; }, tick: T },
+  tipsHead:  { topic: 'tips', name: 'Tips a cover', kind: 'ratio', f: o => ratio(o, 'tips', 'covers'), fmt: moneyP, help: () => 'Tips ÷ covers', tick: v => '£' + v.toFixed(2) },
+  tipsPct:   { topic: 'tips', name: 'Tips as % of takings', kind: 'ratio', pts: true, f: o => ratio(o, 'tips', 'gross', 100), fmt: pct1, help: () => 'Tips ÷ gross takings', tick: v => v + '%' },
+  paySplit:  { topic: 'pay', name: 'Each way to pay', kind: 'split', parts: () => [
+               { name: 'Card', f: n => n.pay ? (n.pay.visa || 0) + (n.pay.mastercard || 0) + (n.pay.amex || 0) : 0, c: '--c1' },
+               { name: 'Offline card', f: n => (n.pay && n.pay.offline) || 0, c: '--c2' },
+               { name: 'Cash', f: n => (n.pay && n.pay.tillCash) || 0, c: '--c3' },
+               { name: 'Our gift vouchers', f: n => (n.pay && n.pay.giftRedeemed) || 0, c: '--c4' }], fmt: m0, tick: T },
+  cashShare: { topic: 'pay', name: 'Paid in cash', kind: 'ratio', pts: true, f: o => { const ok = o.filter(n => n.pay && n.pay.tillCash != null); const t = sum(ok, payTot); return t ? share(sum(ok, n => n.pay.tillCash), t) : null; }, fmt: pct1, help: () => 'Cash ÷ everything paid, tips included', tick: v => v + '%' },
+  over:      { topic: 'cash', name: 'Overs and unders', kind: 'over' },
+  itCount:   { topic: 'vouch', name: 'itison vouchers', kind: 'sum', f: o => cnt(o, 'itCount'), fmt: comma, help: o => m0(sum(o, n => n.itValue || 0)) + ' in vouchers', tick: comma },
+  itSplit:   { topic: 'vouch', name: 'itison by deal', kind: 'split', count: true, parts: () => deals, fmt: comma, tick: comma },
+  itValue:   { topic: 'vouch', name: 'itison value', kind: 'sum', f: o => cnt(o, 'itValue'), fmt: m0, help: o => { const r = ratio(o, 'itValue', 'gross', 100); return r == null ? '' : r.toFixed(1) + '% of takings'; }, tick: T },
+  gift:      { topic: 'vouch', name: 'Gift vouchers sold', kind: 'sum', f: o => cnt(o, 'giftValue'), fmt: m0, help: o => { const c = sum(o, n => n.giftCount || 0); return c + (c === 1 ? ' voucher' : ' vouchers'); }, tick: T },
+};
+for (const id in M) M[id].id = id;
+const TOPICS = [
+  { id: 'takings', name: 'Takings', ms: ['gross'] },
+  { id: 'covers', name: 'Covers', ms: ['covers', 'spend'] },
+  { id: 'sell', name: 'What we sell', ms: ['sellSplit', 'drinkShare', 'food', 'drinks'] },
+  { id: 'tips', name: 'Tips', ms: ['tips', 'tipsHead', 'tipsPct'] },
+  { id: 'pay', name: 'How people pay', ms: ['paySplit', 'cashShare'] },
+  { id: 'cash', name: 'Is the cash right?', ms: ['over'] },
+  { id: 'vouch', name: 'itison and gift vouchers', ms: ['itCount', 'itSplit', 'itValue', 'gift'] },
+];
+const topicOf = id => TOPICS.find(t => t.id === id);
+const DEFAULT_ROWS = ['gross', 'covers', 'spend', 'drinkShare', 'tips', 'over', 'itCount'];
+const ORDER = TOPICS.flatMap(t => t.ms);
+
+/* ---------- remembered choices (this laptop only) ---------- */
+let rows, topic, tset;
+function loadPrefs(){
+  rows = jget('trRows', null); rows = Array.isArray(rows) ? rows.filter(id => M[id] && M[id].kind !== 'split') : DEFAULT_ROWS.slice();
+  topic = topicOf(pref('trTopic')) ? pref('trTopic') : 'takings';
+  const saved = jget('trTopics', {}); tset = {};
+  for (const t of TOPICS) { const s = Object.assign({ m: t.ms[0], view: 'night', range: 12 }, saved && saved[t.id]); if (!t.ms.includes(s.m)) s.m = t.ms[0]; if (!['night', 'weeks'].includes(s.view)) s.view = 'night'; if (![12, 26].includes(s.range)) s.range = 12; tset[t.id] = s; }
+}
+const keep = () => { pref('trRows', JSON.stringify(rows)); pref('trTopic', topic); pref('trTopics', JSON.stringify(tset)); };
+
+/* ---------- weeks (ending Sunday, like the sheets) ---------- */
+let all = [], open = [], weeks = [], wi = -1, lastDone = -1, cmp = 'usual', demo = false;
+const within = o => o.filter(n => n.over != null && Math.abs(n.over) <= 5).length;
+const withOver = o => o.filter(n => n.over != null);
+function build(){
+  demo = demoOn();
+  const src = demo ? demoNights() : realNights();
+  const end = addD(tonight(), -1), keys = [...src.keys()].filter(k => k <= tonight()).sort();
+  all = []; weeks = [];
+  if (!keys.length) return;
+  const first = addD(keys[0], -((pd(keys[0]).getDay() + 6) % 7)), last = keys[keys.length - 1] > end ? keys[keys.length - 1] : end;
+  for (let d = first; d <= last; d = addD(d, 1)) { const n = src.get(d) || { night: d, empty: true }; n.weekday = pd(d).getDay(); all.push(n); }
+  open = all.filter(n => !n.empty);
+  for (let i = 0; i < all.length; i += 7) { const ns = all.slice(i, i + 7); weeks.push({ end: addD(ns[0].night, 6), nights: ns, open: ns.filter(n => !n.empty) }); }
+  // deals for "itison by deal": the five most used, the rest folded into Other
+  const tally = {}; for (const n of open) for (const [k, v] of Object.entries(n.itDeals || {})) tally[k] = (tally[k] || 0) + v;
+  const top = Object.keys(tally).sort((a, b) => tally[b] - tally[a]);
+  const keepN = top.length > 6 ? 5 : top.length;
+  deals = top.slice(0, keepN).map((name, i) => ({ name, f: n => (n.itDeals && n.itDeals[name]) || 0, c: '--c' + (i + 1) }));
+  if (top.length > keepN) { const rest = new Set(top.slice(keepN)); deals.push({ name: 'Other deals', f: n => sum(Object.entries(n.itDeals || {}).filter(([k]) => rest.has(k)), e => e[1]), c: '--c6' }); }
+  // a week still going isn't comparable with whole weeks, so it only shows when there's nothing else yet
+  if (weeks.length > 1 && isPartial(weeks[weeks.length - 1]) && weeks.slice(0, -1).some(w => w.open.length)) weeks.pop();
+  lastDone = weeks.length - 1;
+  if (wi < 0 || wi > lastDone) wi = lastDone;
+}
+const usualWeeks = (i, f, n) => weeks.slice(0, i).filter(w => f(w.open) != null).slice(-(n || 8));
+const isPartial = w => w.end > addD(tonight(), -1);
+
+/* ---------- the week in numbers ---------- */
+function deltaHTML(cur, prev, m, noun){
+  if (prev == null || cur == null) return `<div class="dl"><div class="main na">${noun}</div></div>`;
+  const diff = cur - prev, p = m.pts ? null : pct(cur, prev);
+  const flat = m.pts ? Math.abs(diff) < 0.5 : p != null ? Math.abs(p) < 2 : Math.abs(diff) < 1e-9;
+  const main = flat ? 'About the same' : m.pts ? signed(diff, v => v.toFixed(1)) + ' points' : p != null ? signed(Math.round(p), x => x + '%') : signed(diff, m.fmt);
+  const sub = m.pts || p == null ? 'was ' + m.fmt(prev) : signed(diff, m.fmt) + ' · was ' + m.fmt(prev);
+  return `<div class="dl"><div class="main">${arrowHTML(flat ? 'flat' : diff > 0 ? 'up' : 'down')}<span>${main}</span></div><div class="sub">${sub}</div></div>`;
+}
+function spark(td, vals, opts){
+  const W = 150, H = 34, P = 4;
+  const svg = el('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img'}, td);
+  const pts = vals.filter(v => v.v != null);
+  if (pts.length < 2) { txt(svg, 0, 22, pts.length ? 'One week so far' : 'No weeks yet', 'ax-t'); return; }
+  let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
+  if (opts.zero) { const mm = Math.max(10, Math.abs(lo), Math.abs(hi)); lo = -mm; hi = mm; }
+  if (hi === lo) { hi += 1; lo -= 1; }
+  const x = i => P + i * (W - 2 * P) / (vals.length - 1), y = v => H - P - (v - lo) / (hi - lo) * (H - 2 * P);
+  if (opts.zero) el('line', {x1: 0, x2: W, y1: y(0), y2: y(0), class: 'spark-zero'}, svg);
+  el('path', {d: vals.map((p, i) => p.v == null ? '' : `${i && vals[i - 1].v != null ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(''), class: 'spark-line'}, svg);
+  let imin = -1, imax = -1;
+  vals.forEach((p, i) => { if (p.v == null) return; if (imin < 0 || p.v < vals[imin].v) imin = i; if (imax < 0 || p.v > vals[imax].v) imax = i; });
+  for (const i of new Set([imin, imax])) if (i !== vals.length - 1) el('circle', {cx: x(i), cy: y(vals[i].v), r: 2.75, class: 'spark-mm'}, svg);
+  const li = vals.length - 1; if (vals[li].v != null) el('circle', {cx: x(li), cy: y(vals[li].v), r: 4, class: 'spark-now'}, svg);
+  svg.setAttribute('aria-label', 'Last ' + vals.length + ' weeks, lowest ' + opts.fmt(vals[imin].v) + ', highest ' + opts.fmt(vals[imax].v));
+  const hit = el('rect', {x: 0, y: 0, width: W, height: H, fill: 'transparent'}, svg);
+  hit.addEventListener('mousemove', ev => {
+    const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(vals.length - 1, Math.round((ev.clientX - r.left - P) / ((W - 2 * P) / (vals.length - 1))))), p = vals[i];
+    tip(ev, 'Week ending ' + ddm(p.end), [[opts.name, p.v == null ? 'No figures' : opts.fmt(p.v)]], i === imax ? 'Highest of these weeks' : i === imin ? 'Lowest of these weeks' : null);
   });
+  hit.addEventListener('mouseleave', untip);
 }
-// Dots, one per night: pts = [{ x, y, title }]
-function trScatter(box, pts, xm, ym){
-  if (pts.length < 2) return trEmpty(box, 'Needs at least two nights with both of these.');
-  box.innerHTML = ''; box.classList.add('tr-chart');
-  const W = Math.max(280, box.clientWidth), H = 300, L = 52, R = 12, T = 12, B = 40;
-  const xt = trTicks(Math.min(0, ...pts.map(p => p.x)), Math.max(...pts.map(p => p.x))), yt = trTicks(Math.min(0, ...pts.map(p => p.y)), Math.max(...pts.map(p => p.y)));
-  const X = v => L + (W - L - R) * (v - xt[0]) / ((xt[xt.length - 1] - xt[0]) || 1), Y = v => T + (H - T - B) * (1 - (v - yt[0]) / ((yt[yt.length - 1] - yt[0]) || 1));
-  const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${ym.label} against ${xm.label}` }, box);
-  yt.forEach(t => { svgEl('line', { x1: L, x2: W - R, y1: Y(t), y2: Y(t), class: t === 0 ? 'tr-base' : 'tr-grid' }, svg); svgEl('text', { x: L - 8, y: Y(t) + 4, class: 'tr-tick', 'text-anchor': 'end' }, svg).textContent = trFmt(ym.kind, t, true); });
-  xt.forEach(t => svgEl('text', { x: X(t), y: H - 22, class: 'tr-tick', 'text-anchor': 'middle' }, svg).textContent = trFmt(xm.kind, t, true));
-  svgEl('text', { x: (L + W - R) / 2, y: H - 4, class: 'tr-tick', 'text-anchor': 'middle' }, svg).textContent = xm.label + ' →';
-  const tip = trTip(box);
-  pts.forEach(p => {
-    svgEl('circle', { cx: X(p.x), cy: Y(p.y), r: 5, fill: 'var(--c1)', class: 'tr-dot' }, svg);
-    const hit = svgEl('circle', { cx: X(p.x), cy: Y(p.y), r: 12, class: 'tr-hit', tabindex: 0, 'aria-label': `${p.title}: ${xm.label} ${trFmt(xm.kind, p.x)}, ${ym.label} ${trFmt(ym.kind, p.y)}` }, svg);
-    const on = () => tip.show(X(p.x), p.title, [[null, trFmt(xm.kind, p.x), xm.label], [null, trFmt(ym.kind, p.y), ym.label]]);
-    hit.addEventListener('pointerenter', on); hit.addEventListener('focus', on);
-    hit.addEventListener('pointerleave', () => tip.hide()); hit.addEventListener('blur', () => tip.hide());
-  });
-}
-const trKeyHTML = items => items.map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('');
-
-/* --- the page --- */
-function trFillSelects(){
-  if ($('trShow').options.length) return;
-  const opts = sel => [...new Set(TR_METRICS.map(m => m[2]))].map(g => `<optgroup label="${g}">${TR_METRICS.filter(m => m[2] === g).map(([id, l]) => `<option value="${id}">${esc(l)}</option>`).join('')}</optgroup>`).join('');
-  $('trShow').innerHTML = opts(); $('trX').innerHTML = opts(); $('trY').innerHTML = opts();
-  $('trShow').value = TR_M[pref('trShow')] ? pref('trShow') : 'gross';
-  $('trRange').value = TR_DAYS[pref('trRange')] || pref('trRange') === 'all' ? pref('trRange') : '4w';
-  $('trCompare').checked = pref('trCompare') === '1';
-  $('trX').value = TR_M[pref('trX')] ? pref('trX') : 'covers'; $('trY').value = TR_M[pref('trY')] ? pref('trY') : 'gross';
-  $('trDeep').open = pref('trDeep') === '1';
-}
-function renderTrends(){
-  trFillSelects();
-  const v = trView(), m = TR_M[$('trShow').value], cmp = $('trCompare').checked && v.prev.length;
-  document.querySelectorAll('#trBy [data-by]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.by === v.by)));
-  $('trCompare').disabled = v.range === 'all';
-  const R = v.rows(v.nights), P = v.rows(v.before);
-  const cuNightsIn = R.filter(r => r.gross != null);
-
-  // 1. The plain answer
-  const say = [];
-  const g = trAgg('gross', R), cov = trAgg('covers', R), avg = trAgg('avg', R), gB = trAgg('gross', P);
-  if (cuNightsIn.length) {
-    say.push(`<b>${trFmt('money', g)}</b> gross takings in ${esc(v.rangeText)}${cov ? `, from <b>${trFmt('count', cov)}</b> covers (${trFmt('money', avg)} a head)` : ''}. ${cuNightsIn.length} ${plural(cuNightsIn.length, 'night')} cashed up.`);
-    if (gB) { const ch = (g - gB) / gB; say.push(`That's <b>${trPct(Math.abs(ch))} ${ch >= 0 ? 'more' : 'less'}</b> than ${esc(v.beforeText)}.`); }
-    const best = cuNightsIn.reduce((a, b) => b.gross > a.gross ? b : a);
-    say.push(`Best night: <b>${esc(niceNight(best.night))}</b>, ${trFmt('money', best.gross)}.`);
-    const fd = trAgg('food', R), dr = trAgg('drinks', R);
-    if (fd + dr > 0) say.push(`Food is ${trPct(fd / (fd + dr))} of takings, drinks ${trPct(dr / (fd + dr))}.`);
-    const ov = R.filter(r => r.over != null);
-    if (ov.length) { const ok = ov.filter(r => Math.abs(r.over) < 5).length; say.push(`Cash was within £5 on ${ok} of ${ov.length} ${plural(ov.length, 'night')}.`); }
-  } else say.push(`No cash-ups saved in ${esc(v.rangeText)} yet. The takings charts fill in as nights are cashed up.`);
-  const itc = trAgg('itCount', R), gc = trAgg('giftCount', R);
-  if (itc || gc) say.push([itc ? `${itc} itison ${plural(itc, 'voucher')} (${trFmt('money', trAgg('itValue', R))})` : '', gc ? `${gc} gift ${plural(gc, 'voucher')} sold (${trFmt('money', trAgg('giftValue', R))})` : ''].filter(Boolean).join(' and ') + '.');
-  $('trSay').innerHTML = '<ul>' + say.map(t => `<li>${t.charAt(0) === '<' ? t : t.charAt(0).toUpperCase() + t.slice(1)}</li>`).join('') + '</ul>';
-
-  // 2. Four numbers, each against the time before
-  $('trKpis').innerHTML = [['gross'], ['covers'], ['avg'], ['tips']].map(([id]) => {
-    const now = trAgg(id, R), was = trAgg(id, P), mm = TR_M[id];
-    const d = now != null && was ? (now - was) / Math.abs(was) : null;
-    const delta = v.range === 'all' ? 'Everything so far' : d == null ? `Nothing to compare with` : Math.abs(d) < 0.005 ? `<b>Same</b> as ${esc(v.beforeText)}` : `<b>${d > 0 ? '▲' : '▼'} ${trPct(Math.abs(d))}</b> on ${esc(v.beforeText)}`;
-    return `<div class="kpi"><div class="kpi-label">${mm.label}</div><div class="kpi-val">${trFmt(mm.kind, now)}</div><div class="tr-delta ${d == null || Math.abs(d) < 0.005 ? '' : d > 0 ? 'up' : 'down'}">${delta}</div></div>`;
-  }).join('');
-
-  // 3. The main chart
-  const byWord = { night: 'Each night', week: 'Each week', month: 'Each month' }[v.by];
-  $('trTitle').textContent = m.label;
-  $('trSub').textContent = `${byWord}, ${v.rangeText}`;
-  const cats = v.periods.map(x => trLabel(x.p, v.by, true)), titles = v.periods.map(x => trLabel(x.p, v.by));
-  const vals = v.periods.map(x => trAgg(m.id, v.rows(x.ns)));
-  const prevVals = cmp ? v.periods.map((_, i) => { const q = v.prev[i]; return q ? trAgg(m.id, v.rows(q.ns)) : null; }) : null;
-  const series = [{ name: cmp ? 'This time' : m.label, color: m.id === 'over' ? (x => x < 0 ? 'var(--c-neg)' : 'var(--c1)') : 'var(--c1)', vals }];
-  if (cmp) series.push({ name: 'The time before', color: 'var(--c-before)', vals: prevVals });
-  trColumns($('trMain'), { cats, titles, series, kind: m.kind, height: 280, labelMax: m.id !== 'over', title: m.label,
-    empty: /^(it|gift)/.test(m.id) ? 'None in this range.' : 'No cash-ups in this range yet.',
-    notes: i => {
-      const rows = v.rows(v.periods[i].ns), out = [];
-      if (cmp && v.prev[i]) out.push('Before: ' + trLabel(v.prev[i].p, v.by));
-      if (v.by !== 'night') { const k = rows.filter(r => r.gross != null).length; if (k && m.group !== 'Vouchers') out.push(`${k} ${plural(k, 'night')} cashed up`); }
-      if (m.id === 'gross' && trAgg('covers', rows)) out.push(`${trFmt('count', trAgg('covers', rows))} covers · ${trFmt('money', trAgg('avg', rows))} a head`);
-      return out;
-    } });
-  $('trLegend').innerHTML = cmp ? trKeyHTML([['var(--c1)', 'This time'], ['var(--c-before)', 'The time before']]) : m.id === 'over' ? trKeyHTML([['var(--c1)', 'Over'], ['var(--c-neg)', 'Under']]) : '';
-  $('trHead').innerHTML = `<tr><th>${{ night: 'Night', week: 'Week ending', month: 'Month' }[v.by]}</th><th class="r">${esc(m.label)}</th>${cmp ? '<th class="r">The time before</th>' : ''}</tr>`;
-  $('trBody').innerHTML = v.periods.map((x, i) => `<tr><td>${esc(titles[i])}</td><td class="r num">${trFmt(m.kind, vals[i])}</td>${cmp ? `<td class="r num">${trFmt(m.kind, prevVals[i])}</td>` : ''}</tr>`).reverse().join('');
-
-  if ($('trDeep').open) renderTrendsDeep(v, m);
-}
-function renderTrendsDeep(v, m){
-  const R = v.rows(v.nights), cats = v.periods.map(x => trLabel(x.p, v.by, true)), titles = v.periods.map(x => trLabel(x.p, v.by));
-  // Food and drinks, stacked
-  const fd = v.periods.map(x => trAgg('food', v.rows(x.ns))), dr = v.periods.map(x => trAgg('drinks', v.rows(x.ns)));
-  trColumns($('trFood'), { cats, titles, kind: 'money', stacked: true, height: 220, empty: 'No cash-ups in this range yet.',
-    series: [{ name: 'Food', color: 'var(--c1)', vals: fd }, { name: 'Drinks', color: 'var(--c2)', vals: dr }],
-    notes: i => fd[i] + dr[i] > 0 ? [`Food ${trPct(fd[i] / (fd[i] + dr[i]))}, drinks ${trPct(dr[i] / (fd[i] + dr[i]))}`] : [] });
-  $('trFoodKey').innerHTML = fd.some(Boolean) || dr.some(Boolean) ? trKeyHTML([['var(--c1)', 'Food'], ['var(--c2)', 'Drinks']]) : '';
-  // By day of the week: the average night for each day, Monday first
-  const order = [1, 2, 3, 4, 5, 6, 0], wd = order.map(d => R.filter(r => trDate(r.night).getDay() === d && (/^(it|gift)/.test(m.id) || r[m.id === 'avg' ? 'gross' : m.id] != null)));
-  const wdVal = wd.map(rows => !rows.length ? null : m.id === 'avg' ? trAgg('avg', rows) : cents(trAgg(m.id, rows) / rows.length));
-  $('trWdTitle').textContent = `${m.label} by day of the week`;
-  $('trWdSub').textContent = m.id === 'avg' ? 'Across all those nights' : 'An average night';
-  trColumns($('trWeekday'), { cats: order.map(d => TR_WD[d].slice(0, 3)), titles: order.map(d => TR_WD[d] + 's'), kind: m.kind, height: 220, labelMax: true,
-    series: [{ name: m.id === 'avg' ? m.label : 'Average', color: 'var(--c1)', vals: wdVal }], notes: i => wd[i].length ? [`From ${wd[i].length} ${plural(wd[i].length, 'night')}`] : [] });
-  // How people pay: one bar split into its parts
-  const pay = TR_PAY.map(([k, name], i) => ({ name, color: `var(--c${i + 1})`, dark: [1, 2, 3, 4].includes(i), v: cents(R.reduce((s, r) => s + Math.max(0, (r.pay && r.pay[k]) || 0), 0)) })).filter(x => x.v > 0);
-  const payT = pay.reduce((s, x) => s + x.v, 0);
-  if (!payT) trEmpty($('trPay'), 'No cash-ups in this range yet.');
+function bullet(td, cur, before, usual, m){
+  const W = 240, H = 36, svg = el('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img'}, td);
+  const enough = before.length >= 3 && cur != null;
+  if (!enough) txt(svg, 0, 22, cur == null ? '' : 'Shows after 3 weeks', 'ax-t');
   else {
-    $('trPay').classList.remove('tr-chart');
-    $('trPay').innerHTML = `<div class="tr-segbar" role="img" aria-label="${esc(pay.map(x => `${x.name} ${trPct(x.v / payT)}`).join(', '))}">${pay.map(x => `<div class="${x.dark ? 'dk' : ''}" style="flex:${x.v} 1 0;background:${x.color}" title="${esc(x.name)}: ${trFmt('money', x.v)} (${trPct(x.v / payT)})">${x.v / payT >= 0.08 ? trPct(x.v / payT) : ''}</div>`).join('')}</div>`
-      + `<div class="tr-paylist">${pay.map(x => `<div><i style="background:${x.color}"></i><span>${esc(x.name)}</span><b>${trFmt('money', x.v)}</b><span>${trPct(x.v / payT)}</span></div>`).join('')}</div>`;
+    const lo = Math.min(...before), hi = Math.max(...before), q1 = quant(before, .25), q3 = quant(before, .75);
+    let a = Math.min(lo, cur), b = Math.max(hi, cur); const padd = (b - a) * .06 || 1; a -= padd; b += padd;
+    const x = v => (v - a) / (b - a) * W;
+    el('rect', {x: x(lo), y: 3, width: Math.max(2, x(hi) - x(lo)), height: 18, rx: 3, class: 'b-band1'}, svg);
+    el('rect', {x: x(q1), y: 3, width: Math.max(2, x(q3) - x(q1)), height: 18, rx: 2, class: 'b-band2'}, svg);
+    if (usual != null) el('rect', {x: x(usual) - 1, y: 1, width: 2, height: 22, rx: 1, class: 'b-tick'}, svg);
+    el('circle', {cx: x(cur), cy: 12, r: 5, class: 'b-dot'}, svg);
+    txt(svg, x(lo), 34, m.fmt(lo), 'ax-t', x(lo) < 30 ? 'start' : 'middle');
+    txt(svg, x(hi), 34, m.fmt(hi), 'ax-t', x(hi) > W - 30 ? 'end' : 'middle');
+    svg.setAttribute('aria-label', m.name + ' ' + m.fmt(cur) + (usual != null ? ', usual ' + m.fmt(usual) : ''));
   }
-  // Overs and unders
-  // Coloured like Cash-up and History: within £5 a night green, up to £20 a night amber, more red. Up is over, down is under.
-  const ov = v.periods.map(x => trAgg('over', v.rows(x.ns)));
-  const ovN = v.periods.map(x => v.rows(x.ns).filter(r => r.over != null).length || 1);
-  trColumns($('trOver'), { cats, titles, kind: 'money', height: 220, empty: 'No cash counted in this range yet.',
-    series: [{ name: 'Over (up) or under (down)', color: (x, i) => OV_COLOUR[overCls(x, ovN[i])], vals: ov }] });
-  $('trOverKey').innerHTML = ov.some(x => x) ? trKeyHTML([[OV_COLOUR.good, 'Within £5 a night'], [OV_COLOUR.warnc, 'Up to £20 a night'], [OV_COLOUR.badc, 'More']]) : '';
-  // itison by deal
-  const deals = {}; live().filter(x => v.nights.includes(x.night)).forEach(x => { deals[x.deal || '?'] = (deals[x.deal || '?'] || 0) + 1; });
-  const dRows = Object.entries(deals).sort((a, b) => b[1] - a[1]), dMax = dRows.length ? dRows[0][1] : 0;
-  if (!dRows.length) trEmpty($('trDeals'), 'No itison vouchers in this range.');
-  else { $('trDeals').classList.remove('tr-chart'); $('trDeals').innerHTML = dRows.map(([d, n]) => `<div class="tr-hrow"><span class="nm" title="${esc(d)}">${esc(d)}</span><span class="tk"><span class="br" style="width:${n / dMax * 100}%"></span></span><span class="vl">${n}</span></div>`).join(''); }
-  // When itison vouchers come in
-  const hrs = {}; live().filter(x => v.nights.includes(x.night)).forEach(x => { const h = new Date(x.at).getHours(); hrs[h] = (hrs[h] || 0) + 1; });
-  const hk = Object.keys(hrs).map(Number); const hFrom = hk.length ? Math.min(12, ...hk.map(h => h < DAY_START_HOUR ? h + 24 : h)) : 12, hTo = hk.length ? Math.max(22, ...hk.map(h => h < DAY_START_HOUR ? h + 24 : h)) : 22;
-  const hours = []; for (let h = hFrom; h <= hTo; h++) hours.push(h % 24);
-  const hLab = h => (h % 12 || 12) + (h < 12 ? 'am' : 'pm');
-  trColumns($('trHours'), { cats: hours.map(hLab), titles: hours.map(h => `${hLab(h)} to ${hLab((h + 1) % 24)}`), kind: 'count', height: 220, labelMax: true, empty: 'No itison vouchers in this range.',
-    series: [{ name: 'Vouchers', color: 'var(--c1)', vals: hours.map(h => hrs[h] || 0) }] });
-  // Two things together
-  const xm = TR_M[$('trX').value], ym = TR_M[$('trY').value];
-  const val = (r, id) => id === 'avg' ? (r.gross != null && r.covers ? cents(r.gross / r.covers) : null) : /^(it|gift)/.test(id) ? (r[id] || 0) : r[id];
-  trScatter($('trScatter'), R.filter(r => r.gross != null || r.cash != null).map(r => ({ x: val(r, xm.id), y: val(r, ym.id), title: niceNight(r.night) })).filter(p => p.x != null && p.y != null), xm, ym);
+  const hit = el('rect', {x: 0, y: 0, width: W, height: H, fill: 'transparent'}, svg);
+  hit.addEventListener('mousemove', ev => tip(ev, m.name, [['This week', cur == null ? 'No figures' : m.fmt(cur)], ...(usual != null ? [['Usual week', m.fmt(usual)]] : []), ...(enough ? [['Lowest to highest', m.fmt(Math.min(...before)) + ' – ' + m.fmt(Math.max(...before))]] : [])], enough ? 'The band is the ' + before.length + ' weeks before this one.' : 'The range shows once there are 3 weeks before this one.'));
+  hit.addEventListener('mouseleave', untip);
 }
-['trShow', 'trRange', 'trX', 'trY'].forEach(id => $(id).addEventListener('change', () => { pref(id, $(id).value); renderTrends(); }));
-$('trCompare').addEventListener('change', () => { pref('trCompare', $('trCompare').checked ? '1' : '0'); renderTrends(); });
-$('trBy').addEventListener('click', e => { const b = e.target.closest('[data-by]'); if (b) { pref('trBy', b.dataset.by); renderTrends(); } });
-$('trDeep').addEventListener('toggle', () => { pref('trDeep', $('trDeep').open ? '1' : '0'); if ($('trDeep').open) renderTrends(); });
-let trResize = 0;
-addEventListener('resize', () => { clearTimeout(trResize); trResize = setTimeout(() => { if (tabOn === 'trends') renderTrends(); }, 150); });
+const overWords = v => Math.abs(v) < 0.005 ? 'Spot on' : moneyP(Math.abs(v)) + (v > 0 ? ' over' : ' under');
+function overStrip(td, wk){
+  const W = 240, H = 36, L = 25, P = 6, svg = el('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img'}, td);
+  const x = v => P + (Math.max(-L, Math.min(L, v)) + L) / (2 * L) * (W - 2 * P);
+  el('rect', {x: x(-5), y: 3, width: x(5) - x(-5), height: 18, rx: 3, class: 'b-band2'}, svg);
+  el('line', {x1: x(0), x2: x(0), y1: 1, y2: 23, class: 'b-zero'}, svg);
+  txt(svg, x(-L), 34, '−£25', 'ax-t', 'start'); txt(svg, x(0), 34, '£0', 'ax-t', 'middle'); txt(svg, x(L), 34, '+£25', 'ax-t', 'end');
+  const ns = withOver(wk.open);
+  for (const n of ns) el('circle', {cx: x(n.over), cy: 12, r: 4.5, class: 'b-dot' + (Math.abs(n.over) > 5 ? ' out' : '')}, svg);
+  svg.setAttribute('aria-label', 'Each night: ' + ns.map(n => DY[n.weekday] + ' ' + overWords(n.over)).join(', '));
+  const hit = el('rect', {x: 0, y: 0, width: W, height: H, fill: 'transparent'}, svg);
+  hit.addEventListener('mousemove', ev => tip(ev, 'Overs and unders, each night', ns.map(n => [ddm(n.night), overWords(n.over)]), 'The shaded band is within £5 either way.'));
+  hit.addEventListener('mouseleave', untip);
+}
+function renderTable(){
+  const wk = weeks[wi], body = $('trRowsBody'); body.replaceChildren();
+  const prevW = wi > 0 ? weeks[wi - 1] : null, sparkWs = weeks.slice(Math.max(0, wi - 11), wi + 1);
+  $('trTableSub').textContent = 'Mon ' + dm(wk.nights[0].night) + ' – Sun ' + dm(wk.end) + (isPartial(wk) ? ' so far' : '') + ' · ' + rows.length + (rows.length === 1 ? ' row' : ' rows') + ' picked';
+  for (const id of rows) {
+    const m = M[id], tr = document.createElement('tr'); tr.tabIndex = 0;
+    tr.addEventListener('mouseenter', () => tr.classList.add('hov')); tr.addEventListener('mouseleave', () => tr.classList.remove('hov'));
+    const go = () => { topic = m.topic; tset[m.topic].m = id; keep(); renderTopic(); $('trCloser').scrollIntoView({behavior: 'smooth', block: 'start'}); };
+    tr.addEventListener('click', go); tr.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    const c = () => { const td = document.createElement('td'); tr.appendChild(td); return td; };
+    c().innerHTML = `<div class="m-name">${m.name}<span class="go">Look closer →</span></div>`;
+    if (m.kind === 'over') {
+      const ns = withOver(wk.open), w = within(ns), net = sum(ns, n => n.over);
+      const t2 = c(); t2.className = 'r'; t2.innerHTML = ns.length ? `<div class="big">${w} <small>of ${ns.length} ${ns.length === 1 ? 'night' : 'nights'}</small></div><div class="sm">within £5 · net ${signed(net, moneyP)}</div>` : '<div class="na">No cash-ups</div>';
+      spark(c(), sparkWs.map(x => ({end: x.end, v: withOver(x.open).length ? sum(withOver(x.open), n => n.over) : null})), {zero: true, name: 'Net overs and unders', fmt: v => signed(v, moneyP)});
+      const t4 = c(); t4.className = 'r'; const pn = prevW ? withOver(prevW.open) : [];
+      if (ns.length && pn.length) { const d = w - within(pn); t4.innerHTML = `<div class="dl"><div class="main">${d ? arrowHTML(d > 0 ? 'up' : 'down') + (d > 0 ? '+' : '−') + Math.abs(d) + (Math.abs(d) === 1 ? ' night' : ' nights') : arrowHTML('flat') + 'Same'}</div><div class="sub">${within(pn)} of ${pn.length} last week</div></div>`; }
+      else t4.innerHTML = '<div class="dl"><div class="main na">Nothing to compare</div></div>';
+      const t5 = c(); t5.className = 'r'; const uW = weeks.slice(0, wi).filter(x => withOver(x.open).length).slice(-8);
+      if (ns.length && uW.length >= 3) { const u = avg(uW.map(x => within(withOver(x.open)) / withOver(x.open).length)) * ns.length, d = w - u; t5.innerHTML = `<div class="dl"><div class="main">${Math.abs(d) < .5 ? arrowHTML('flat') + 'About usual' : arrowHTML(d > 0 ? 'up' : 'down') + (d > 0 ? 'Better' : 'Worse') + ' than usual'}</div><div class="sub">usually ${Math.round(u)} of ${ns.length}</div></div>`; }
+      else t5.innerHTML = '<div class="dl"><div class="main na">After 3 weeks</div></div>';
+      overStrip(c(), wk);
+    } else {
+      const v = m.f(wk.open), uW = usualWeeks(wi, m.f), usual = uW.length >= 3 ? avg(uW.map(x => m.f(x.open))) : null;
+      const t2 = c(); t2.className = 'r'; t2.innerHTML = v == null ? '<div class="na">No figures</div>' : `<div class="big">${m.fmt(v)}</div><div class="sm">${m.help(wk.open)}</div>`;
+      spark(c(), sparkWs.map(x => ({end: x.end, v: m.f(x.open)})), {name: m.name, fmt: m.fmt});
+      const t4 = c(); t4.className = 'r'; t4.innerHTML = deltaHTML(v, prevW ? m.f(prevW.open) : null, m, prevW ? 'Nothing to compare' : 'First week');
+      const t5 = c(); t5.className = 'r'; t5.innerHTML = deltaHTML(v, usual, m, 'After 3 weeks');
+      bullet(c(), v, weeks.slice(Math.max(0, wi - 12), wi).map(x => m.f(x.open)).filter(x => x != null), usual, m);
+    }
+    body.appendChild(tr);
+  }
+  if (!rows.length) body.innerHTML = '<tr><td colspan="6" class="na" style="padding:20px 16px">No rows picked. Press Choose rows to add some.</td></tr>';
+}
+function renderPick(){
+  const g = $('trPickGrid'); g.replaceChildren();
+  for (const t of TOPICS) {
+    const ms = t.ms.filter(id => M[id].kind !== 'split'), box = document.createElement('div'), h = document.createElement('h3');
+    h.textContent = t.name; box.appendChild(h);
+    for (const id of ms) {
+      const lab = document.createElement('label'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = rows.includes(id);
+      cb.addEventListener('change', () => { rows = cb.checked ? [...rows, id].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)) : rows.filter(x => x !== id); keep(); renderTable(); });
+      lab.append(cb, M[id].name); box.appendChild(lab);
+    }
+    g.appendChild(box);
+  }
+}
+
+/* ---------- the usual for one night ---------- */
+function usualFor(n, f){
+  const prev = open.filter(x => x.night < n.night && x.weekday === n.weekday && f(x) != null);
+  const vals = prev.slice(-8).map(f), v = f(n);
+  let since = null, beatAll = true;
+  for (let i = prev.length - 1; i >= 0; i--) if (f(prev[i]) >= v) { since = prev[i]; beatAll = false; break; }
+  return { n: vals.length, med: quant(vals, .5), q1: quant(vals, .25), q3: quant(vals, .75), lo: vals.length ? Math.min(...vals) : null, hi: vals.length ? Math.max(...vals) : null, lastWeek: prev.length && prev[prev.length - 1].night >= addD(n.night, -7) ? f(prev[prev.length - 1]) : null, since, beatAll };
+}
+function nightWords(v, u, m, wd){
+  const useLast = cmp === 'last' || u.n < 3, base = useLast ? u.lastWeek : u.med;
+  if (base == null) return { l1: u.n ? 'No ' + wd + ' last week' : 'First ' + wd + ' on this laptop', l2: u.n < 3 ? 'The usual range shows after 3 ' + wd + 's' : '', cls: 'flat' };
+  const diff = v - base, flat = m.pts ? Math.abs(diff) < 0.5 : Math.abs(pct(v, base) || 0) < (useLast ? 2 : 4);
+  const what = useLast ? 'last ' + wd : 'a usual ' + wd;
+  const l1 = flat ? (useLast ? 'About the same as ' + what : 'About usual for a ' + wd) : (m.pts ? signed(diff, x => x.toFixed(1)) + ' points' : signed(diff, m.fmt)) + ' on ' + what;
+  const l2 = u.n < 3 ? 'The usual range shows after 3 ' + wd + 's' : v > u.hi ? (u.beatAll ? 'Highest ' + wd + ' on this laptop' : 'Highest since ' + dm(u.since.night)) : v < u.lo ? 'Lowest of the last ' + u.n + ' ' + wd + 's' : 'Within the usual range';
+  return { l1, l2, cls: flat ? 'flat' : diff > 0 ? 'up' : 'down' };
+}
+
+/* ---------- this week, night by night ---------- */
+function axisRow(box, min, max, step, tick){
+  const probe = document.createElement('div'); probe.className = 'nrow axis'; probe.innerHTML = '<div></div><div></div><div class="cw"></div><div></div>'; box.appendChild(probe);
+  const W = probe.querySelector('.cw').clientWidth, x = v => (v - min) / (max - min) * W;
+  const ax = el('svg', {width: W, height: 20}, probe.querySelector('.cw'));
+  for (let t = min; t <= max + 1e-9; t += step) txt(ax, x(t), 14, tick(+t.toFixed(2)), 'ax-t', t === min && min === 0 ? 'start' : x(t) > W - 20 ? 'end' : 'middle');
+  return { W, x };
+}
+function nightShell(box, n, has){
+  const row = document.createElement('div'); box.appendChild(row);
+  const dayName = ddm(n.night);
+  if (!has) { row.className = 'nrow shut'; row.innerHTML = `<div class="day">${dayName}</div><div class="shutline">${demo ? 'Shut' : n.night >= tonight() ? 'Not yet' : n.empty ? 'Nothing on this laptop' : 'No figures for this'}</div>`; return null; }
+  row.className = 'nrow';
+  row.addEventListener('mouseenter', () => row.classList.add('hov'));
+  row.addEventListener('mouseleave', () => { row.classList.remove('hov'); untip(); });
+  return { row, dayName };
+}
+function chartNights(host, m, wk, out){
+  const box = document.createElement('div'); box.className = 'nights'; host.appendChild(box);
+  const ns = wk.nights, H = 34;
+  if (m.kind === 'over') {
+    const has = withOver(ns); if (!has.length) return empty(host, box);
+    const L = Math.max(25, Math.ceil(Math.max(...has.map(n => Math.abs(n.over))) / 5) * 5);
+    const { W, x } = axisRow(box, -L, L, L >= 40 ? 20 : 10, v => v === 0 ? '£0' : signed(v, a => '£' + a));
+    for (const n of ns) {
+      const s = nightShell(box, n, n.over != null); if (!s) continue;
+      const cls = overCls(n.over), word = Math.abs(n.over) <= 5 ? 'Within £5' : Math.abs(n.over) <= 20 ? 'Out by more than £5' : 'Out by more than £20';
+      s.row.innerHTML = `<div class="day">${s.dayName}</div><div class="val">${signed(n.over, moneyP)}</div><div class="cw"></div><div class="lab"><div class="l1"><span>${overWords(n.over)}</span></div><div class="l2 ${cls}">${word}</div></div>`;
+      const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': s.dayName + ': ' + overWords(n.over)}, s.row.querySelector('.cw'));
+      el('rect', {x: x(-20), y: 5, width: x(20) - x(-20), height: 24, rx: 2, class: 'b-band1'}, svg);
+      el('rect', {x: x(-5), y: 5, width: x(5) - x(-5), height: 24, rx: 2, class: 'b-band2'}, svg);
+      el('line', {x1: x(0), x2: x(0), y1: 2, y2: H - 2, class: 'b-zero'}, svg);
+      const a = Math.min(x(0), x(n.over)), b = Math.max(x(0), x(n.over));
+      if (b - a > 1) el('rect', {x: a, y: 13, width: b - a, height: 8, rx: 3, class: 'b-bar'}, svg);
+      el('circle', {cx: x(n.over), cy: 17, r: 5, class: 'b-dot' + (Math.abs(n.over) > 5 ? ' out' : '')}, svg);
+      s.row.addEventListener('mousemove', ev => tip(ev, s.dayName, [['Overs and unders', overWords(n.over)], ...(n.gross != null ? [['Gross takings', m0(n.gross)]] : [])], 'Light band: within £20. Darker band: within £5.'));
+      out.push([s.dayName, signed(n.over, moneyP), overWords(n.over)]);
+    }
+    return { keys: '<span><i class="k-dot"></i>This night</span><span><i class="k-band inner"></i>Within £5</span><span><i class="k-band"></i>Within £20</span><span><i class="k-dot neg"></i>More than £5 out</span>', head: ['Night', 'Overs and unders', ''] };
+  }
+  if (m.kind === 'split') {
+    const parts = m.parts(), tot = n => sum(parts, p => p.f(n)), hasN = n => !n.empty && (m.count ? true : tot(n) > 0);
+    const on = ns.filter(hasN); if (!on.length || !parts.length) return empty(host, box);
+    const max = niceMax(Math.max(...on.flatMap(n => [tot(n), usualFor(n, x => hasN(x) ? tot(x) : null).hi || 0])) * 1.04), step = niceStep(max, 5);
+    const { W, x } = axisRow(box, 0, max, step, m.tick);
+    for (const n of ns) {
+      const s = nightShell(box, n, hasN(n)); if (!s) continue;
+      const t = tot(n), u = usualFor(n, q => hasN(q) ? tot(q) : null);
+      const top = parts.map(p => ({ p, v: p.f(n) })).sort((a, b) => b.v - a.v).slice(0, parts.length > 2 ? 1 : 2);
+      const l1 = t ? (parts.length > 2 ? 'Most: ' : '') + top.map(q => esc(q.p.name) + ' ' + Math.round(share(q.v, t)) + '%').join(' · ') : 'None';
+      s.row.innerHTML = `<div class="day">${s.dayName}</div><div class="val">${m.fmt(t)}</div><div class="cw"></div><div class="lab"><div class="l1"><span>${l1}</span></div><div class="l2">${u.n >= 3 ? 'Usual ' + DAYS[n.weekday] + ': ' + m.fmt(u.med) + ' in all' : 'Of ' + m.fmt(t) + ' in all'}</div></div>`;
+      const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': s.dayName + ': ' + parts.map(p => p.name + ' ' + m.fmt(p.f(n))).join(', ')}, s.row.querySelector('.cw'));
+      for (let g = step; g < max - 1e-9; g += step) el('line', {x1: Math.round(x(g)) + .5, x2: Math.round(x(g)) + .5, y1: 0, y2: H, class: 'ax-g'}, svg);
+      let acc = 0; const segs = parts.map(p => ({ p, v: p.f(n) })).filter(q => q.v > 0);
+      segs.forEach((q, i) => {
+        const x0 = x(acc) + (i ? 1 : 0), x1 = x(acc + q.v) - (i < segs.length - 1 ? 1 : 0); acc += q.v;
+        if (i === segs.length - 1) el('path', {d: hbar(x0, x1, 9, 16, 4), fill: cssv(q.p.c)}, svg);
+        else el('rect', {x: x0, y: 9, width: Math.max(0, x1 - x0), height: 16, fill: cssv(q.p.c)}, svg);
+      });
+      if (u.n >= 3) el('rect', {x: x(u.med) - 1, y: 4, width: 2, height: 26, rx: 1, class: 'b-tick'}, svg);
+      s.row.addEventListener('mousemove', ev => tip(ev, s.dayName, [...parts.map(p => [p.name, m.fmt(p.f(n)) + ' · ' + Math.round(share(p.f(n), t)) + '%', p.c]), ['In all', m.fmt(t)]], u.n >= 3 ? 'The black tick is a usual ' + DAYS[n.weekday] + ' in all.' : null));
+      out.push([s.dayName, ...parts.map(p => m.fmt(p.f(n))), m.fmt(t)]);
+    }
+    return { keys: parts.map(p => `<span><i class="k-sw" style="background:var(${p.c})"></i>${esc(p.name)}</span>`).join('') + '<span><i class="k-tick"></i>Usual night in all</span>', head: ['Night', ...parts.map(p => p.name), 'In all'] };
+  }
+  const f = n => n.empty ? null : m.f([n]), dot = m.kind === 'ratio';
+  const info = ns.filter(n => f(n) != null).map(n => ({ n, v: f(n), u: usualFor(n, f) }));
+  if (!info.length) return empty(host, box);
+  const allV = info.flatMap(r => [r.v, r.u.hi, r.u.lo, r.u.lastWeek].filter(v => v != null));
+  let min = 0, max = niceMax(Math.max(...allV) * 1.04), step = niceStep(max, 5);
+  if (dot) { step = niceStep(Math.max(...allV) - Math.min(...allV) || 1, 5); min = Math.floor(Math.min(...allV) / step) * step; max = Math.ceil(Math.max(...allV) / step) * step; if (max === min) max = min + step; }
+  const { W, x } = axisRow(box, min, max, step, m.tick);
+  let anyBand = false, anyLast = false;
+  for (const n of ns) {
+    const r = info.find(q => q.n === n), s = nightShell(box, n, !!r); if (!s) continue;
+    const u = r.u, wd = DAYS[n.weekday], w = nightWords(r.v, u, m, wd);
+    s.row.innerHTML = `<div class="day">${s.dayName}</div><div class="val">${m.fmt(r.v)}</div><div class="cw"></div><div class="lab"><div class="l1">${arrowHTML(w.cls)}<span>${w.l1}</span></div><div class="l2">${w.l2}</div></div>`;
+    const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': s.dayName + ': ' + m.fmt(r.v) + '. ' + w.l1}, s.row.querySelector('.cw'));
+    for (let g = min + step; g < max - 1e-9; g += step) el('line', {x1: Math.round(x(g)) + .5, x2: Math.round(x(g)) + .5, y1: 0, y2: H, class: 'ax-g'}, svg);
+    if (u.n >= 3) { anyBand = true; el('rect', {x: x(u.lo), y: 5, width: Math.max(2, x(u.hi) - x(u.lo)), height: 24, rx: 2, class: 'b-band1'}, svg); el('rect', {x: x(u.q1), y: 5, width: Math.max(2, x(u.q3) - x(u.q1)), height: 24, rx: 2, class: 'b-band2'}, svg); }
+    if (!dot) el('path', {d: hbar(0, x(r.v), 13, 8, 4), class: 'b-bar'}, svg);
+    if (u.n >= 3 && cmp !== 'last') el('rect', {x: x(u.med) - 1, y: 4, width: 2, height: 26, rx: 1, class: 'b-tick'}, svg);
+    if ((cmp === 'last' || u.n < 3) && u.lastWeek != null) { anyLast = true; el('circle', {cx: x(u.lastWeek), cy: 17, r: 4.5, class: 'n-last'}, svg); }
+    if (dot) el('circle', {cx: x(r.v), cy: 17, r: 5.5, class: 'b-dot'}, svg);
+    s.row.addEventListener('mousemove', ev => tip(ev, s.dayName, [[m.name, m.fmt(r.v)], ...(u.n >= 3 ? [['Usual ' + wd, m.fmt(u.med)], ['Range', m.fmt(u.lo) + ' – ' + m.fmt(u.hi)]] : []), ...(u.lastWeek != null ? [['Last ' + wd, m.fmt(u.lastWeek)]] : [])], u.n >= 3 ? 'Usual = the middle of the last ' + u.n + ' ' + wd + 's.' : 'Only ' + u.n + ' ' + wd + (u.n === 1 ? '' : 's') + ' before this one.'));
+    out.push([s.dayName, m.fmt(r.v), u.n >= 3 ? m.fmt(u.med) : '–', u.n >= 3 ? m.fmt(u.lo) + ' – ' + m.fmt(u.hi) : '–', u.lastWeek != null ? m.fmt(u.lastWeek) : '–']);
+  }
+  return { keys: `<span><i class="${dot ? 'k-dot' : 'k-bar'}"></i>This night</span>` + (anyBand ? '<span><i class="k-band"></i>Usual range: the last 8 of that weekday</span><span><i class="k-band inner"></i>Middle half</span>' + (cmp !== 'last' ? '<span><i class="k-tick"></i>Usual</span>' : '') : '') + (anyLast ? '<span><i class="k-ring"></i>Same night last week</span>' : ''), head: ['Night', m.name, 'Usual', 'Range', 'Last week'] };
+}
+function empty(host, box){ box.remove(); host.innerHTML = '<div class="tr-empty">No figures for this week yet.</div>'; return { keys: '', head: [] }; }
+
+/* ---------- week by week ---------- */
+function chartWeeks(host, m, range, out){
+  const box = document.createElement('div'); box.className = 'wk-chart'; host.appendChild(box);
+  const end = Math.min(lastDone, Math.max(wi, range - 1)), ws = weeks.slice(Math.max(0, end - range + 1), end + 1), chosen = weeks[wi], n = ws.length;
+  const W = Math.max(300, box.clientWidth - 40), H = 240, L = 52, R = 120, Tp = 24, B = 30, pw = W - L - R, ph = H - Tp - B;
+  const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': m.name + ', week by week'}, box);
+  const slot = pw / Math.max(n, 6), x0 = L + (pw - slot * n), cx = i => x0 + slot * (i + .5), every = slot < 34 ? 2 : 1;
+  const hlRect = i => el('rect', {x: cx(i) - slot / 2 + 2, y: Tp - 8, width: slot - 4, height: ph + 8, rx: 6, class: 'colhl', opacity: 0}, svg);
+  const pick = (w, i, hl, rowsT) => {
+    const idx = weeks.indexOf(w);
+    const hit = el('rect', {x: cx(i) - slot / 2, y: Tp - 8, width: slot, height: ph + B + 8, class: 'colhit', tabindex: 0, role: 'button', 'aria-label': 'Week ending ' + ddm(w.end)}, svg);
+    hit.addEventListener('mousemove', ev => { hl.setAttribute('opacity', 1); tip(ev, 'Week ending ' + ddm(w.end) + (isPartial(w) ? ' (so far)' : ''), rowsT, w === chosen ? 'The week you are looking at' : 'Click to look at this week'); });
+    hit.addEventListener('mouseleave', () => { hl.setAttribute('opacity', 0); untip(); });
+    const go = () => { untip(); wi = idx; renderAll(); };
+    hit.addEventListener('click', go); hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  };
+  const xLabels = () => ws.forEach((w, i) => { if ((n - 1 - i) % every === 0 || w === chosen) txt(svg, cx(i), H - 8, dm(w.end), 'x-t' + (w === chosen ? ' on' : ''), 'middle'); });
+
+  if (m.kind === 'over') {
+    const ns = ws.flatMap(w => withOver(w.open)); if (!ns.length) return empty(host, box);
+    const Lm = Math.max(25, Math.ceil(Math.max(...ns.map(q => Math.abs(q.over))) / 5) * 5), y = v => Tp + ph / 2 - v / Lm * (ph / 2);
+    el('rect', {x: L, y: y(20), width: pw, height: y(-20) - y(20), class: 'b-band1'}, svg);
+    el('rect', {x: L, y: y(5), width: pw, height: y(-5) - y(5), class: 'b-band2'}, svg);
+    for (const t of [-Lm, -20, 0, 20, Lm]) txt(svg, L - 10, y(t) + 4, t === 0 ? '£0' : signed(t, a => '£' + a), 'ax-t', 'end');
+    el('line', {x1: L, x2: L + pw, y1: y(0), y2: y(0), class: 'b-zero'}, svg);
+    ws.forEach((w, i) => {
+      const hl = hlRect(i); svg.insertBefore(hl, svg.firstChild);
+      const st = slot * .8 / 7, on = withOver(w.open);
+      w.nights.forEach((q, k) => { if (q.over == null) return; const px = cx(i) - slot * .4 + st * (k + .5), out5 = Math.abs(q.over) > 5; el('circle', {cx: px, cy: y(Math.max(-Lm, Math.min(Lm, q.over))), r: 4, class: 'run-dot' + (out5 ? ' out' : '') + (w === chosen ? ' on' : '')}, svg); if (Math.abs(q.over) > 20) txt(svg, px, y(q.over) + (q.over > 0 ? -9 : 16), dm(q.night), 'ax-t', 'middle'); });
+      pick(w, i, hl, on.length ? [['Within £5', within(on) + ' of ' + on.length + ' nights'], ['Net', signed(sum(on, q => q.over), moneyP)], ...on.filter(q => Math.abs(q.over) > 5).map(q => [ddm(q.night), overWords(q.over)])] : [['Cash-ups', 'None']]);
+      if (on.length) out.push([ddm(w.end), within(on) + ' of ' + on.length, signed(sum(on, q => q.over), moneyP), on.filter(q => Math.abs(q.over) > 5).map(q => DY[q.weekday] + ' ' + overWords(q.over)).join(', ') || '–']);
+    });
+    xLabels();
+    return { keys: '<span><i class="k-dot grey"></i>A night</span><span><i class="k-dot"></i>A night in the week you picked</span><span><i class="k-dot neg"></i>More than £5 out</span><span><i class="k-band inner"></i>Within £5</span><span><i class="k-band"></i>Within £20</span>', head: ['Week ending', 'Within £5', 'Net', 'Nights out by more than £5'] };
+  }
+
+  if (m.kind === 'split') {
+    const parts = m.parts(), tot = w => sum(parts, p => sum(w.open, p.f));
+    if (!parts.length || !ws.some(w => tot(w) > 0)) return empty(host, box);
+    const max = niceMax(Math.max(...ws.map(tot)) * 1.08), step = niceStep(max, 4), y = v => Tp + ph - v / max * ph;
+    for (let t = 0; t <= max + 1e-9; t += step) { el('line', {x1: L, x2: L + pw, y1: Math.round(y(t)) + .5, y2: Math.round(y(t)) + .5, class: t ? 'ax-g' : 'tr-base'}, svg); txt(svg, L - 10, y(t) + 4, t ? m.tick(t) : '0', 'ax-t', 'end'); }
+    const bw = Math.min(26, slot * .55), ci = ws.indexOf(chosen), direct = ci === n - 1 && parts.length <= 4;
+    ws.forEach((w, i) => {
+      const hl = hlRect(i), on = w === chosen, t = tot(w); let acc = 0;
+      const segs = parts.map(p => ({ p, v: sum(w.open, p.f) })).filter(q => q.v > 0);
+      segs.forEach((q, k) => {
+        const yb = y(acc) - (k ? 1 : 0), yt = y(acc + q.v) + (k < segs.length - 1 ? 1 : 0); acc += q.v;
+        const at = {fill: cssv(q.p.c)}; if (!on) at.class = 'seg-dim';
+        if (k === segs.length - 1) el('path', Object.assign({d: vbar(cx(i) - bw / 2, bw, yb, yt, 4)}, at), svg);
+        else el('rect', Object.assign({x: cx(i) - bw / 2, y: yt, width: bw, height: Math.max(0, yb - yt)}, at), svg);
+      });
+      if (on && !direct && t) txt(svg, cx(i), y(t) - 8, m.fmt(t), 'cap-t', 'middle');
+      pick(w, i, hl, [...parts.map(p => { const v = sum(w.open, p.f); return [p.name, m.fmt(v) + ' · ' + Math.round(share(v, t)) + '%', p.c]; }), ['In all', m.fmt(t)]]);
+      if (t) out.push([ddm(w.end), ...parts.map(p => { const v = sum(w.open, p.f); return m.fmt(v) + ' (' + Math.round(share(v, t)) + '%)'; }), m.fmt(t)]);
+    });
+    if (direct) {   // name the parts beside the week you picked
+      let acc = 0, last = Infinity; const lab = [], t = tot(chosen);
+      parts.forEach(p => { const v = sum(chosen.open, p.f); if (share(v, t) >= 3) lab.push({ p, y: y(acc + v / 2), v }); acc += v; });
+      lab.forEach(q => { q.y = Math.min(q.y, last - 15); last = q.y; });
+      for (const q of lab) txt(svg, cx(n - 1) + bw / 2 + 10, q.y + 4, q.p.name + ' ' + Math.round(share(q.v, t)) + '%', 'ref-t');
+    }
+    xLabels();
+    return { keys: parts.map(p => `<span><i class="k-sw" style="background:var(${p.c})"></i>${esc(p.name)}</span>`).join('') + '<span class="push">Paler: the other weeks</span>', head: ['Week ending', ...parts.map(p => p.name), 'In all'] };
+  }
+
+  const vals = ws.map(w => m.f(w.open)), have = vals.filter(v => v != null); if (!have.length) return empty(host, box);
+  const uOf = w => { const uW = usualWeeks(weeks.indexOf(w), m.f); return uW.length >= 3 ? avg(uW.map(x => m.f(x.open))) : null; };
+  const u = uOf(chosen), rat = m.kind === 'ratio';
+  let min = 0, max = niceMax(Math.max(...have, u || 0) * 1.08), step = niceStep(max, 4);
+  if (rat) { const lo = Math.min(...have, u ?? Infinity), hi = Math.max(...have, u ?? -Infinity); step = niceStep((hi - lo) || 1, 4); min = Math.floor(lo / step) * step; max = Math.ceil(hi / step) * step; if (max === min) max += step; }
+  const y = v => Tp + ph - (v - min) / (max - min) * ph;
+  for (let t = min; t <= max + 1e-9; t += step) { el('line', {x1: L, x2: L + pw, y1: Math.round(y(t)) + .5, y2: Math.round(y(t)) + .5, class: t === min && !rat ? 'tr-base' : 'ax-g'}, svg); txt(svg, L - 10, y(t) + 4, m.tick(+t.toFixed(2)), 'ax-t', 'end'); }
+  const bw = Math.min(24, slot * .5);
+  if (rat) el('path', {d: vals.map((v, i) => v == null ? '' : (i && vals[i - 1] != null ? 'L' : 'M') + cx(i).toFixed(1) + ',' + y(v).toFixed(1)).join(''), class: 'r-line'}, svg);
+  ws.forEach((w, i) => {
+    const hl = hlRect(i); svg.insertBefore(hl, svg.firstChild);
+    const on = w === chosen, v = vals[i], uu = uOf(w);
+    if (v != null) {
+      if (rat) el('circle', {cx: cx(i), cy: y(v), r: on ? 6 : 4, class: 'r-dot' + (on ? '' : ' off')}, svg);
+      else el('path', {d: vbar(cx(i) - bw / 2, bw, y(0), y(v), 4), class: 'col' + (on ? ' on' : '')}, svg);
+      if (on) txt(svg, cx(i), y(v) - (rat ? 12 : 8), m.fmt(v), 'cap-t', 'middle');
+      out.push([ddm(w.end) + (isPartial(w) ? ' (so far)' : ''), m.fmt(v), uu != null ? m.fmt(uu) : '–', uu != null ? (m.pts ? signed(v - uu, a => a.toFixed(1)) + ' points' : signed(Math.round(pct(v, uu)), a => a + '%')) : '–']);
+    }
+    pick(w, i, hl, [[m.name, v == null ? 'No figures' : m.fmt(v)], ...(uu != null ? [['Its usual week', m.fmt(uu)]] : [])]);
+  });
+  if (u != null) { el('line', {x1: L, x2: L + pw + 8, y1: y(u), y2: y(u), class: 'ref'}, svg); txt(svg, L + pw + 14, y(u) - 3, 'Usual week', 'ref-t'); txt(svg, L + pw + 14, y(u) + 13, m.fmt(u), 'ref-t'); }
+  else txt(svg, L + pw + 14, Tp + 10, 'Usual after 3 weeks', 'ref-t');
+  xLabels();
+  return { keys: (rat ? '<span><i class="k-dot"></i>The week you picked</span><span><i class="k-ring blue"></i>Other weeks</span>' : '<span><i class="k-sw" style="background:var(--c1)"></i>The week you picked</span><span><i class="k-sw" style="background:var(--c-before)"></i>Other weeks</span>') + '<span><i class="k-line"></i>Usual week (average of the 8 before the one you picked)</span><span class="push">Click a week to look at it</span>', head: ['Week ending', m.name, 'Its usual week', 'Against usual'] };
+}
+
+/* ---------- one sentence that answers the topic ---------- */
+function answer(m){
+  const wk = weeks[wi], prevW = wi > 0 ? weeks[wi - 1] : null;
+  if (m.kind === 'over') {
+    const ns = withOver(wk.open); if (!ns.length) return 'No cash-ups this week.';
+    const outs = ns.filter(n => Math.abs(n.over) > 5);
+    return `Cash was within £5 on <b>${within(ns)} of ${ns.length}</b> nights` + (outs.length ? '; ' + outs.map(n => `${DAYS[n.weekday]} was <b>${overWords(n.over)}</b>`).join(', ') + '.' : '.') + ' Net for the week: ' + signed(sum(ns, n => n.over), moneyP) + '.';
+  }
+  if (m.kind === 'split') {
+    const parts = m.parts(), tot = sum(parts, p => sum(wk.open, p.f)); if (!tot) return 'No figures this week yet.';
+    const ps = parts.map(p => ({ p, v: sum(wk.open, p.f) })).sort((a, b) => b.v - a.v);
+    const uW = weeks.slice(0, wi).filter(w => sum(parts, p => sum(w.open, p.f)) > 0).slice(-8);
+    const usual = uW.length >= 3 ? ` A usual week: ${esc(ps[0].p.name.toLowerCase())} ${Math.round(avg(uW.map(w => share(sum(w.open, ps[0].p.f), sum(parts, p => sum(w.open, p.f))))))}%.` : '';
+    return `This week: ${ps.slice(0, 3).map(q => `${esc(q.p.name)} <b>${Math.round(share(q.v, tot))}%</b>`).join(', ')} of ${m.fmt(tot)}${m.count ? ' vouchers' : ''}.${usual}`;
+  }
+  const v = m.f(wk.open); if (v == null) return 'No figures this week yet.';
+  const uW = usualWeeks(wi, m.f), base = cmp === 'last' ? (prevW ? m.f(prevW.open) : null) : uW.length >= 3 ? avg(uW.map(w => m.f(w.open))) : null;
+  const baseName = cmp === 'last' ? 'last week' : 'a usual week';
+  if (base == null) return `${m.name} this week: <b>${m.fmt(v)}</b>.` + (prevW && m.f(prevW.open) != null ? ' Last week: ' + m.fmt(m.f(prevW.open)) + '.' : '');
+  const d = v - base, flat = m.pts ? Math.abs(d) < 0.5 : Math.abs(pct(v, base)) < 2;
+  return `${m.name} this week: <b>${m.fmt(v)}</b>, ` + (flat ? `about the same as ${baseName} (${m.fmt(base)}).` : `${m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(pct(v, base))) + '%'} ${d > 0 ? 'higher' : 'lower'} than ${baseName} (${m.fmt(base)}).`);
+}
+
+/* ---------- look closer ---------- */
+function seg(label, items, cur, onPick){
+  const f = document.createElement('div'); f.className = 'f';
+  const l = document.createElement('span'); l.className = 'lbl'; l.textContent = label; f.appendChild(l);
+  const s = document.createElement('div'); s.className = 'tr-seg'; s.setAttribute('role', 'group'); s.setAttribute('aria-label', label);
+  for (const [v, name] of items) { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', String(v === cur)); b.onclick = () => onPick(v); s.appendChild(b); }
+  f.appendChild(s); return f;
+}
+function renderTopic(){
+  const nav = $('trTopicNav'); nav.replaceChildren();
+  for (const t of TOPICS) {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-current', String(t.id === topic)); b.textContent = t.name;
+    const sm = document.createElement('small'); sm.textContent = M[tset[t.id].m].name + ' · ' + (tset[t.id].view === 'night' ? 'this week' : 'week by week'); b.appendChild(sm);
+    b.onclick = () => { topic = t.id; keep(); renderTopic(); };
+    nav.appendChild(b);
+  }
+  const t = topicOf(topic), st = tset[t.id], m = M[st.m];
+  $('trTName').textContent = t.name;
+  $('trTAnswer').innerHTML = answer(m);
+  const ctl = $('trTCtl'); ctl.replaceChildren();
+  const set = (k, v) => { st[k] = v; keep(); renderTopic(); };
+  if (t.ms.length > 1) ctl.appendChild(seg('Show', t.ms.map(id => [id, M[id].name]), st.m, v => set('m', v)));
+  ctl.appendChild(seg('How', [['night', 'This week, night by night'], ['weeks', 'Week by week']], st.view, v => set('view', v)));
+  if (st.view === 'weeks') ctl.appendChild(seg('Over', [[12, '12 weeks'], [26, '6 months']], st.range, v => set('range', v)));
+  const host = $('trTChart'); host.replaceChildren();
+  const out = [], r = st.view === 'night' ? chartNights(host, m, weeks[wi], out) : chartWeeks(host, m, st.range, out);
+  $('trTKey').innerHTML = r.keys; $('trTKey').hidden = !r.keys;
+  $('trTHead').innerHTML = '<tr>' + r.head.map((h, i) => `<th${i ? ' class="r"' : ''}>${esc(h)}</th>`).join('') + '</tr>';
+  const tb = $('trTBody'); tb.replaceChildren();
+  (st.view === 'weeks' ? out.slice().reverse() : out).forEach(row => { const tr = document.createElement('tr'); row.forEach((s, i) => { const td = document.createElement('td'); if (i) td.className = 'r'; td.textContent = s; tr.appendChild(td); }); tb.appendChild(tr); });
+  $('trTNumbers').hidden = !out.length;
+}
+
+/* ---------- the sentences at the top ---------- */
+function renderSay(){
+  const wk = weeks[wi], prevW = wi > 0 ? weeks[wi - 1] : null, g = M.gross.f(wk.open), cov = M.covers.f(wk.open), out = [];
+  const so = isPartial(wk) ? ' so far' : '';
+  if (g == null) out.push(`<p class="lead">No cash-ups for this week${so}.</p><p>Trends fills in from the cash-ups saved on this laptop, and the itison and gift vouchers logged here.</p>`);
+  else {
+    const uW = usualWeeks(wi, M.gross.f), base = isPartial(wk) ? null : cmp === 'last' ? (prevW ? M.gross.f(prevW.open) : null) : uW.length >= 3 ? avg(uW.map(w => M.gross.f(w.open))) : null;
+    const baseName = cmp === 'last' ? 'last week' : 'a usual week', p = base ? pct(g, base) : null;
+    const spend = M.spend.f(wk.open), cov2 = cov != null ? ` <b>${comma(cov)}</b> covers` + (spend != null ? ` spent <b>${moneyP(spend)}</b> a head.` : '.') : '';
+    if (p == null) out.push(`<p class="lead"><b>${m0(g)}</b> taken${so} over ${wk.open.filter(n => n.gross != null).length} nights.${cov2}</p>`);
+    else { const word = p >= 5 ? 'A strong week' : p >= 2 ? 'A good week' : p > -2 ? 'A usual week' : p > -5 ? 'A slightly quiet week' : 'A quiet week'; out.push(`<p class="lead">${word}: <b>${m0(g)}</b> taken, ${Math.abs(p) < 1 ? 'about the same as ' + baseName : Math.abs(Math.round(p)) + '% ' + (p > 0 ? 'above ' : 'below ') + baseName}.${cov2}</p>`); }
+    const bits = [], ds = M.drinkShare.f(wk.open), tp = M.tips.f(wk.open), ns = withOver(wk.open);
+    if (ds != null) bits.push(`drinks were <b>${pct1(ds)}</b> of what we sold`);
+    if (tp != null) bits.push(`tips came to <b>${m0(tp)}</b>`);
+    if (ns.length) bits.push(`cash was within £5 on <b>${within(ns)} of ${ns.length}</b> nights`);
+    if (bits.length) out.push(`<p>${bits.join(', ').replace(/^./, c => c.toUpperCase())}.</p>`);
+    if (!demo && weeks.length < 4) out.push(`<p class="sm">“Usual” needs 3 weeks of cash-ups before the week you pick, and gets steadier up to 8.</p>`);
+  }
+  $('trSay').innerHTML = out.join('');
+}
+
+function renderHead(){
+  const wk = weeks[wi];
+  $('trWkName').textContent = 'Week ending ' + ddm(wk.end);
+  $('trWkDates').textContent = 'Mon ' + dm(wk.nights[0].night) + ' – Sun ' + dm(wk.end) + (isPartial(wk) ? ' · this week so far' : wi === weeks.findLastIndex(w => !isPartial(w)) ? ' · last week' : '');
+  $('trPrev').disabled = wi === 0; $('trNext').disabled = wi === lastDone;
+  document.querySelectorAll('#trCmp button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cmp === cmp)));
+  $('trDemo').checked = demo; $('trDemoNote').hidden = !demo;
+}
+function renderAll(){
+  if (!weeks.length) { $('trBody').hidden = true; $('trNone').hidden = false; $('trDemo').checked = demo; $('trDemoNote').hidden = true; return; }
+  $('trBody').hidden = false; $('trNone').hidden = true;
+  renderHead(); renderSay(); renderTable(); renderTopic();
+}
+function render(){ if (!rows) loadPrefs(); cmp = pref('trCmp') === 'last' ? 'last' : 'usual'; build(); renderAll(); }
+
+$('trPrev').onclick = () => { if (wi > 0) { wi--; renderAll(); } };
+$('trNext').onclick = () => { if (wi < lastDone) { wi++; renderAll(); } };
+$('trCmp').addEventListener('click', e => { const b = e.target.closest('[data-cmp]'); if (b) { cmp = b.dataset.cmp; pref('trCmp', cmp); renderAll(); } });
+$('trDemo').addEventListener('change', () => { pref('trDemo', $('trDemo').checked ? '1' : '0'); wi = -1; render(); });
+$('trPickBtn').onclick = () => { const showIt = $('trPick').hidden; $('trPick').hidden = !showIt; $('trPickBtn').setAttribute('aria-expanded', String(showIt)); if (showIt) renderPick(); };
+$('trPickDone').onclick = () => { $('trPick').hidden = true; $('trPickBtn').setAttribute('aria-expanded', 'false'); };
+$('trPickReset').onclick = () => { rows = DEFAULT_ROWS.slice(); keep(); renderPick(); renderTable(); };
+let rt = 0;
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (tabOn === 'trends' && weeks.length) renderTopic(); }, 150); });
+return { render };
+})();
 
 function download(name, text, type){
   const a = document.createElement('a');
@@ -4039,10 +4447,10 @@ document.addEventListener('change', e => {
 });
 function showSettingsSec(k){
   if (k === 'cashup') { renderCuSettings(); if (sync && sync.pass) renderCuQr().then(renderCuSettings); }
-  document.querySelectorAll('.set-nav button').forEach(b => b.setAttribute('aria-current', String(b.dataset.sec === k)));
+  document.querySelectorAll('#setNav button').forEach(b => b.setAttribute('aria-current', String(b.dataset.sec === k)));
   document.querySelectorAll('.set-sec').forEach(x => { const was = x.hidden; x.hidden = x.dataset.sec !== k; if (was && !x.hidden) fadeIn(x); });
 }
-document.querySelector('.set-nav').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) { showSettingsSec(b.dataset.sec); window.scrollTo(0, 0); } });
+$('setNav').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) { showSettingsSec(b.dataset.sec); window.scrollTo(0, 0); } });
 
 $('printGuide').addEventListener('click', () => window.print());
 document.querySelector('.guide').addEventListener('click', e => {   // jump within the guide without changing the tab in the address bar
