@@ -51,3 +51,7 @@ osascript -l JavaScript "Fill Excel.js" cash-up.json -test
 ```
 
 The second argument limits it to open workbooks whose name contains that text, such as `takings-test.xlsx` and `tips-test.xlsx`. Without the clipboard, `cash-up.json` is what "Copy for the Excel filler" would have copied.
+
+## Practice sheets
+
+`practice/PRACTICE TAKINGS.xlsx` and `practice/PRACTICE DAILY TIPS.xlsx` are made-up workbooks laid out the way Fill Excel looks for things (week tabs 13.12.26 to 03.01.27, the same line names in column B, the sheet's own sums as formulas). Use them to try Fill Excel on any Mac without the real files. `practice/make-practice-sheets.py` rebuilds them (`pip install openpyxl`). They hold no real data.
