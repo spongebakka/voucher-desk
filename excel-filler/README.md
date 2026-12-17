@@ -23,22 +23,23 @@ If Shortcuts isn't allowed on the laptop, use **Script Editor**:
 
 ## Every night
 
-1. Open the TAKINGS and DAILY TIPS files in Excel as usual. Make the week's tab first if it's a new week.
+1. Open the TAKINGS and DAILY TIPS files in Excel as usual.
 2. In Voucher Desk, finish the **Cash-up** page and press **Save and fill Excel**. It saves, copies the numbers and starts the **Fill Excel** shortcut. The first time, Chrome asks to open Shortcuts: tick **Always allow** and press **Open**. (The shortcut must be called exactly **Fill Excel**.)
 3. If nothing starts: press **⌘ Space**, type **Fill Excel** and press **Enter**. The numbers are already copied.
-4. It says which tabs and how many cells it will fill, and anything it left alone. Press **Fill**.
-5. It checks that the sheet's own overs/unders matches Voucher Desk's. Look over the sheet, then save as usual (⌘S).
+4. New week and nobody has made its tab yet? It asks **Make it from last week's?** Press **Make it**. It copies last week's tab, names it after this Sunday, puts in the new dates and empties last week's numbers (formulas stay). Check the staff list on the new tips tab. The month's TRONC tab is still made by hand.
+5. It says which tabs and how many cells it will fill, and anything it left alone. Press **Fill**.
+6. It checks that the sheet's own overs/unders matches Voucher Desk's. Look over the sheet, then save as usual (⌘S).
 
 ## What it will never do
 
 - Write over a number that's already there. It lists those cells and leaves them alone.
-- Touch a cell with a formula.
+- Touch a cell with a formula. (When it makes a new week's tab, it empties only what was typed: numbers and hand sums like `=11+18.5`.)
 - Save the file. If anything looks wrong, close the file without saving.
 - Run on its own. It only runs when you start it, and only with what you copied from Voucher Desk.
 
 ## How it finds the cells
 
-- **The tab:** the week-ending date, like `13.12.26`.
+- **The tab:** the week-ending date, like `13.12.26`. Names typed a bit differently still count (`13.9.26`, `1.03.26`, a space at the end).
 - **TAKINGS:** the day's column comes from the day names at the top (MON, TUES…). Each line is found by its name in column B, like "LESS PDQ 4" or "AMEX". A new row won't confuse it.
 - **DAILY TIPS:** the day's row comes from the day names in column B. Cash AM, cash PM, card AM and card PM go under the CASH and CARD headings.
 
@@ -54,4 +55,4 @@ The second argument limits it to open workbooks whose name contains that text, s
 
 ## Practice sheets
 
-`practice/PRACTICE TAKINGS.xlsx` and `practice/PRACTICE DAILY TIPS.xlsx` are made-up workbooks laid out the way Fill Excel looks for things (week tabs 13.12.26 to 03.01.27, the same line names in column B, the sheet's own sums as formulas). Use them to try Fill Excel on any Mac without the real files. `practice/make-practice-sheets.py` rebuilds them (`pip install openpyxl`). They hold no real data.
+`practice/PRACTICE TAKINGS.xlsx` and `practice/PRACTICE DAILY TIPS.xlsx` are made-up workbooks laid out the way Fill Excel looks for things (the real layout with made-up names and numbers: the same line names in column B, the sheet's own sums as formulas, a staff hours grid on the tips sheet). The last tab is 13.12.26, so a cash-up for any later night shows the "Make it from last week's?" step. Use them to try Fill Excel on any Mac without the real files. `practice/make-practice-sheets.py` rebuilds them (`pip install openpyxl`). They hold no real data.

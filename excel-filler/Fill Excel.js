@@ -13,7 +13,7 @@ function run(argv) {
   app.includeStandardAdditions = true;
   const say = (text, buttons) => app.displayDialog(text, { withTitle: 'Fill Excel', buttons: buttons || ['OK'], defaultButton: (buttons || ['OK']).slice(-1)[0] }).buttonReturned;
   const testing = !!(argv && typeof argv[0] === 'string' && /\.json$/.test(argv[0]));   // osascript with a file; Shortcuts passes its own input
-  const tell = testing ? (t => { console.log(t); return 'Fill'; }) : say;
+  const tell = testing ? ((t, b) => { console.log(t + '\n'); return (b || ['OK']).slice(-1)[0]; }) : say;
 
   // 1. The cash-up from Voucher Desk.
   let data;
@@ -35,23 +35,127 @@ function run(argv) {
   const colName = n => { let s = ''; n++; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };   // 0 → A
   const nice = data.night.split('-').reverse().join('/');
 
-  // 2. Find the week's tab in each open workbook.
-  const books = Excel.workbooks();
-  let takings = null, tips = null;
-  for (const wb of books) {
+  // 2. Find the week's tab in each open workbook. Tabs are named by the week-ending Sunday, typed by hand:
+  // "13.12.26", "13.9.26", "1.03.26" and "18.01.26 " (with a space) all count, so the names are read as dates.
+  const weekOf = n => {
+    const m = String(n).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/);
+    if (!m) return null;
+    const y = +m[3] < 100 ? 2000 + +m[3] : +m[3], t = Date.UTC(y, +m[2] - 1, +m[1]);
+    return new Date(t).getUTCDate() === +m[1] ? t : null;
+  };
+  const target = weekOf(data.weekEnding);
+  const kindOf = flat => flat.some(r => r[1] && /FOOD NET/.test(r[1])) ? 'takings'
+    : flat.slice(0, 12).some(r => r.some(c => /CASH RATE/.test(c))) ? 'tips' : null;
+  const readGrid = ws => ws.ranges['A1:Q70'].value().map(r => r.map(norm));
+  const LABEL = { takings: 'TAKINGS', tips: 'DAILY TIPS' };
+  const found = {};   // takings / tips: { wb, ws, grid, name } or, with no tab for this week yet, { wb, grid, from: last week's tab }
+  for (const wb of Excel.workbooks()) {
     if (testing && argv[1] && !String(wb.name()).includes(argv[1])) continue;   // tests only touch the test copies
     let names; try { names = wb.worksheets.name(); } catch (e) { continue; }
-    const name = names.find(n => String(n).trim() === data.weekEnding);
-    if (!name) continue;
-    const ws = wb.worksheets.byName(name);
-    const grid = ws.ranges['A1:Q70'].value();
-    const flat = grid.map(r => r.map(norm));
-    if (flat.some(r => r[1] && /FOOD NET/.test(r[1]))) takings = { wb, ws, grid: flat, name };
-    else if (flat.slice(0, 12).some(r => r.some(c => /CASH RATE/.test(c)))) tips = { wb, ws, grid: flat, name };
+    const weeks = names.map(n => ({ n, t: weekOf(n) })).filter(w => w.t != null).sort((a, b) => b.t - a.t);
+    if (!weeks.length) continue;
+    const here = weeks.find(w => w.t === target), before = weeks.find(w => w.t < target);
+    const look = here || before || weeks[0];
+    let ws, grid; try { ws = wb.worksheets.byName(look.n); grid = readGrid(ws); } catch (e) { continue; }
+    const k = kindOf(grid);
+    if (!k || (found[k] && (found[k].ws || !here))) continue;
+    found[k] = here ? { wb, ws, grid, name: here.n } : { wb, grid, from: before ? { ws, name: before.n } : null };
   }
+  if (!found.takings && !found.tips) {
+    tell('Open the TAKINGS and DAILY TIPS files in Excel first, then press Fill Excel again.');
+    return 'not open';
+  }
+
+  // 2b. No tab for this week yet: offer to make it from last week's, the way it's done by hand.
+  const made = [], notes = [];
+  const toMake = ['takings', 'tips'].filter(k => found[k] && !found[k].ws && found[k].from);
+  if (toMake.length) {
+    let ok = false;
+    try {
+      ok = tell(`There's no tab for the week ending ${data.weekEnding} yet.\n\nMake it from last week's?\n${toMake.map(k => `• ${LABEL[k]}: a copy of ${found[k].from.name.trim()}`).join('\n')}\n\n`
+        + `It copies last week's tab, puts in this week's dates and empties last week's numbers. Formulas and staff names stay as they are.`, ['Not now', 'Make it']) === 'Make it';
+    } catch (e) {}
+    if (ok) for (const k of toMake) {
+      try { found[k] = makeWeek(found[k], k); made.push(LABEL[k]); }
+      catch (e) { notes.push(`Couldn't make the new tab in ${LABEL[k]} (${e.message || e}). Make it by hand, then press Fill Excel again.`); }
+    }
+  }
+  if (made.length) {
+    notes.unshift(`Made the tab ${data.weekEnding} in ${made.join(' and ')}.`);
+    if (made.includes('DAILY TIPS')) notes.push('Check the staff list on the new tips tab: it\'s last week\'s.');
+    const prev = found.tips && found.tips.from ? weekOf(found.tips.from.name) : null;
+    if (made.includes('DAILY TIPS') && prev != null && new Date(prev).getUTCMonth() !== new Date(target).getUTCMonth()) {
+      notes.push(`${new Date(prev).toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' })} has finished: make its TRONC tab as usual.`);
+    }
+  }
+  const takings = found.takings && found.takings.ws ? found.takings : null;
+  const tips = found.tips && found.tips.ws ? found.tips : null;
   if (!takings && !tips) {
-    tell(`Couldn't find the week ending ${data.weekEnding} in any open file.\n\nOpen the TAKINGS and DAILY TIPS files in Excel. If the week's tab isn't made yet, make it as usual first.`);
+    tell(`There's no tab for the week ending ${data.weekEnding}, so nothing was filled.${notes.length ? '\n\n' + notes.join('\n') : ''}\n\nMake the week's tab, then press Fill Excel again.`);
     return 'no tab';
+  }
+
+  // Copies last week's tab, names it after this week, puts in the dates and clears what was typed.
+  // Typed means a number, or a sum of numbers typed as a formula (=11+18.5). Formulas that use other cells stay.
+  function makeWeek(e, k) {
+    const wb = e.wb, src = e.from.ws, before = wb.worksheets.name();
+    let err = null;
+    for (const copy of [() => Excel.copyWorksheet(src, { after: src }), () => src.copyWorksheet({ after: src })]) {
+      try { copy(); err = null; break; } catch (x) { err = x; }
+    }
+    const fresh = wb.worksheets.name().filter(n => !before.includes(n));
+    if (fresh.length !== 1) throw err || new Error('Excel didn\'t make the copy');
+    wb.worksheets.byName(fresh[0]).name = data.weekEnding;
+    const ws = wb.worksheets.byName(data.weekEnding);   // found again by its new name
+    const g = e.grid;
+    const F = ws.ranges['A1:BZ150'].formula();
+    const dayIx = t => ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].indexOf(String(t).slice(0, 3));
+    const dateOf = i => { const d = new Date(target - (6 - i) * 864e5); return [d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()]; };
+    const dates = [];   // [row, col, weekday]
+    let start;
+    if (k === 'takings') {
+      const dayRow = g.findIndex((r, i) => i < 10 && r.filter((c, j) => j >= 2 && dayIx(c) >= 0).length >= 5);
+      if (dayRow < 0) throw new Error('no day names at the top');
+      start = dayRow + 2;   // the dates are on the row under the day names
+      g[dayRow].forEach((c, j) => { if (j >= 2 && dayIx(c) >= 0) dates.push([dayRow + 1, j, dayIx(c)]); });
+    } else {
+      const head = g.findIndex(r => r.some(c => c === 'CASH') && r.some(c => c === 'CARD'));
+      if (head < 0) throw new Error('no CASH and CARD headings');
+      start = head + 1;
+      const cashCol = g[head].indexOf('CASH'), seen = {};
+      if (cashCol > 2) for (let r = head + 1; r < Math.min(head + 14, g.length); r++) {   // a date beside each day name, left of the tips
+        const i = dayIx(g[r][1]);
+        if (i >= 0 && !seen[i]) { seen[i] = 1; dates.push([r, 2, i]); }
+      }
+    }
+    const typed = f => typeof f === 'number' || /^\s*-?£?[\d,]*\.?\d+%?\s*$/.test(f) || /^=[\d\s.+\-*/()]*\d[\d\s.+\-*/()]*$/.test(f);
+    for (let r = start; r < F.length; r++) {
+      let run = -1;
+      for (let c = 2; c <= F[r].length; c++) {
+        const t = c < F[r].length && typed(F[r][c]);
+        if (t && run < 0) run = c;
+        if (!t && run >= 0) {
+          const addr = `${colName(run)}${r + 1}:${colName(c - 1)}${r + 1}`;
+          try { Excel.clearContents(ws.ranges[addr]); } catch (x) { ws.ranges[addr].value = ''; }
+          run = -1;
+        }
+      }
+    }
+    for (const [r, c, i] of dates) {
+      const f = String(F[r][c] == null ? '' : F[r][c]);
+      if (!f.trim() || /^=.*[A-Z]+\$?\d/i.test(f)) continue;   // no date there, or worked out from another date: leave it
+      const [y, m, d] = dateOf(i), cell = ws.ranges[colName(c) + (r + 1)];
+      try { cell.value = new Date(y, m, d); } catch (x) { cell.value = (Date.UTC(y, m, d) - Date.UTC(1899, 11, 30)) / 864e5; }
+    }
+    // "W.E 13.12.26" at the top (and any other heading with last week's date) → this week.
+    for (let r = 0; r < start && r < F.length; r++) for (let c = 0; c < F[r].length; c++) {
+      const f = F[r][c];
+      if (typeof f !== 'string' || f.startsWith('=')) continue;
+      const nf = f.replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/g, x => weekOf(x) === weekOf(e.from.name) ? data.weekEnding : x);
+      if (nf !== f) ws.ranges[colName(c) + (r + 1)].value = nf;
+    }
+    try { Excel.activateObject(ws); } catch (x) { try { ws.activate(); } catch (y) {} }
+    return { wb, ws, grid: readGrid(ws), name: data.weekEnding, from: e.from };
   }
 
   const plan = [], problems = [], missing = [];
@@ -117,12 +221,13 @@ function run(argv) {
 
   // 5. Check with the person, then fill.
   const where = [takings && `TAKINGS, tab ${takings.name}`, tips && `DAILY TIPS, tab ${tips.name}`].filter(Boolean).join('\n');
-  let msg = `Fill ${day.toLowerCase()} ${nice}?\n\n${where}\n\n${plan.length} empty ${plan.length === 1 ? 'cell' : 'cells'} to fill.${same ? `\n${same} ${same === 1 ? 'cell already says' : 'cells already say'} the same as Voucher Desk.` : ''}`;
-  if (!takings) msg += '\n\nThe TAKINGS file isn\'t open, so only tips will be filled.';
-  if (!tips) msg += '\n\nThe DAILY TIPS file isn\'t open, so only takings will be filled.';
+  let msg = `${notes.length ? notes.join('\n') + '\n\n' : ''}Fill ${day.toLowerCase()} ${nice}?\n\n${where}\n\n${plan.length} empty ${plan.length === 1 ? 'cell' : 'cells'} to fill.${same ? `\n${same} ${same === 1 ? 'cell already says' : 'cells already say'} the same as Voucher Desk.` : ''}`;
+  const why = k => found[k] ? `${LABEL[k]} has no tab for the week ending ${data.weekEnding}` : `The ${LABEL[k]} file isn't open`;
+  if (!takings) msg += `\n\n${why('takings')}, so only tips will be filled.`;
+  if (!tips) msg += `\n\n${why('tips')}, so only takings will be filled.`;
   if (missing.length) msg += `\n\nLines not found in the sheet: ${missing.join(', ')}.`;
   if (problems.length) msg += `\n\nLeft alone:\n• ${problems.slice(0, 12).join('\n• ')}${problems.length > 12 ? `\n• and ${problems.length - 12} more` : ''}`;
-  if (!plan.length) { tell(msg.replace(/^Fill .*?\?/, `Nothing to fill for ${nice}.`)); return 'nothing'; }
+  if (!plan.length) { tell(msg.replace(/Fill .*?\?/, `Nothing to fill for ${nice}.`)); return 'nothing'; }
   try { if (tell(msg, ['Cancel', 'Fill']) !== 'Fill') return 'cancelled'; } catch (e) { return 'cancelled'; }
 
   for (const p of plan) p.book.ws.ranges[p.addr].value = p.val;
