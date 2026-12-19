@@ -942,7 +942,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
               <div class="cu-qr" id="cuQr" hidden></div>
               <ol class="cu-qr-steps" id="cuQrSteps" hidden>
                 <li>Scan with any phone.</li>
-                <li>Photo the final reading with all 6 slips. Then the 5pm reading.</li>
+                <li>Photo both readings. Then the 6 card slips.</li>
               </ol>
             </div>
             <div class="cu-up" id="cuUp" hidden>
@@ -1516,8 +1516,8 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <ol class="g-steps">
             <li><div>Click <span class="ui blue">Cash-up</span> at the top. It's always on tonight. Choose your name.<small>After midnight it's still tonight: a night runs until 5am. Typed it under the wrong night? Open <b>Wrong night?</b> and press <b>Move these numbers there</b>.</small></div></li>
             <li><div><b>1 Photos.</b> Point any phone's camera at the QR code on the left. Tap the link.</div></li>
-            <li><div>Lay the final reading and all 6 card machine slips side by side. Press <span class="ui blue">Take a photo</span> and take one photo of them all. Fill the photo with the paper. Hold the phone straight over it.<small>On Android the flash comes on by itself. On iPhone, tap ⚡ in the camera and choose <b>On</b>. If the phone says <b>Take this one again</b>, do that. If it says it again, take two photos: the reading and 3 slips, then the other 3.</small></div></li>
-            <li><div>Take one more photo: the 5pm reading.<small>Only its <b>TIPS DUE</b> is used, for Card tips at 5pm. Photos taken earlier? On the phone, press <span class="ui">Upload from the phone's photos</span> and pick them (several at once is fine). Photos on the laptop? Press <span class="ui">Upload photos</span> under the QR code, or drag them onto it.</small></div></li>
+            <li><div>Lay the 5pm and final readings side by side. Press <span class="ui blue">Take a photo</span>. Then lay the 6 card machine slips side by side and take a second photo. Fill each photo with the paper. Hold the phone straight over it.<small>All 7 in one photo works too, if every number is sharp. On Android the flash comes on by itself. On iPhone, tap ⚡ in the camera and choose <b>On</b>. If the phone says <b>Take this one again</b>, do that.</small></div></li>
+            <li><div>Or do the 5pm reading at 5pm. Open Cash-up on the laptop. Photo the 5pm reading on its own. <b>Card tips at 5pm</b> fills itself in.<small>Only its <b>TIPS DUE</b> is used. Keep Cash-up open on the laptop until it's in. Photos taken earlier? On the phone, press <span class="ui">Upload from the phone's photos</span> and pick them (several at once is fine). Photos on the laptop? Press <span class="ui">Upload photos</span> under the QR code, or drag them onto it.</small></div></li>
             <li><div>The numbers show up on the laptop. Lines marked <b>check</b> might be wrong. It says why under each one, sometimes with the number it should be. Look at those on the paper. Then press <span class="ui blue">Fill these in</span>.</div></li>
             <li><div><b>2 Type the rest:</b> the cash tips at 5pm and at close, the cash takings and the covers.<small>Cash takings is <b>WS1 CASH LODGEMENT</b> on the sheet. Covers come from SevenRooms on the iPad. Card tips at close works itself out.</small></div></li>
             <li><div>Took itison vouchers tonight? Under <b>To look at</b>, press <span class="ui blue">Check with itison</span>. Green means all good.<small>It needs the itison helper on this laptop. If it says it can't, ask the manager.</small></div></li>
@@ -2550,8 +2550,8 @@ function cuFromClaude(read){
     put('pdqTips', 'TIPS DUE', d.tipsDue, why.pdqTips);
   }
   // Numbers the reader itself wasn't sure of (blurred, creased, a digit that could be another).
-  const UNSURE = { food: 'foodNet', drinks: 'drinksNet', misc: 'charity', discounts: 'discount', total: 'tillTotal', tipsdue: 'pdqTips', subtotal: null, netsales: null };
-  (read.unsure || []).forEach(u => {
+  const UNSURE = { food: 'foodNet', drinks: 'drinksNet', misc: 'charity', discounts: 'discount', total: 'tillTotal', tipsdue: hour != null && hour >= 11 && hour < 20 ? 'amCard' : 'pdqTips', subtotal: null, netsales: null };
+  (read.unsure || []).filter(u => !/^\s*earlier\b/i.test(u)).forEach(u => {   // "earlier …" is the photo's other reading
     const k = String(u || '').trim(), low = k.toLowerCase().replace(/[^a-z]/g, '');
     const f = low in UNSURE ? UNSURE[low] : /^slip/i.test(k) ? cuSlipBox(k.replace(/\D/g, '')) : fieldOf({ name: k });
     const x = f && out.found.find(y => y.field === f);
@@ -2562,9 +2562,32 @@ function cuFromClaude(read){
   if (read.note) out.problems.push(read.note);   // only something staff should check on the paper (see the prompt in photo.mjs)
   return out;
 }
-function cuTakeClaude(read){
+function cuTakeClaude(read){ cuMerge(cuReadOf(read)); }
+function cuReadOf(read){
   const r = cuFromClaude(read);
-  cuMerge(r);
+  // One photo can hold both readings: "earlier" is the one printed first, the 5pm one, so only its TIPS DUE is used.
+  const e = read.earlier, hour = e && /^(\d{1,2})[:.]\d\d/.test(e.time || '') ? +RegExp.$1 : null;
+  if (e && (hour == null || (hour >= 11 && hour < 20))) {
+    const x = cuFromClaude({ sharp: read.sharp, reading: { ...e, time: hour == null ? '17:00' : e.time }, slips: [], note: '',
+      unsure: (read.unsure || []).filter(u => /^\s*earlier\b/i.test(u)).map(u => u.replace(/^\s*earlier\s+/i, '')) });
+    if (hour == null) x.info = x.info.map(t => t.replace(' (printed 17:00)', ''));
+    ['found', 'problems', 'unknown', 'info'].forEach(k => r[k].push(...x[k]));
+  } else if (e) r.info.push('The photo had two late readings: the later one was used.');
+  return r;
+}
+// A photo of just the 5pm reading, sent during the day: its TIPS DUE goes straight into tonight's Card tips at 5pm,
+// with no Fill these in (nobody may be at the laptop, and what waits in the inbox is thrown away after an hour).
+// Only when it comes on its own, with nothing else from the photos waiting on the page.
+// Only into an empty box, or one that already says the same; otherwise it shows like any other photo.
+function cu5pmSave(r){
+  const x = r.found.length === 1 && r.found[0].field === 'amCard' && !r.unknown.length && !r.problems.length ? r.found[0] : null;
+  if (!x || cuOn !== tonight()) return null;
+  const rec = cu.nights[cuOn] = cuRec(cuOn), had = cuNum(rec.f.amCard);
+  if (had != null && cents(had - x.v) !== 0) return null;
+  rec.f.amCard = String(x.v); rec.at = Date.now();
+  if (x.doubt) { cuDoubt.add('amCard'); cuWhy.amCard = x.why || 'The photo might be wrong here'; }
+  cuStore();
+  return x;
 }
 function renderCuPaste(){
   const box = $('cuPasteOut'), f = cuRec(cuOn).f;
@@ -2605,10 +2628,18 @@ async function pollInbox(){
     const res = await fetch('/api/inbox?take=1', { method: 'POST', cache: 'no-store', headers: { 'x-vd-passcode': sync.pass } });
     const d = res.ok ? await res.json() : null;
     const reads = ((d && d.items) || []).map(i => { try { return JSON.parse(i.text); } catch(e){ return null; } }).filter(j => j && j.kind === 'vd-photo' && j.read);
-    if (reads.length) {
-      reads.forEach(j => { cuTakeClaude(j.read); if (cuRead && j.by) (cuRead.by = cuRead.by || new Set()).add(j.by === 'gemini' ? 'Gemini' : 'Claude'); });
+    const rest = [], five = [];
+    const alone = reads.length === 1 && !cuRead;   // at close, with other photos, it's shown with them instead
+    reads.forEach(j => { const r = cuReadOf(j.read), x = alone && cu5pmSave(r); if (x) return five.push(x); rest.push(j); cuMerge(r); if (j.by) (cuRead.by = cuRead.by || new Set()).add(j.by === 'gemini' ? 'Gemini' : 'Claude'); });
+    if (five.length) {
+      const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#tab-cashup input, #tab-cashup select');
+      if (typing) { const i = $('cu-amCard'); if (i) i.value = cuShow('amCard', five[five.length - 1].v); renderCuSide(); } else renderCashup();
+      const x = five[five.length - 1];
+      toast(`Card tips at 5pm saved: ${moneyP(x.v)}.${x.doubt ? ' Check it on the paper.' : ''}`, x.doubt ? 'warn' : 'ok');
+    }
+    if (rest.length) {
       renderCuPaste();
-      toast(`${reads.length} ${plural(reads.length, 'photo')} read. Check, then press Fill these in.`, 'ok');
+      toast(`${rest.length} ${plural(rest.length, 'photo')} read. Check, then press Fill these in.`, 'ok');
     }
   } catch(e){}
   inboxBusy = false;

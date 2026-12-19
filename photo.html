@@ -51,6 +51,7 @@ input[type=password]:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .btn.primary:active{background:var(--accent-hover)}
 .btn.big{min-height:64px;font-size:18px}
 .btn.plain{border-color:transparent;background:transparent;color:var(--ink-2);font-size:14px;min-height:40px;margin-top:8px}
+.more{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
 .btns{display:grid;gap:10px;margin:0 0 10px}
 .tip{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink-3);margin:0 2px 20px}
 .tip .ic{width:16px;height:16px;margin-top:1px}
@@ -128,12 +129,13 @@ input[type=password]:focus{outline:2px solid var(--accent);outline-offset:-1px}
 
   <div id="ready" hidden>
     <section class="panel">
-      <div class="panel-head"><h2>What to take</h2><small>1 or 2 photos</small></div>
+      <div class="panel-head"><h2>What to take</h2><small>2 photos</small></div>
       <div class="panel-body">
         <ol class="steps">
-          <li><i>1</i><div><b>The final reading and all 6 card slips</b><span>Side by side, in one photo.</span></div></li>
-          <li><i>2</i><div><b>The 5pm reading</b><span>On its own.</span></div></li>
+          <li><i>1</i><div><b>Both readings</b><span>The 5pm and the final one, side by side.</span></div></li>
+          <li><i>2</i><div><b>The 6 card slips</b><span>Side by side, in one photo.</span></div></li>
         </ol>
+        <p class="more">All 7 in one photo works too, if every number is sharp. At 5pm? Take the 5pm reading on its own and it's saved for tonight.</p>
       </div>
     </section>
     <input id="file" type="file" accept="image/*" capture="environment" hidden>

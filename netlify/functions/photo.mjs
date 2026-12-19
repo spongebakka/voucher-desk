@@ -37,23 +37,27 @@ const slipSchema = {
     sale: num, refund: num
   }
 };
+const lines = { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'amount'], properties: { name: { type: 'string' }, amount: { type: 'number' } } } };
+const readingSchema = {
+  type: 'object', additionalProperties: false,
+  required: ['time', 'food', 'drinks', 'misc', 'netSales', 'discounts', 'total', 'payments', 'subTotal', 'tipsDue'],
+  properties: {
+    time: nullable({ type: 'string' }),
+    food: num, drinks: num, misc: num, netSales: num,
+    discounts: lines,
+    total: num,
+    payments: lines,
+    subTotal: num, tipsDue: num
+  }
+};
+// "reading" is the latest till reading in the photo (the final one), "earlier" a second one if the photo has two (the 5pm one).
 export const SCHEMA = {
   type: 'object', additionalProperties: false,
-  required: ['sharp', 'reading', 'slips', 'unsure', 'note'],
+  required: ['sharp', 'reading', 'earlier', 'slips', 'unsure', 'note'],
   properties: {
     sharp: { type: 'boolean' },
-    reading: nullable({
-      type: 'object', additionalProperties: false,
-      required: ['time', 'food', 'drinks', 'misc', 'netSales', 'discounts', 'total', 'payments', 'subTotal', 'tipsDue'],
-      properties: {
-        time: nullable({ type: 'string' }),
-        food: num, drinks: num, misc: num, netSales: num,
-        discounts: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'amount'], properties: { name: { type: 'string' }, amount: { type: 'number' } } } },
-        total: num,
-        payments: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'amount'], properties: { name: { type: 'string' }, amount: { type: 'number' } } } },
-        subTotal: num, tipsDue: num
-      }
-    }),
+    reading: nullable(readingSchema),
+    earlier: nullable(readingSchema),
     slips: { type: 'array', items: slipSchema },
     unsure: { type: 'array', items: { type: 'string' } },
     note: { type: 'string' }
@@ -71,7 +75,8 @@ export const PROMPT = `This is a photo taken at a restaurant's end-of-day cash-u
 - payments: every line between that TOTAL and SUB-TOTAL, in printed order (Visa, Mastercard, Amex, Spoonity Gift Card, Offline Card, PAID OUT #1, PAID OUT #2, Staff Produce Paid In, GIFT CERTIFICATE, Cash, or others). Give the name as printed, without the count in front of it. A minus printed before or after the amount ("144.00-") means the amount is negative.
 - subTotal: SUB-TOTAL. tipsDue: TIPS DUE, as a positive number.
 Ignore NET DEPOSIT, CUSTOMERS, counts, and anything after the second TOTAL.
-Till print makes some digits look alike (6 and 8, 0 and 9, 3 and 8, 1 and 7, 5 and 6). Before you answer, check the reading's own sums: the payments (with their minus signs) add up to SUB-TOTAL, and SUB-TOTAL less TIPS DUE is the TOTAL. If they don't, look again at each digit of those lines. Still give each number as printed: never change one just to make a sum work. If there are two different till readings, read the one printed latest.
+Till print makes some digits look alike (6 and 8, 0 and 9, 3 and 8, 1 and 7, 5 and 6). Before you answer, check the reading's own sums: the payments (with their minus signs) add up to SUB-TOTAL, and SUB-TOTAL less TIPS DUE is the TOTAL. If they don't, look again at each digit of those lines. Still give each number as printed: never change one just to make a sum work.
+If the photo has two different till readings (usually the 5pm one and the final one), put the one printed latest in "reading" and the other in "earlier", read the same way. "earlier" is null when there is only one reading.
 
 "slips": one entry for each card machine (PayFacto) slip in the photo, in any order; [] if there are none.
 - tid: the terminal number printed after "TID", digits only (e.g. "37173612"). null if it can't be read.
@@ -81,7 +86,7 @@ Till print makes some digits look alike (6 and 8, 0 and 9, 3 and 8, 1 and 7, 5 a
 Each card machine prints one long strip: an X REPORT, then an End of day receipt below it, both with the same TID. Give one entry for each report you can read, so usually two entries per strip. The X REPORT's print is small: if it can't be read but the End of day receipt on the same strip can, give only the End of day entry (that is fine, and doesn't make the photo unsharp). Never mix numbers from two different strips.
 
 "sharp": false if any number you would need is blurred, too dark, glared, too small to be sure of, or cut off at the edge; true otherwise. A photo showing only part of the reading can still be sharp.
-"unsure": every number you gave that you aren't completely sure of: blurred, creased, glared, very small, or with a digit that could be another (6 or 8, 0 or 9, 3 or 8, 1 or 7, 5 or 6). Name each one as it's named in this answer: "food", "drinks", "misc", "discounts", "netSales", "total", "subTotal", "tipsDue", a payment's name as printed (e.g. "Mastercard"), or "slip" and its TID (e.g. "slip 37173612"). Staff check these on the paper, so name a number whenever you have any doubt. [] if you're sure of every number.
+"unsure": every number you gave that you aren't completely sure of: blurred, creased, glared, very small, or with a digit that could be another (6 or 8, 0 or 9, 3 or 8, 1 or 7, 5 or 6). Name each one as it's named in this answer: "food", "drinks", "misc", "discounts", "netSales", "total", "subTotal", "tipsDue", a payment's name as printed (e.g. "Mastercard"), or "slip" and its TID (e.g. "slip 37173612"). For a number on the "earlier" reading, put "earlier " in front (e.g. "earlier tipsDue"). Staff check these on the paper, so name a number whenever you have any doubt. [] if you're sure of every number.
 "note" is shown to restaurant staff doing the cash-up. Leave it "" unless there's something they need to know that "unsure" doesn't cover. Then say it in one short, plain sentence. Don't mention anything you were able to confirm, and don't use words like "values" or "X reports".`;
 
 export default async (req, context) => {
@@ -160,6 +165,7 @@ export function summary(r){
     const d = r.reading, n = ['food', 'drinks', 'misc', 'netSales', 'total', 'subTotal', 'tipsDue'].filter(k => d[k] != null).length + (d.payments || []).length;
     bits.push(`Maitre'D reading${d.time ? ' from ' + d.time : ''} (${n} ${n === 1 ? 'line' : 'lines'})`);
   }
+  if (r.earlier) bits.push(`the ${r.earlier.time ? r.earlier.time + ' ' : 'earlier '}reading`);
   if (slips.length) {
     const tids = [...new Set(slips.map(s => s.tid ? '…' + tidEnd(s.tid) : '?'))];
     bits.push(`${slips.length} card ${slips.length === 1 ? 'slip' : 'slips'}` + (slips.length > tids.length ? ` from ${tids.length} ${tids.length === 1 ? 'machine' : 'machines'}` : '') + ` (${tids.join(', ')})`);
@@ -184,8 +190,8 @@ export function retake(r){
     if (had && (!near(had.sale, s.sale) || (had.refund != null && s.refund != null && !near(had.refund, s.refund)))) return "The two reports on one card machine slip don't agree. Take it again. " + hold;
     byTid[t] = s;
   }
-  const d = r.reading;
-  if (d) {
+  for (const d of [r.reading, r.earlier]) {
+    if (!d) continue;
     const pays = (d.payments || []).filter(p => p.amount != null), disc = (d.discounts || []).reduce((s, x) => s + Math.abs(x.amount || 0), 0);
     // GIFT CERTIFICATE and Staff Produce are always printed with a minus, card lines never: a missed minus isn't a bad photo.
     const signed = p => { const n = String(p.name || ''); return /gift\s*cert|staff\s*produce/i.test(n) ? -Math.abs(p.amount) : /^\W*cash\b/i.test(n) || !/visa|master|amex|american|spoonity|gift\s*card|ffline|paid\s*out/i.test(n) ? p.amount : Math.abs(p.amount); };
