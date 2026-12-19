@@ -303,6 +303,15 @@ a.code-chip .ic{width:12px;height:12px}
 
 /* ---------- cash-up ---------- */
 .cu-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:18px}
+.cu-top .cu-past,.cu-top .cu-other{grid-column:1/-1}
+.cu-top .cu-past{margin:0}
+.cu-night{display:flex;flex-direction:column;justify-content:center;min-height:40px}
+.cu-night b{font-size:16px}
+.cu-night small{color:var(--ink-3);font-size:12px}
+.cu-other summary{cursor:pointer;color:var(--ink-3);font-size:13px;width:max-content}
+.cu-other-body{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cu-other-body .input{width:auto;flex:1 1 150px}
+.cu-other .help{margin:6px 0 0}
 .cu-sec{border-top:1px solid var(--line)}
 .cu-sec-head{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:16px 20px;cursor:pointer}
 .cu-sec-head:hover{background:var(--surface-2)}
@@ -354,6 +363,9 @@ a.code-chip .ic{width:12px;height:12px}
 .cu-found div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:4px}
 .cu-found .num{font-weight:600}
 .cu-found small{color:var(--warn);font-weight:500;margin-left:6px}
+.cu-found .doubt span:first-child,.cu-line.doubt label{display:flex;flex-wrap:wrap;align-items:center}
+.cu-found .why,.cu-line .why{order:2;flex-basis:100%;font-style:normal;font-size:12px;font-weight:500;color:var(--warn);margin-top:2px;line-height:1.35}
+.cu-found .doubt{border-bottom-color:var(--warn)}
 .cu-found .doubt span:first-child::after,.cu-line.doubt label::after{content:'check';margin-left:8px;padding:1px 7px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:11px;font-weight:600}
 .cu-photo-btns{display:flex;gap:8px;margin-top:12px}
 .f .worked{height:var(--h);display:flex;align-items:center;font-weight:600;font-variant-numeric:tabular-nums}
@@ -900,10 +912,19 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
     <div id="cuBackupNote" class="banner warn" hidden><svg class="ic"><use href="#i-alert"/></svg><span></span><button type="button" class="btn sm" data-goto="settings" data-sec="backup">Open Settings</button></div>
     <div class="layout">
       <div class="panel">
-        <div class="panel-head"><h2>Tonight's cash-up</h2><button type="button" class="btn sm" id="cuAllBtn">All cash-ups</button></div>
+        <div class="panel-head"><h2 id="cuHead">Tonight's cash-up</h2><button type="button" class="btn sm" id="cuAllBtn">All cash-ups</button></div>
         <div class="panel-body cu-top">
-          <div class="f"><label for="cuNight">Night</label><input class="input" type="date" id="cuNight"></div>
+          <div id="cuPast" class="banner warn cu-past" hidden><svg class="ic"><use href="#i-alert"/></svg><span></span><button type="button" class="btn sm" id="cuToTonight">Back to tonight</button></div>
+          <div class="f"><span class="lbl">Night</span><div class="cu-night"><b id="cuNightName">–</b><small id="cuNightSub"></small></div></div>
           <div class="f"><label for="cuBy">Cashed up by</label><select class="select" id="cuBy"></select></div>
+          <details class="cu-other" id="cuOther"><summary>Wrong night?</summary>
+            <div class="cu-other-body">
+              <input class="input" type="date" id="cuNight" aria-label="Another night">
+              <button type="button" class="btn sm" id="cuOpenNight">Open that night</button>
+              <button type="button" class="btn sm" id="cuMoveNight">Move these numbers there</button>
+            </div>
+            <p class="help">Open: to do or change another night's cash-up. Move: if tonight's numbers were typed under the wrong night.</p>
+          </details>
         </div>
         <section class="cu-sec" data-step="photos">
           <button type="button" class="cu-sec-head" aria-expanded="false"><span class="cu-step">1</span><span class="cu-sec-name">Photos</span><span class="cu-sec-state" id="cuSt-photos"></span></button>
@@ -1478,11 +1499,11 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <h2>Cashing up</h2>
           <p>Do this in the office, with the 5pm and final Maitre'D readings, the six card machine slips and the tips counted. The Excel sheets stay exactly as they are. Voucher Desk only does the sums and types the numbers in for you.</p>
           <ol class="g-steps">
-            <li><div>Click <span class="ui blue">Cash-up</span> at the top. Check <b>Night</b> is tonight and choose your name.</div></li>
+            <li><div>Click <span class="ui blue">Cash-up</span> at the top. It's always on tonight. Choose your name.<small>After midnight it's still tonight: a night runs until 5am. Typed it under the wrong night? Open <b>Wrong night?</b> and press <b>Move these numbers there</b>.</small></div></li>
             <li><div><b>1 Photos.</b> Point any phone's camera at the QR code on the left. Tap the link.</div></li>
             <li><div>Lay the final reading and all 6 card machine slips side by side. Take one photo of them all. Fill the photo with the paper. Hold the phone straight over it. If it's dark, turn the flash on.<small>If the phone says <b>Take this one again</b>, do that. If it says it again, take two photos: the reading and 3 slips, then the other 3.</small></div></li>
             <li><div>Take one more photo: the 5pm reading.<small>Only its <b>TIPS DUE</b> is used, for Card tips at 5pm.</small></div></li>
-            <li><div>The numbers show up on the laptop. Check them against the paper. Lines marked <b>check</b> didn't add up: look at those closely. Then press <span class="ui blue">Fill these in</span>.</div></li>
+            <li><div>The numbers show up on the laptop. Lines marked <b>check</b> might be wrong. It says why under each one, sometimes with the number it should be. Look at those on the paper. Then press <span class="ui blue">Fill these in</span>.</div></li>
             <li><div><b>2 Type the rest:</b> the cash tips at 5pm and at close, the cash takings and the covers.<small>Cash takings is <b>WS1 CASH LODGEMENT</b> on the sheet. Covers come from SevenRooms on the iPad. Card tips at close works itself out.</small></div></li>
             <li><div>Took itison vouchers tonight? Under <b>To look at</b>, press <span class="ui blue">Check with itison</span>. Green means all good.<small>It needs the itison helper on this laptop. If it says it can't, ask the manager.</small></div></li>
             <li><div>Look at <b>To look at</b>, on the right. Green means all good. Fix anything orange or red first.<small>To correct a number, click it under <b>All the numbers</b> and type. Orange doesn't always mean a typo. If it says a gap is the same as a line, like Staff Produce, the till was told the wrong payment. Excel is still right.</small></div></li>
@@ -2359,7 +2380,7 @@ const CU_BLOCKS = [
 ];
 
 function cuLoad(){ try { const d = JSON.parse(localStorage.getItem(CU_KEY)); if (d && d.nights) return d; } catch(e){} return { v: 1, nights: {} }; }
-let cu = cuLoad(), cuOn = null;   // cuOn: the night on screen
+let cu = cuLoad(), cuOn = null, cuPicked = false;   // cuOn: the night on screen. It's always tonight unless another night was opened on purpose (cuPicked)
 function cuStore(){ try { localStorage.setItem(CU_KEY, JSON.stringify(cu)); } catch(e){ toast("Couldn't save the cash-up on this laptop.", 'bad'); } }
 const cuRec = n => cu.nights[n] || { f: {}, by: '', at: 0, saved: 0 };
 const cuNum = x => { if (x == null || String(x).trim() === '') return null; const n = parseFloat(x); return isFinite(n) ? n : null; };
@@ -2427,7 +2448,7 @@ function cuSlipBox(tid){
 function cuFromClaude(read){
   const out = { found: [], problems: [], unknown: [], info: [], refunds: {} };
   const ok = v => v != null && isFinite(v);
-  const put = (field, label, v, doubt) => { if (ok(v)) out.found.push({ field, label, v: cents(RD_SIGNED.includes(field) ? v : Math.abs(v)), doubt: !!doubt }); };
+  const put = (field, label, v, doubt) => { if (ok(v)) out.found.push({ field, label, v: cents(RD_SIGNED.includes(field) ? v : Math.abs(v)), doubt: !!doubt, why: typeof doubt === 'string' ? doubt : '' }); };
   const near = (a, b, by = 0.005) => Math.abs(a - b) <= by;
   // A line's sign is known from its name (GIFT CERTIFICATE and Staff Produce are always printed with a minus, card lines
   // never are), so a minus the photo missed doesn't break the sum. Cash and unknown lines keep the sign as read.
@@ -2444,7 +2465,7 @@ function cuFromClaude(read){
     if (!f) return out.unknown.push({ label: 'Card slip' + (!sl.tid ? ' (no TID read)' : /^\d+$/.test(sl.tid) ? ' TID ' + sl.tid : ' ' + sl.tid), v: sl.sale });
     if (f in seen) {   // each machine's strip has an X REPORT and an End of day receipt: they should say the same
       const had = seen[f];
-      if (cents(had.sale - sl.sale) !== 0) { out.problems.push(`The X REPORT and End of day on ${CU_LABEL[f]} say different sales: ${money(had.sale)} and ${money(sl.sale)}. Check it on the paper.`); out.found.find(x => x.field === f).doubt = true; }
+      if (cents(had.sale - sl.sale) !== 0) { const x = out.found.find(x => x.field === f); x.doubt = true; x.why = `The X REPORT says ${moneyP(had.sale)}, the End of day ${moneyP(sl.sale)}`; }
       if (ok(had.refund) && ok(sl.refund) && cents(Math.abs(had.refund) - Math.abs(sl.refund)) !== 0) out.problems.push(`The X REPORT and End of day on ${CU_LABEL[f]} say different refunds: ${money(Math.abs(had.refund))} and ${money(Math.abs(sl.refund))}. Check it on the paper.`);
       else if (!ok(had.refund) && ok(sl.refund)) out.refunds[f] = cents(Math.abs(sl.refund));
       return;
@@ -2461,68 +2482,66 @@ function cuFromClaude(read){
       && (!pays.length || near(pays.reduce((a, p) => a + signed(p), 0), d.subTotal)));
     if (!ok(d.tipsDue)) out.problems.push("Couldn't read TIPS DUE on the 5pm reading. Type Card tips at 5pm by hand.");
     else {
-      put('amCard', 'TIPS DUE at 5pm', d.tipsDue, doubt);
-      if (doubt) out.problems.push("The 5pm reading's TIPS DUE couldn't be checked. Check it against the paper.");
+      put('amCard', 'TIPS DUE at 5pm', d.tipsDue, doubt ? "Doesn't fit the 5pm reading's own sums" : '');
     }
     out.info.push(`The 5pm reading (printed ${reading.time}): only its TIPS DUE is used, for Card tips at 5pm.`);
   } else if (reading) {
+    // The paper always adds up to the penny (this is about reading the photo, never about the cash being out), so when
+    // one of its sums doesn't work a number was read wrong. Each number that might be wrong gets its own "check" mark
+    // with a short reason, rather than a warning about the whole reading.
     const d = reading;
     const disc = cents((d.discounts || []).reduce((s, x) => s + Math.abs(x.amount || 0), 0));
-    // The top: Food + Drinks + Misc − discounts ÷ 1.2 = NET SALES, and Food × 1.2 + Drinks × 1.2 + Misc − discounts = TOTAL (to £1).
+    const why = {};   // field → reason
+    const flag = (fields, text) => fields.forEach(f => { if (f && !why[f]) why[f] = text; });
+    const oneDigit = (a, b) => { const x = Math.abs(a).toFixed(2), y = Math.abs(b).toFixed(2); return x.length === y.length && [...x].filter((c, i) => c !== y[i]).length === 1; };
+    // The top: Food × 1.2 + Drinks × 1.2 + Misc − discounts = TOTAL (to £1); NET SALES (after discounts, without their VAT) only when there's no TOTAL.
+    const top = ['foodNet', 'drinksNet', 'charity', 'discount'];
     if (ok(d.food) || ok(d.drinks)) {
-      // TOTAL uses all four lines, so when it adds up they're right; NET SALES is only the check when there's no TOTAL.
       const net = cents(d.food + d.drinks + (d.misc || 0) - disc / 1.2), gross = cents(d.food * 1.2 + d.drinks * 1.2 + (d.misc || 0) - disc);
       const totOk = ok(d.food) && ok(d.drinks) && ok(d.total) ? near(gross, d.total, 1) : null;
       const netOk = ok(d.food) && ok(d.drinks) && ok(d.netSales) ? near(net, d.netSales, 0.05) : null;
-      const doubt = totOk === false || (totOk == null && netOk !== true);
-      if (totOk === false) out.problems.push(`Food, Drinks and Misc don't add up to the TOTAL: with VAT and less discounts they make ${moneyP(gross)}, but the TOTAL was read as ${moneyP(d.total)}. Check the ones marked “check” against the paper.`);
-      else if (doubt) out.problems.push(netOk === false ? `Food, Drinks and Misc less discounts make ${moneyP(net)}, but NET SALES was read as ${moneyP(d.netSales)}. Check the ones marked “check” against the paper.` : "Food and Drinks couldn't be checked against the TOTAL. Check them against the paper.");
-      else if (netOk === false) out.info.push(`NET SALES was read as ${moneyP(d.netSales)} (Food, Drinks and Misc less discounts make ${moneyP(net)}), but the TOTAL adds up, so Food, Drinks, Misc and Discounts are right.`);
-      put('foodNet', 'Food', d.food, doubt); put('drinksNet', 'Drinks', d.drinks, doubt); put('charity', 'Misc', d.misc, doubt);
-      if ((d.discounts || []).length) put('discount', 'Discounts', disc, doubt);
+      if (totOk === false) flag(top, `Food, Drinks, Misc and Discounts come to ${moneyP(gross)} with VAT, but the TOTAL says ${moneyP(d.total)}`);
+      else if (totOk == null && netOk === false) flag(top, `Food, Drinks, Misc and Discounts don't match NET SALES (${moneyP(d.netSales)})`);
+      else if (totOk == null && netOk == null) flag(top, "Couldn't be checked: the TOTAL wasn't read");
     }
     // The bottom: the payments add up to SUB-TOTAL, and SUB-TOTAL − TIPS DUE = TOTAL.
     const pays = (d.payments || []).filter(p => ok(p.amount));
-    let payDoubt = false;
     if (pays.length) {
+      const nm = p => String(p.name || '').replace(/^[\dOo]+\s+/, '').trim();
       const sum = cents(pays.reduce((s, p) => s + signed(p), 0));
       const sumOk = ok(d.subTotal) ? near(sum, d.subTotal) : null;
       const tipOk = ok(d.subTotal) && ok(d.tipsDue) && ok(d.total) ? near(d.subTotal - Math.abs(d.tipsDue), d.total) : null;
-      payDoubt = sumOk === false || tipOk === false || (sumOk == null && tipOk == null);
-      if (sumOk === false) {
-        // Say by how much, and if the gap is one line's minus sign missed (twice the line) or one line counted wrongly (the line), name it.
-        const gap = cents(sum - d.subTotal), nm = p => String(p.name || '').replace(/^[\dOo]+\s+/, '').trim();
-        const sign = pays.find(p => !fieldOf(p) && near(Math.abs(gap), 2 * Math.abs(p.amount), 0.02)), one = pays.find(p => near(Math.abs(gap), Math.abs(p.amount), 0.02));
-        const hint = sign ? ` That's twice ${nm(sign)}: check whether it has a minus after it on the paper.` : one ? ` That's the same as ${nm(one)}: check that line.` : '';
-        out.problems.push(`The payments add up to ${moneyP(sum)}, but the SUB-TOTAL was read as ${moneyP(d.subTotal)} (${moneyP(Math.abs(gap))} ${gap > 0 ? 'more' : 'less'}).${hint} Check the ones marked “check” against the paper.`);
-      }
-      if (tipOk === false) out.problems.push(`SUB-TOTAL ${moneyP(d.subTotal)} less TIPS DUE ${moneyP(Math.abs(d.tipsDue))} is ${moneyP(cents(d.subTotal - Math.abs(d.tipsDue)))}, but the TOTAL was read as ${moneyP(d.total)}. Check those three on the paper.`);
-      if (sumOk == null && tipOk == null) out.problems.push("The payments couldn't be checked against the SUB-TOTAL. Check them against the paper.");
-      // The usual mistake is one digit read wrong (6 for 8, 0 for 9). Find the lines where changing one digit makes the sums work,
-      // and point at those instead of every line.
-      const oneDigit = (a, b) => { const x = Math.abs(a).toFixed(2), y = Math.abs(b).toFixed(2); return x.length === y.length && [...x].filter((c, i) => c !== y[i]).length === 1; };
-      const nm = p => String(p.name || '').replace(/^[\dOo]+\s+/, '').trim();
-      const sus = [];   // [field, name, read as, what the sums need]
       const subFromTips = ok(d.tipsDue) && ok(d.total) ? cents(d.total + Math.abs(d.tipsDue)) : null;
-      if (sumOk === false && tipOk === false && subFromTips != null && near(sum, subFromTips)) sus.push([null, 'SUB-TOTAL', d.subTotal, sum]);
-      else {
-        if (tipOk === false) { const want = cents(d.subTotal - d.total); if (want > 0 && oneDigit(d.tipsDue, want)) sus.push(['pdqTips', 'TIPS DUE', d.tipsDue, want]); }
-        if (sumOk === false) pays.forEach(p => { const want = cents(signed(p) + d.subTotal - sum); if (want !== 0 && Math.sign(want) === Math.sign(signed(p) || 1) && oneDigit(p.amount, want)) sus.push([fieldOf(p) || null, nm(p), p.amount, Math.abs(want)]); });
+      const subWrong = sumOk === false && tipOk === false && subFromTips != null && near(sum, subFromTips);   // only SUB-TOTAL, which has no box
+      if (!subWrong) {
+        // The usual mistake is one digit read wrong (6 for 8, 0 for 9): point at the lines where one digit changed makes the sums work.
+        const sus = [];
+        if (tipOk === false) { const want = cents(d.subTotal - d.total); if (want > 0 && oneDigit(d.tipsDue, want)) sus.push(['pdqTips', want]); }
+        if (sumOk === false) pays.forEach(p => { const want = cents(signed(p) + d.subTotal - sum); if (want !== 0 && Math.sign(want) === Math.sign(signed(p) || 1) && oneDigit(p.amount, want)) sus.push([fieldOf(p), Math.abs(want)]); });
+        const paysMany = sus.filter(x => x[0] !== 'pdqTips').length > 1;
+        sus.forEach(([f, want]) => flag([f], f === 'pdqTips' || !paysMany ? `Doesn't fit the reading's sums: probably ${moneyP(want)}` : `Maybe ${moneyP(want)}: one of these is off`));
+        if (sumOk === false && !sus.some(x => x[0] !== 'pdqTips')) flag(pays.map(fieldOf), `The payments are ${moneyP(Math.abs(sum - d.subTotal))} out from the SUB-TOTAL (${moneyP(d.subTotal)})`);
+        if (tipOk === false && !sus.some(x => x[0] === 'pdqTips')) flag(['pdqTips'], `SUB-TOTAL less TIPS DUE should be the TOTAL (${moneyP(d.total)})`);
+        if (sumOk == null && tipOk == null) flag([...pays.map(fieldOf), 'pdqTips'], "Couldn't be checked: the SUB-TOTAL wasn't read");
       }
-      if (sus.length) out.problems.push((sus.length === 1 ? 'Probably one digit read wrong: ' : 'Probably one digit read wrong in one of these: ')
-        + sus.map(([, n, was, want]) => `${n} was read as ${moneyP(Math.abs(was))}, the sums need ${moneyP(want)}`).join('; ')
-        + (sus[0][0] === null && sus.length === 1 ? '. SUB-TOTAL has no box, so the boxes are fine.' : '. Check on the paper and type the right number in its box.'));
-      const susF = new Set(sus.map(x => x[0]));
-      const doubtOf = f => payDoubt && (!sus.length || susF.has(f));
       pays.forEach(p => {
-        const name = String(p.name || '').replace(/^[\dOo]+\s+/, '').trim(), f = (RD_TENDER.find(([, re]) => re.test(name)) || [])[0];
+        const name = nm(p), f = fieldOf(p);
         if (!f) return out.unknown.push({ label: name || '?', v: p.amount });
-        put(f, name, p.amount, doubtOf(f));
+        put(f, name, p.amount, why[f]);
       });
-      put('pdqTips', 'TIPS DUE', d.tipsDue, doubtOf('pdqTips'));
-    } else put('pdqTips', 'TIPS DUE', d.tipsDue, payDoubt);
-    put('tillTotal', 'TOTAL', d.total, payDoubt && out.found.some(x => x.doubt && x.field === 'foodNet'));
+    }
+    top.forEach((f, i) => put(f, ['Food', 'Drinks', 'Misc', 'Discounts'][i], [d.food, d.drinks, d.misc, (d.discounts || []).length ? disc : null][i], why[f]));
+    put('tillTotal', 'TOTAL', d.total, why.foodNet && why.pdqTips ? 'Doesn\'t fit the reading\'s sums' : '');
+    put('pdqTips', 'TIPS DUE', d.tipsDue, why.pdqTips);
   }
+  // Numbers the reader itself wasn't sure of (blurred, creased, a digit that could be another).
+  const UNSURE = { food: 'foodNet', drinks: 'drinksNet', misc: 'charity', discounts: 'discount', total: 'tillTotal', tipsdue: 'pdqTips', subtotal: null, netsales: null };
+  (read.unsure || []).forEach(u => {
+    const k = String(u || '').trim(), low = k.toLowerCase().replace(/[^a-z]/g, '');
+    const f = low in UNSURE ? UNSURE[low] : /^slip/i.test(k) ? cuSlipBox(k.replace(/\D/g, '')) : fieldOf({ name: k });
+    const x = f && out.found.find(y => y.field === f);
+    if (x && !x.doubt) { x.doubt = true; x.why = 'Hard to read on the photo'; }
+  });
   if (!reading && !slips.length) out.problems.push("A photo wasn't a reading or a card slip. Take it again, closer.");
   else if (!out.found.length && !out.unknown.length && !out.problems.length) out.problems.push("Couldn't read any numbers in this photo. Take it again, closer and flat.");
   if (read.note) out.problems.push(read.note);   // only something staff should check on the paper (see the prompt in photo.mjs)
@@ -2537,10 +2556,11 @@ function renderCuPaste(){
   cuSteps();
   if (!cuRead) { box.hidden = true; box.innerHTML = ''; return; }
   const order = CU_FIELDS.map(f => f[0]);
-  const found = Object.values(cuRead.found).sort((a, b) => order.indexOf(a.field) - order.indexOf(b.field));
-  const rows = found.map(x => { const was = cuNum(f[x.field]); return `<div${x.doubt ? ' class="doubt"' : ''}><span>${esc(CU_LABEL[x.field])}</span><span class="num">${x.v < 0 ? '−' : ''}${money(Math.abs(x.v))}${was != null && cents(was - x.v) !== 0 ? `<small>was ${was < 0 ? '−' : ''}${money(Math.abs(was))}</small>` : ''}</span></div>`; }).join('');
+  const found = Object.values(cuRead.found).sort((a, b) => order.indexOf(a.field) - order.indexOf(b.field)), nDoubt = found.filter(x => x.doubt).length;
+  const rows = found.map(x => { const was = cuNum(f[x.field]); return `<div${x.doubt ? ' class="doubt"' : ''}><span>${esc(CU_LABEL[x.field])}${x.doubt && x.why ? `<em class="why">${esc(x.why)}</em>` : ''}</span><span class="num">${x.v < 0 ? '−' : ''}${money(Math.abs(x.v))}${was != null && cents(was - x.v) !== 0 ? `<small>was ${was < 0 ? '−' : ''}${money(Math.abs(was))}</small>` : ''}</span></div>`; }).join('');
   box.hidden = false;
   box.innerHTML = (cuRead.phone ? `<p class="help" style="margin-top:12px"><b>From the phone:</b> ${cuRead.phone} ${plural(cuRead.phone, 'photo')}${cuRead.by ? ', read by ' + [...cuRead.by].join(' and ') : ''}.</p>` : '')
+    + (nDoubt ? `<div class="banner warn">${icon('alert')}<span>${nDoubt === 1 ? '1 number' : nDoubt + ' numbers'} to check on the paper. ${nDoubt === 1 ? "It's" : "They're"} marked “check” below.</span></div>` : '')
     + cuRead.problems.map(p => `<div class="banner warn">${icon('alert')}<span>${esc(p)}</span></div>`).join('')
     + (rows ? `<div class="cu-found">${rows}</div>` : '')
     + cuRead.info.map(t => `<p class="help">${esc(t)}</p>`).join('')
@@ -2552,8 +2572,8 @@ $('cuPasteOut').addEventListener('click', e => {
   if (!e.target.closest('#cuPasteFill') || !cuRead) return;
   const r = cu.nights[cuOn] = cuRec(cuOn), found = Object.values(cuRead.found);
   found.forEach(x => { r.f[x.field] = String(x.v); const i = $('cu-' + x.field); if (i) i.value = cuShow(x.field, x.v); });
-  cuDoubt = new Set(found.filter(x => x.doubt).map(x => x.field));
-  document.querySelectorAll('.cu-line').forEach(l => l.classList.toggle('doubt', cuDoubt.has(l.dataset.line)));
+  cuDoubt = new Set(found.filter(x => x.doubt).map(x => x.field)); cuWhy = Object.fromEntries(found.filter(x => x.doubt).map(x => [x.field, x.why || 'The photo might be wrong here']));
+  document.querySelectorAll('.cu-line').forEach(l => { l.classList.toggle('doubt', cuDoubt.has(l.dataset.line)); const w = l.querySelector('.why'); if (w) w.remove(); if (cuDoubt.has(l.dataset.line)) l.querySelector('label').insertAdjacentHTML('beforeend', `<em class="why">${esc(cuWhy[l.dataset.line])}</em>`); });
   if (cuDoubt.size) $('cuAllWrap').open = true;   // show the lines marked "check"
   cuOpenStep = null;
   r.at = Date.now(); if (!r.by) r.by = $('cuBy').value;
@@ -2651,13 +2671,23 @@ document.addEventListener('click', e => {
   if (cuOpenStep === null) cuOpenStep = ['photos','rest','save'].find(x => x !== k);   // a click on the open one shows the next
   cuSteps();
 });
-let cuDoubt = new Set();
+let cuDoubt = new Set(), cuWhy = {};
 // Money shows with pence (520.10, not 520.1); what was typed is kept as it is.
 const cuShow = (id, raw) => { const n = cuNum(raw); return n == null ? (raw ?? '') : id === 'covers' ? String(n) : n.toFixed(2); };
 document.addEventListener('change', e => { const id = e.target.dataset && e.target.dataset.cu; if (id && cuNum(e.target.value) != null) e.target.value = cuShow(id, e.target.value); });   // lines the photos weren't sure of, marked "check" until they're changed or the night changes
 function renderCashup(){
-  if (!cuOn) cuOn = tonight();
-  $('cuNight').value = cuOn;
+  // Tonight follows the clock (a night runs until 5am, so at 00:30 it's still the night before). Another night is
+  // only on screen when someone opened it on purpose, and then it says so.
+  if (!cuOn || (!cuPicked && cuOn !== tonight())) { cuOn = tonight(); cuForget(); }
+  if (cuOn === tonight()) cuPicked = false;
+  const isTonight = cuOn === tonight();
+  $('cuNightName').textContent = niceNight(cuOn);
+  $('cuNightSub').textContent = isTonight ? 'Tonight. A night runs until 5am.' : 'Not tonight';
+  $('cuHead').textContent = isTonight ? "Tonight's cash-up" : 'Cash-up for ' + niceNight(cuOn);
+  $('cuPast').hidden = isTonight;
+  $('cuPast').querySelector('span').textContent = `This is ${niceNight(cuOn)}, not tonight. Changes here change that night's cash-up.`;
+  $('cuNight').max = tonight();
+  if (!$('cuOther').open) $('cuNight').value = cuOn;   // Wrong night? starts from the night on screen
   renderCuBackupNote();
   const put = (box, group) => $(box).innerHTML = CU_FIELDS.filter(f => f[2] === group).map(cuLineHTML).join('');
   put('cuReport', 'report'); put('cuMore', 'more'); put('cuPdq', 'pdq');
@@ -2671,7 +2701,7 @@ function renderCashup(){
   const r = cuRec(cuOn);
   document.querySelectorAll('[data-cu]').forEach(i => i.value = cuShow(i.dataset.cu, r.f[i.dataset.cu]));
   if (r.by && [...$('cuBy').options].some(o => o.value === r.by)) $('cuBy').value = r.by;
-  cuDoubt.forEach(id => { const l = document.querySelector(`.cu-line[data-line="${id}"]`); if (l) l.classList.add('doubt'); });
+  cuDoubt.forEach(id => { const l = document.querySelector(`.cu-line[data-line="${id}"]`); if (l) { l.classList.add('doubt'); l.querySelector('label').insertAdjacentHTML('beforeend', `<em class="why">${esc(cuWhy[id] || '')}</em>`); } });
   renderCuPaste(); renderCuQr();
   renderCuSide(); renderCuPast();
 }
@@ -2783,13 +2813,37 @@ document.addEventListener('input', e => {
   const id = e.target.dataset && e.target.dataset.cu; if (!id) return;
   const r = cu.nights[cuOn] = cuRec(cuOn);
   r.f[id] = e.target.value; r.at = Date.now(); if (!r.by) r.by = $('cuBy').value;
-  if (cuDoubt.delete(id)) { const l = e.target.closest('.cu-line'); if (l) l.classList.remove('doubt'); }
+  if (cuDoubt.delete(id)) { const l = e.target.closest('.cu-line'); if (l) { l.classList.remove('doubt'); const w = l.querySelector('.why'); if (w) w.remove(); } }
   cuStore(); renderCuSide(); renderCuPast();
 });
 $('cuBy').addEventListener('change', () => { const r = cu.nights[cuOn] = cuRec(cuOn); r.by = $('cuBy').value; pref('lastStaff', r.by); cuStore(); renderCuPast(); });
-const cuForget = () => { cuRead = null; cuDoubt = new Set(); cuOpenStep = null; };   // what the photos found belongs to the night on screen
-$('cuNight').addEventListener('change', () => { if ($('cuNight').value) { cuOn = $('cuNight').value; cuForget(); renderCashup(); } });
-$('cuBody').addEventListener('click', e => { const tr = e.target.closest('[data-cunight]'); if (tr) { cuOn = tr.dataset.cunight; cuForget(); history.replaceState(null, '', '#cashup'); showTab('cashup'); } });
+const cuForget = () => { cuRead = null; cuDoubt = new Set(); cuWhy = {}; cuOpenStep = null; };   // what the photos found belongs to the night on screen
+const cuHasNumbers = n => !!cu.nights[n] && Object.values(cu.nights[n].f || {}).some(v => cuNum(v) != null);
+function cuGoNight(n){ cuOn = n; cuPicked = n !== tonight(); cuForget(); $('cuOther').open = false; renderCashup(); }
+$('cuToTonight').addEventListener('click', () => cuGoNight(tonight()));
+$('cuOpenNight').addEventListener('click', () => {
+  const n = $('cuNight').value;
+  if (!n) return toast('Pick a night first.', 'warn');
+  if (n > tonight()) return toast("That night hasn't started yet. Tonight runs until 5am.", 'warn');
+  cuGoNight(n);
+});
+// Numbers typed under the wrong night go to the right one, as long as that night has no cash-up of its own.
+$('cuMoveNight').addEventListener('click', () => {
+  const n = $('cuNight').value;
+  if (!n) return toast('Pick the night these numbers belong to first.', 'warn');
+  if (n > tonight()) return toast("That night hasn't started yet. Tonight runs until 5am.", 'warn');
+  if (n === cuOn) return toast('These numbers are already on that night.', 'warn');
+  if (!cuHasNumbers(cuOn)) return toast('There are no numbers here to move.', 'warn');
+  if (cuHasNumbers(n)) return toast(`${niceNight(n)} already has a cash-up. Open it from All cash-ups to check it.`, 'warn');
+  const from = cuOn;
+  cu.nights[n] = Object.assign(cu.nights[from], { at: Date.now() });
+  delete cu.nights[from];
+  cuStore(); renderCuPast();
+  cuGoNight(n);
+  toast(`Moved to ${niceNight(n)}.`, 'ok');
+});
+window.addEventListener('focus', () => { if (!$('tab-cashup').hidden && !cuPicked && cuOn !== tonight()) renderCashup(); });
+$('cuBody').addEventListener('click', e => { const tr = e.target.closest('[data-cunight]'); if (tr) { cuOn = tr.dataset.cunight; cuPicked = cuOn !== tonight(); cuForget(); history.replaceState(null, '', '#cashup'); showTab('cashup'); } });
 $('cuAllBtn').addEventListener('click', () => { histView = 'cashups'; history.replaceState(null, '', '#history'); showTab('history'); });
 function cuDoSave(){
   const r = cu.nights[cuOn] = cuRec(cuOn), c = cuCalc(r.f);

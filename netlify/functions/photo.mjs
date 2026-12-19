@@ -39,7 +39,7 @@ const slipSchema = {
 };
 export const SCHEMA = {
   type: 'object', additionalProperties: false,
-  required: ['sharp', 'reading', 'slips', 'note'],
+  required: ['sharp', 'reading', 'slips', 'unsure', 'note'],
   properties: {
     sharp: { type: 'boolean' },
     reading: nullable({
@@ -55,6 +55,7 @@ export const SCHEMA = {
       }
     }),
     slips: { type: 'array', items: slipSchema },
+    unsure: { type: 'array', items: { type: 'string' } },
     note: { type: 'string' }
   }
 };
@@ -80,7 +81,8 @@ Till print makes some digits look alike (6 and 8, 0 and 9, 3 and 8, 1 and 7, 5 a
 Each card machine prints one long strip: an X REPORT, then an End of day receipt below it, both with the same TID. Give one entry for each report you can read, so usually two entries per strip. The X REPORT's print is small: if it can't be read but the End of day receipt on the same strip can, give only the End of day entry (that is fine, and doesn't make the photo unsharp). Never mix numbers from two different strips.
 
 "sharp": false if any number you would need is blurred, too dark, glared, too small to be sure of, or cut off at the edge; true otherwise. A photo showing only part of the reading can still be sharp.
-"note" is shown to restaurant staff doing the cash-up. Leave it "" unless a number you gave might be wrong. Then name that number and say what to check, in one short, plain sentence, like: "The Visa amount was creased: check £1503.56 on the paper." Don't mention anything you were able to confirm, and don't use words like "values" or "X reports".`;
+"unsure": every number you gave that you aren't completely sure of: blurred, creased, glared, very small, or with a digit that could be another (6 or 8, 0 or 9, 3 or 8, 1 or 7, 5 or 6). Name each one as it's named in this answer: "food", "drinks", "misc", "discounts", "netSales", "total", "subTotal", "tipsDue", a payment's name as printed (e.g. "Mastercard"), or "slip" and its TID (e.g. "slip 37173612"). Staff check these on the paper, so name a number whenever you have any doubt. [] if you're sure of every number.
+"note" is shown to restaurant staff doing the cash-up. Leave it "" unless there's something they need to know that "unsure" doesn't cover. Then say it in one short, plain sentence. Don't mention anything you were able to confirm, and don't use words like "values" or "X reports".`;
 
 export default async (req, context) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
