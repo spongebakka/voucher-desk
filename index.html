@@ -421,6 +421,23 @@ a.code-chip .ic{width:12px;height:12px}
 .wk-label{min-width:230px;text-align:center;line-height:1.25}
 .wk-label b{display:block;font-size:16px;font-weight:600;letter-spacing:-.2px}
 .wk-label span{font-size:12px;color:var(--ink-3)}
+#trCmp{width:290px}
+.tr-last-body{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tr-last-body > div{padding:14px 20px 16px;min-width:0}
+.tr-last-body > div + div{border-left:1px solid var(--line)}
+.ls-val{font-size:22px;font-weight:600;letter-spacing:-.4px;line-height:1.25;margin-top:4px;font-variant-numeric:tabular-nums}
+.ls-val.good{color:var(--ok)} .ls-val.warnc{color:var(--warn)} .ls-val.badc{color:var(--bad)} .ls-val.mute{color:var(--ink-3);font-weight:500}
+.tr-last-body .kpi-sub{display:flex;align-items:baseline;gap:5px;white-space:normal}
+.tr-pace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.tr-pace[hidden]{display:none}
+.tr-pace > div{padding:14px 20px 16px;min-width:0}
+.tr-pace > div + div{border-left:1px solid var(--line)}
+.pace-bar{height:6px;border-radius:3px;background:var(--surface-2);margin:8px 0 6px;overflow:hidden}
+.pace-bar i{display:block;height:100%;border-radius:3px;background:var(--c1)}
+.tr-pace .kpi-sub{white-space:normal}
+.b-ghost,.col-est{fill:none;stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:4 3}
+.k-ghost{width:12px;height:12px;border-radius:3px;border:1.5px dashed var(--ink-3)}
+@media (max-width:860px){.tr-last-body{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-last-body > div{border-left:0 !important;border-top:1px solid var(--line)}#trCmp{width:100%}.tr-pace{grid-template-columns:minmax(0,1fr)}.tr-pace > div + div{border-left:0;border-top:1px solid var(--line)}}
 #tab-trends .panel-head .hgroup{display:flex;flex-direction:column;gap:2px}
 #tab-trends .panel-head .hgroup .sub{font-size:13px;color:var(--ink-3)}
 #tab-trends .arr{font-size:10px;line-height:1}
@@ -506,6 +523,8 @@ a.code-chip .ic{width:12px;height:12px}
 .nrow.axis{min-height:28px;border-bottom:0}
 .nrow .day{font-weight:600;padding-left:8px;line-height:1.2}
 .nrow .val{text-align:right;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.nrow .val.mute{color:var(--ink-3);font-weight:400}
+.nrow.todo .day{color:var(--ink-2)}
 .nrow .lab{line-height:1.3;font-size:14px}
 .nrow .lab .l1{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
 .nrow .lab .l2{font-size:12px;color:var(--ink-3)}
@@ -1011,7 +1030,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
   <!-- ================= TRENDS ================= -->
   <section id="tab-trends" hidden>
     <div class="page-head wk-head">
-      <div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-chart"/></svg></span>Trends</h1><p>How the week went, from the cash-ups, itison and gift vouchers on this laptop.</p></div>
+      <div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-chart"/></svg></span>Trends</h1><p>How we're doing, from the cash-ups, itison and gift vouchers on this laptop.</p></div>
       <div class="wk-ctl">
         <div class="f"><span class="lbl">Week</span>
           <div class="wk-step">
@@ -1020,20 +1039,26 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <button class="btn" type="button" id="trNext" aria-label="Week after"><svg class="ic"><use href="#i-right"/></svg></button>
           </div>
         </div>
+        <div class="f"><label for="trCmp">Compared with</label><select class="select" id="trCmp"></select></div>
       </div>
     </div>
     <div class="banner warn" id="trDemoNote" hidden><svg class="ic"><use href="#i-alert"/></svg><span><b>Example numbers.</b> These are made up so you can try the page. They are never saved. Switch off <b>Example numbers</b> below to see this laptop's own.</span></div>
     <div id="trNone" class="panel" hidden><div class="empty"><strong>Nothing to show yet</strong><p>Trends fills in from the cash-ups saved on this laptop, and the itison and gift vouchers logged here.</p></div></div>
     <div id="trBody">
+      <div class="panel tr-last" id="trLast" hidden>
+        <div class="panel-head"><div class="hgroup"><h2 id="trLastName">Last night</h2><span class="sub" id="trLastSub"></span></div></div>
+        <div class="tr-last-body" id="trLastBody"></div>
+      </div>
       <div class="kpis" id="trKpis"></div>
       <div class="panel">
         <div class="panel-head"><div class="hgroup"><h2>Takings each night</h2><span class="sub" id="trEnSub"></span></div><button class="btn sm" type="button" data-look="takings">Look closer</button></div>
+        <div class="tr-pace" id="trPace" hidden></div>
         <div id="trEnChart"></div>
         <div class="keyrow" id="trEnKey"></div>
       </div>
       <div class="tr-glance" id="trGlance"></div>
       <details class="panel cu-all-wrap tr-deep" id="trDeep">
-        <summary class="panel-head"><div class="hgroup"><h2>Dig deeper</h2><span class="sub">Every number, this week or week by week</span></div></summary>
+        <summary class="panel-head"><div class="hgroup"><h2>Dig deeper</h2><span class="sub">Every number, night by night or week by week</span></div></summary>
         <div class="tr-deep-body">
           <div class="closer" id="trCloser">
             <nav class="set-nav" id="trTopicNav" aria-label="Topics"></nav>
@@ -1541,12 +1566,14 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <h2>Trends</h2>
           <p>Click <span class="ui blue">Trends</span> at the top to see how we're doing.</p>
           <ol class="g-steps">
-            <li><div>Pick a week with the arrows.</div></li>
-            <li><div>The four boxes at the top show the week's takings, covers, spend a head and tips.<small>Under each: more or less than a usual week.</small></div></li>
-            <li><div>The rings show what we sold, how people paid, and tips by card and cash.</div></li>
-            <li><div><b>Takings each night</b> has a bar for each night. The black line is a usual night for that day.</div></li>
+            <li><div><b>Last night</b> at the top shows the last cash-up: takings, covers, spend a head, tips and the cash.</div></li>
+            <li><div>Below it is <b>This week so far</b>.<small>It compares the same days. On a Thursday, Mon–Thu against a usual Mon–Thu.</small></div></li>
+            <li><div><b>Heading for about</b> guesses the week's takings.<small>So far, plus the rest of the week as it usually goes.</small></div></li>
+            <li><div><b>Takings each night</b> has a bar for each night. Dotted outlines are nights still to come.</div></li>
+            <li><div>Press the left arrow for <b>Last week</b>. Press again for the weeks before.</div></li>
+            <li><div>Change what it compares with in <b>Compared with</b> at the top.<small>A usual week (4 weeks to 6 months), the week before, the same week last year, or any week you pick.</small></div></li>
             <li><div>Press <span class="ui">Look closer</span> on any box to see more.</div></li>
-            <li><div>Or open <b>Dig deeper</b> at the bottom. Pick a topic, then <b>This week</b> or <b>Week by week</b>.</div></li>
+            <li><div>Or open <b>Dig deeper</b> at the bottom. Pick a topic, then <b>Night by night</b> or <b>Week by week</b>.</div></li>
             <li><div>Point at a bar or dot to see its numbers.</div></li>
           </ol>
           <div class="g-box tip"><b>Example numbers</b> at the bottom shows made-up numbers to try the page. Switch it off to see this laptop's own.</div>
@@ -3188,17 +3215,18 @@ function realNights(){
   state.gifts.filter(g => !g.cancelled && g.night).forEach(g => { const o = get(g.night); o.giftCount = (o.giftCount || 0) + 1; o.giftValue = cents((o.giftValue || 0) + (g.amount || 0)); });
   return out;
 }
-// Made-up nights to try the page: 26 weeks up to last night, Mondays shut, the same every time (seeded).
+// Made-up nights to try the page: 60 weeks up to last night (so "the same week last year" works), Mondays shut, the same every time (seeded).
 const DEMO_DEALS = ['£50 food & drinks', '£100 food & drinks', '2 course lunch for 2', '3 course dinner for 2'];
 function demoNights(){
   let s = 20261213; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
   const gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += rnd(); return u - 3; };
   const base = { 0: 2950, 2: 2350, 3: 2550, 4: 2800, 5: 3550, 6: 3900 }, vals = { [DEMO_DEALS[0]]: 50, [DEMO_DEALS[1]]: 100, [DEMO_DEALS[2]]: 30, [DEMO_DEALS[3]]: 55 };
   const end = addD(tonight(), -1), out = new Map();
-  let d = addD(end, -26 * 7 + 1);
-  for (let i = 0; d <= end; d = addD(d, 1), i++) {
+  let d = addD(end, -60 * 7 + 1);
+  for (let i = 181 - 60 * 7 + 1; d <= end; d = addD(d, 1), i++) {   // i is 181 for last night
     const wd = pd(d).getDay(); if (wd === 1) continue;
-    const mo = pd(d).getMonth(), season = 1 + 0.10 * Math.sin((i / 182) * Math.PI * 2 - 1.2) + (mo === 11 ? 0.12 : 0) + i * 0.0006;
+    const dt = pd(d), mo = dt.getMonth(), doy = (dt - new Date(dt.getFullYear(), 0, 1)) / 864e5;
+    const season = 1 + 0.08 * Math.cos((doy - 200) / 365 * Math.PI * 2) + (mo === 11 ? 0.12 : 0) + i * 0.0003;
     let gross = base[wd] * season * (1 + gauss() * 0.07);
     if (i === 129) gross *= 1.32; if (i === 90) gross *= 0.72;   // a party booking, a quiet storm night
     gross = cents(gross);
@@ -3276,16 +3304,17 @@ function loadPrefs(){
 const keep = () => { pref('trTopic', topic); pref('trTopics', JSON.stringify(tset)); };
 
 /* ---------- weeks (ending Sunday, like the sheets) ---------- */
-let all = [], open = [], weeks = [], wi = -1, lastDone = -1, cmp = 'usual', demo = false;
+let all = [], open = [], weeks = [], wi = -1, lastDone = -1, demo = false, cmpSel = 'avg8';
 const within = o => o.filter(n => n.over != null && Math.abs(n.over) <= 5).length;
 const withOver = o => o.filter(n => n.over != null);
 function build(){
   demo = demoOn();
   const src = demo ? demoNights() : realNights();
-  const end = addD(tonight(), -1), keys = [...src.keys()].filter(k => k <= tonight()).sort();
+  const keys = [...src.keys()].filter(k => k <= tonight()).sort();
   all = []; weeks = [];
   if (!keys.length) return;
-  const first = addD(keys[0], -((pd(keys[0]).getDay() + 6) % 7)), last = keys[keys.length - 1] > end ? keys[keys.length - 1] : end;
+  // every week runs Monday to Sunday, up to the Sunday of this week: nights still to come are empty
+  const first = addD(keys[0], -((pd(keys[0]).getDay() + 6) % 7)), last = addD(tonight(), (7 - pd(tonight()).getDay()) % 7);
   for (let d = first; d <= last; d = addD(d, 1)) { const n = src.get(d) || { night: d, empty: true }; n.weekday = pd(d).getDay(); all.push(n); }
   open = all.filter(n => !n.empty);
   for (let i = 0; i < all.length; i += 7) { const ns = all.slice(i, i + 7); weeks.push({ end: addD(ns[0].night, 6), nights: ns, open: ns.filter(n => !n.empty) }); }
@@ -3295,71 +3324,194 @@ function build(){
   const keepN = top.length > 6 ? 5 : top.length;
   deals = top.slice(0, keepN).map((name, i) => ({ name, f: n => (n.itDeals && n.itDeals[name]) || 0, c: '--c' + (i + 1) }));
   if (top.length > keepN) { const rest = new Set(top.slice(keepN)); deals.push({ name: 'Other deals', f: n => sum(Object.entries(n.itDeals || {}).filter(([k]) => rest.has(k)), e => e[1]), c: '--c6' }); }
-  // a week still going isn't comparable with whole weeks, so it only shows when there's nothing else yet
-  if (weeks.length > 1 && isPartial(weeks[weeks.length - 1]) && weeks.slice(0, -1).some(w => w.open.length)) weeks.pop();
   lastDone = weeks.length - 1;
-  if (wi < 0 || wi > lastDone) wi = lastDone;
+  // opens on this week once it has a night in, else on the latest week with anything
+  if (wi < 0 || wi > lastDone) { wi = weeks.findLastIndex(w => w.open.some(n => n.gross != null)); if (wi < 0) wi = weeks.findLastIndex(w => w.open.length); }
+  cmpSel = pref('trCmp') || 'avg8';
+  if (!(AVGS[cmpSel] || cmpSel === 'prev' || cmpSel === 'year' || weeks.some(w => 'w:' + w.end === cmpSel))) cmpSel = 'avg8';
 }
-const usualWeeks = (i, f, n) => weeks.slice(0, i).filter(w => f(w.open) != null).slice(-(n || 8));
-const isPartial = w => w.end > addD(tonight(), -1);
+const isPartial = w => w.end >= tonight();
+
+/* ---------- what it's compared with (one choice for the whole page) ---------- */
+// An average of the weeks before (4, 8, 13 or 26 of them), the week before, the same week last year, or one week picked.
+// A week still going is compared like for like: Mon–Thu against Mon–Thu.
+const AVGS = { avg4: [4, 'the last 4 weeks'], avg8: [8, 'the last 8 weeks'], avg13: [13, 'the last 3 months'], avg26: [26, 'the last 6 months'] };
+const K7 = [0, 1, 2, 3, 4, 5, 6], WK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], WKN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+// the nights of a week that are in: all of them for a past week; this week only up to last night (and tonight once it's cashed up)
+const daysOf = w => isPartial(w) ? K7.filter(k => w.nights[k].night < tonight() || w.nights[k].gross != null) : K7;
+const onDays = (w, ks) => ks.map(k => w.nights[k]).filter(n => !n.empty);
+const dayRange = ks => ks.length === 7 ? 'week' : ks.length === 1 ? WKN[ks[0]] : WK[ks[0]] + '–' + WK[ks[ks.length - 1]];
+const wkVal = (m, w) => m.f(onDays(w, daysOf(w)));
+const yearIdx = i => weeks.findIndex(w => w.end === addD(weeks[i].end, -364));
+const pickedEnd = () => cmpSel.startsWith('w:') ? cmpSel.slice(2) : null;
+function cmpWeeks(i, ok){
+  if (AVGS[cmpSel]) return weeks.slice(0, i).filter(ok).slice(-AVGS[cmpSel][0]);
+  const j = cmpSel === 'prev' ? i - 1 : cmpSel === 'year' ? yearIdx(i) : weeks.findIndex(w => w.end === pickedEnd());
+  return j >= 0 && j !== i && ok(weeks[j]) ? [weeks[j]] : [];
+}
+function baseOf(m, i, ks){
+  ks = ks || daysOf(weeks[i]);
+  const f = w => m.f(onDays(w, ks)), ws = cmpWeeks(i, w => f(w) != null);
+  return { v: ws.length ? avg(ws.map(f)) : null, n: ws.length, ks, ws };
+}
+// "a usual week", "a usual Mon–Thu", "the week before", "Mon–Thu of the same week last year", "the week ending 6 Dec"
+function cmpName(ks, n){
+  const whole = ks.length === 7, r = dayRange(ks);
+  if (AVGS[cmpSel] && n >= 3) return 'a usual ' + r;
+  if (AVGS[cmpSel] && n === 2) return whole ? 'the 2 weeks before' : r + ' of the 2 weeks before';
+  if (AVGS[cmpSel] || cmpSel === 'prev') return whole ? 'the week before' : r + ' the week before';
+  if (cmpSel === 'year') return whole ? 'the same week last year' : r + ' of the same week last year';
+  return (whole ? '' : r + ' of ') + 'the week ending ' + dm(pickedEnd());
+}
+function cmpNone(i){
+  if (cmpSel === 'year') return 'No figures for the same week last year';
+  if (pickedEnd() === weeks[i].end) return 'Pick another week to compare with';
+  if (cmpSel.startsWith('w:')) return 'No figures that week to compare with';
+  return 'Nothing to compare with yet';
+}
+// a short name for table heads, tooltips and the line on charts
+function cmpShort(){
+  if (AVGS[cmpSel]) return 'Usual week';
+  if (cmpSel === 'prev') return 'Week before';
+  if (cmpSel === 'year') return 'Last year';
+  return 'Wk ending ' + dm(pickedEnd());
+}
+// what the black line means, for the keys
+function cmpKey(ks){
+  if (AVGS[cmpSel]) return 'A usual ' + dayRange(ks) + ' (average of ' + AVGS[cmpSel][1] + ' before)';
+  return cap(cmpName(ks, 1));
+}
+// one night against the same night of the week(s) it's compared with
+function baseNight(i, k, f){
+  const ws = cmpWeeks(i, w => f(w.nights[k]) != null), vals = ws.map(w => f(w.nights[k]));
+  return { v: vals.length ? avg(vals) : null, n: vals.length, lo: vals.length ? Math.min(...vals) : null, hi: vals.length ? Math.max(...vals) : null, w: ws.length === 1 ? ws[0] : null, k };
+}
+function nightName(b){
+  const d = WKN[b.k];
+  if (AVGS[cmpSel] && b.n >= 3) return 'a usual ' + d;
+  if (AVGS[cmpSel] && b.n === 2) return 'the 2 ' + d + 's before';
+  if (cmpSel === 'year') return d + ' last year';
+  if (cmpSel.startsWith('w:')) return ddm(b.w.nights[b.k].night);
+  return 'the ' + d + ' before';
+}
+function nightShort(b){
+  const d = WKN[b.k];
+  if (AVGS[cmpSel] && b.n >= 3) return 'Usual ' + d;
+  if (b.w) return (cmpSel === 'year' ? 'Last year, ' : '') + ddm(b.w.nights[b.k].night);
+  return 'Average of ' + b.n + ' ' + d + 's';
+}
+const nightTag = b => AVGS[cmpSel] ? (b.n >= 3 ? 'on usual' : 'on wk before') : cmpSel === 'prev' ? 'on wk before' : cmpSel === 'year' ? 'on last year' : 'on ' + dm(b.w.nights[b.k].night);
+const nightNote = b => AVGS[cmpSel] ? 'Average of the last ' + b.n + ' ' + WKN[b.k] + (b.n === 1 ? '' : 's') + ' (' + AVGS[cmpSel][1] + ').' : null;
+// where a week still going is heading: so far, plus the rest of the week as it went in the week(s) it's compared with
+function heading(m, i){
+  const w = weeks[i]; if (!isPartial(w) || m.kind !== 'sum') return null;
+  const done = daysOf(w), left = K7.filter(k => !done.includes(k)); if (!left.length) return null;
+  const so = m.f(onDays(w, done)); if (so == null) return null;
+  const ws = cmpWeeks(i, x => m.f(x.open) != null); if (!ws.length) return { so, left, done };
+  const rest = avg(ws.map(x => m.f(onDays(x, left)) || 0)), whole = avg(ws.map(x => m.f(x.open))), by = avg(ws.map(x => m.f(onDays(x, done)) || 0));
+  return { so, rest, est: so + rest, whole, inBy: share(by, whole), left, done, n: ws.length };
+}
+// "This week so far", "Last week", "Week ending Sun 13 Dec"; and as part of a sentence
+// "about": takings to the nearest £100, counts to the nearest whole one
+const about = (m, v) => m.fmt === m0 ? m0(Math.round(v / 100) * 100) : m.fmt(Math.round(v));
+const wkHead = i => { const w = weeks[i]; return isPartial(w) ? 'This week so far' : w.end >= addD(tonight(), -7) ? 'Last week' : 'Week ending ' + ddm(w.end); };
+const wkSay = i => { const h = wkHead(i); return h.startsWith('Week') ? 'the week ending ' + ddm(weeks[i].end) : h.toLowerCase(); };
 
 /* ---------- the dashboard ---------- */
 const overWords = v => Math.abs(v) < 0.005 ? 'Spot on' : moneyP(Math.abs(v)) + (v > 0 ? ' over' : ' under');
-// this week against a usual week (the 8 before, once there are 3), or else last week
-function vsWeek(m){
-  const v = m.f(weeks[wi].open); if (v == null) return { v, html: 'No figures this week' };
-  const uW = usualWeeks(wi, m.f), pv = wi > 0 ? m.f(weeks[wi - 1].open) : null;
-  const [base, name] = uW.length >= 3 ? [avg(uW.map(w => m.f(w.open))), 'a usual week'] : pv != null ? [pv, 'last week'] : [null, ''];
-  if (base == null) return { v, html: 'Nothing to compare with yet' };
+// a number against its comparison: "▲ 9% more than a usual Mon–Thu"
+function vsWords(v, base, m, name){
   const d = v - base, p = pct(v, base), flat = m.pts ? Math.abs(d) < 0.5 : Math.abs(p || 0) < 2;
   const words = flat ? 'About the same as ' + name : (m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(p)) + '%') + (d > 0 ? ' more than ' : ' less than ') + name;
-  return { v, base, name, html: arrowHTML(flat ? 'flat' : d > 0 ? 'up' : 'down') + '<span>' + words + '</span>', title: (name === 'last week' ? 'Last week' : 'A usual week') + ': ' + m.fmt(base) };
+  return arrowHTML(flat ? 'flat' : d > 0 ? 'up' : 'down') + '<span>' + esc(words) + '</span>';
+}
+function vsWeek(m){
+  const wk = weeks[wi], ks = daysOf(wk), v = m.f(onDays(wk, ks));
+  if (v == null) return { v, html: isPartial(wk) ? 'Nothing in yet this week' : 'No figures this week' };
+  const b = baseOf(m, wi, ks); if (b.v == null) return { v, html: esc(cmpNone(wi)) };
+  const name = cmpName(ks, b.n);
+  return { v, base: b.v, name, html: vsWords(v, b.v, m, name), title: cap(name) + ': ' + m.fmt(b.v) };
 }
 function renderKpis(){
-  const wk = weeks[wi], card = (label, m, extra) => {
+  const so = isPartial(weeks[wi]) ? ' so far' : '', card = (label, m) => {
     const r = vsWeek(m);
-    return `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-val num${r.v == null ? ' mute' : ''}">${r.v == null ? '–' : m.fmt(r.v)}</div>${extra || ''}<div class="kpi-sub"${r.title ? ` title="${esc(r.title)}"` : ''}>${r.html}</div></div>`;
+    return `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-val num${r.v == null ? ' mute' : ''}">${r.v == null ? '–' : m.fmt(r.v)}</div><div class="kpi-sub"${r.title ? ` title="${esc(r.title)}"` : ''}>${r.html}</div></div>`;
   };
-  $('trKpis').innerHTML = card('Gross takings', M.gross) + card('Covers', M.covers) + card('Spend a head', M.spend) + card('Tips', M.tips);
+  $('trKpis').innerHTML = card('Gross takings' + so, M.gross) + card('Covers' + so, M.covers) + card('Spend a head' + so, M.spend) + card('Tips' + so, M.tips);
 }
-// takings each night: a column per night, the black line is a usual night for that weekday
+// the latest night cashed up (tonight, last night, or within the week), against the same night of what it's compared with
+function renderLast(){
+  const t = tonight(), n = open.filter(x => x.gross != null && x.night >= addD(t, -6)).pop();
+  $('trLast').hidden = !n; if (!n) return;
+  const i = weeks.findIndex(w => w.nights.includes(n)), k = weeks[i].nights.indexOf(n);
+  $('trLastName').textContent = n.night === t ? 'Tonight' : n.night === addD(t, -1) ? 'Last night' : 'Latest cash-up';
+  const bg = baseNight(i, k, x => x.empty ? null : x.gross);
+  $('trLastSub').textContent = ddm(n.night) + (bg.v != null ? ', against ' + nightName(bg) : '');
+  const cell = (label, m, extra) => {
+    const f = x => x.empty ? null : m.f([x]), v = f(n), b = baseNight(i, k, f);
+    const sub = v == null ? 'Not typed' : b.v == null ? '' : vsWords(v, b.v, m, nightName(b));
+    return `<div><div class="kpi-label">${label}</div><div class="ls-val${v == null ? ' mute' : ''}">${v == null ? '–' : m.fmt(v)}</div><div class="kpi-sub"${b.v != null && v != null ? ` title="${esc(cap(nightShort(b)) + ': ' + m.fmt(b.v))}"` : ''}>${sub}</div>${extra || ''}</div>`;
+  };
+  const lunch = n.lunch != null ? `<div class="kpi-sub">Lunch ${m0(n.lunch)} · evening ${m0(n.evening)}</div>` : '';
+  const cash = n.over == null ? '<div><div class="kpi-label">Cash</div><div class="ls-val mute">–</div><div class="kpi-sub">Not typed</div></div>'
+    : `<div><div class="kpi-label">Cash</div><div class="ls-val ${overCls(n.over)}">${esc(overWords(n.over))}</div><div class="kpi-sub">${Math.abs(n.over) <= 5 ? 'Within £5' : Math.abs(n.over) <= 20 ? 'Out by more than £5' : 'Out by more than £20'}</div></div>`;
+  $('trLastBody').innerHTML = cell('Gross takings', M.gross, lunch) + cell('Covers', M.covers) + cell('Spend a head', M.spend) + cell('Tips', M.tips) + cash;
+}
+// a week still going: where it's heading, and how much of a week is usually in by now
+function renderPace(){
+  const h = heading(M.gross, wi), box = $('trPace');
+  if (!h || h.est == null) { box.hidden = true; return; }
+  const nm = cmpName(h.left, h.n), whole = cmpName(K7, h.n), lastDay = WKN[h.done[h.done.length - 1]];
+  box.hidden = false;
+  box.innerHTML = `<div><div class="kpi-label">Heading for about</div><div class="ls-val">${about(M.gross, h.est)}</div><div class="kpi-sub">${m0(h.so)} so far, plus ${esc(nm)} (${m0(h.rest)}). ${esc(cap(whole))}: ${m0(h.whole)}.</div></div>`
+    + `<div><div class="kpi-label">How far through the week</div><div class="ls-val">${Math.round(h.inBy)}%</div><div class="pace-bar"><i style="width:${Math.min(100, Math.round(h.inBy))}%"></i></div><div class="kpi-sub">In ${esc(whole)}, ${Math.round(h.inBy)}% of the takings were in by ${lastDay} night.</div></div>`;
+}
+// takings each night: a column per night, the black line is the same night of what it's compared with; nights to come are outlines
 function renderEachNight(){
-  const host = $('trEnChart'), wk = weeks[wi], f = n => n.empty ? null : M.gross.f([n]);
+  renderPace();
+  const host = $('trEnChart'), wk = weeks[wi], f = n => n.empty ? null : M.gross.f([n]), done = daysOf(wk);
   host.replaceChildren();
   $('trEnSub').textContent = 'Mon ' + dm(wk.nights[0].night) + ' – Sun ' + dm(wk.end);
-  const info = wk.nights.map(n => { const v = f(n); return { n, v, u: v == null ? null : usualFor(n, f) }; });
-  if (!info.some(r => r.v != null)) { host.innerHTML = '<div class="tr-empty">No cash-ups this week yet.</div>'; $('trEnKey').hidden = true; return; }
+  const info = wk.nights.map((n, k) => ({ n, k, v: f(n), b: baseNight(wi, k, f), todo: !done.includes(k) }));
+  if (!info.some(r => r.v != null || (r.todo && r.b.v != null))) { host.innerHTML = '<div class="tr-empty">No cash-ups this week yet.</div>'; $('trEnKey').hidden = true; return; }
   const box = document.createElement('div'); box.className = 'en-chart'; host.appendChild(box);
   const W = Math.max(320, box.clientWidth - 40), H = 260, Tp = 24, B = 46, ph = H - Tp - B, slot = W / 7, bw = Math.min(56, slot * .42);
-  const max = niceMax(Math.max(...info.flatMap(r => r.v == null ? [] : [r.v, r.u.n >= 3 ? r.u.med : 0])) * 1.1), y = v => Tp + ph - v / max * ph;
+  const max = niceMax(Math.max(...info.flatMap(r => [r.v || 0, r.b.v || 0])) * 1.1), y = v => Tp + ph - v / max * ph;
   const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': 'Takings each night'}, box);
   el('line', {x1: 0, x2: W, y1: y(0) + .5, y2: y(0) + .5, class: 'tr-base'}, svg);
-  let anyU = false;
-  info.forEach((r, i) => {
-    const cx = slot * (i + .5), n = r.n, wd = DAYS[n.weekday], hl = el('rect', {x: cx - slot / 2 + 3, y: 4, width: slot - 6, height: H - 4, rx: 8, class: 'en-hl', opacity: 0}, svg);
+  let anyB = false, anyG = false;
+  info.forEach(r => {
+    const cx = slot * (r.k + .5), n = r.n, b = r.b, hl = el('rect', {x: cx - slot / 2 + 3, y: 4, width: slot - 6, height: H - 4, rx: 8, class: 'en-hl', opacity: 0}, svg);
     svg.insertBefore(hl, svg.firstChild);
     txt(svg, cx, H - 24, DY[n.weekday] + ' ' + pd(n.night).getDate(), 'x-t' + (r.v != null ? ' on' : ''), 'middle');
     const rowsT = [];
-    if (r.v == null) txt(svg, cx, y(0) - 10, demo ? 'Shut' : n.night >= tonight() ? 'Not yet' : 'No cash-up', 'ax-t', 'middle');
-    else {
-      const u = r.u, has = u.n >= 3;
+    if (r.v != null) {
       el('path', {d: vbar(cx - bw / 2, bw, y(0), y(r.v), 4), class: 'b-bar'}, svg);
-      if (has) { anyU = true; el('rect', {x: cx - bw / 2 - 7, y: y(u.med) - 1, width: bw + 14, height: 2, rx: 1, class: 'b-tick'}, svg); }
-      txt(svg, cx, Math.min(y(r.v), has ? y(u.med) : Infinity) - 8, m0(r.v), 'cap-t', 'middle');
-      if (has) { const d = r.v - u.med, flat = Math.abs(pct(r.v, u.med) || 0) < 4; txt(svg, cx, H - 7, flat ? 'About usual' : signed(Math.round(d), m0) + ' on usual', 'ax-t', 'middle'); }
+      if (b.v != null) { anyB = true; el('rect', {x: cx - bw / 2 - 7, y: y(b.v) - 1, width: bw + 14, height: 2, rx: 1, class: 'b-tick'}, svg); }
+      txt(svg, cx, Math.min(y(r.v), b.v != null ? y(b.v) : Infinity) - 8, m0(r.v), 'cap-t', 'middle');
+      if (b.v != null) { const d = r.v - b.v, flat = Math.abs(pct(r.v, b.v) || 0) < 4; txt(svg, cx, H - 7, flat ? 'About the same' : signed(Math.round(d), m0) + ' ' + nightTag(b), 'ax-t', 'middle'); }
       rowsT.push(['Gross takings', m0(r.v)]);
-      if (has) rowsT.push(['A usual ' + wd, m0(u.med)]);
-      if (u.lastWeek != null) rowsT.push(['Last ' + wd, m0(u.lastWeek)]);
+      if (b.v != null) rowsT.push([nightShort(b), m0(b.v)]);
+      if (n.lunch != null) rowsT.push(['Lunch (to 5pm)', m0(n.lunch)], ['Evening', m0(n.evening)]);
       if (n.covers != null) rowsT.push(['Covers', comma(n.covers)]);
-    }
+    } else if (r.todo && b.v != null) {
+      anyG = true;
+      el('path', {d: vbar(cx - bw / 2 + .75, bw - 1.5, y(0), y(b.v), 4), class: 'b-ghost'}, svg);
+      txt(svg, cx, y(b.v) - 8, m0(b.v), 'ax-t', 'middle');
+      txt(svg, cx, H - 7, n.night === tonight() ? 'Tonight' : 'To come', 'ax-t', 'middle');
+      rowsT.push(['Gross takings', 'Not yet'], [nightShort(b), m0(b.v)]);
+    } else txt(svg, cx, y(0) - 10, r.todo ? 'Not yet' : demo ? 'Shut' : 'No cash-up', 'ax-t', 'middle');
     const hit = el('rect', {x: cx - slot / 2, y: 0, width: slot, height: H, class: 'en-hit'}, svg);
-    hit.addEventListener('mousemove', ev => { hl.setAttribute('opacity', 1); tip(ev, ddm(n.night), rowsT.length ? rowsT : [['Takings', 'No cash-up']], r.u && r.u.n >= 3 ? 'Usual = the middle of the last ' + r.u.n + ' ' + wd + 's.' : r.v != null ? 'The usual line shows after 3 ' + wd + 's.' : null); });
+    hit.addEventListener('mousemove', ev => { hl.setAttribute('opacity', 1); tip(ev, ddm(n.night), rowsT.length ? rowsT : [['Takings', r.todo ? 'Not yet' : 'No cash-up']], b.v != null ? nightNote(b) : null); });
     hit.addEventListener('mouseleave', () => { hl.setAttribute('opacity', 0); untip(); });
   });
   $('trEnKey').hidden = false;
-  $('trEnKey').innerHTML = '<span><i class="k-sw" style="background:var(--c1)"></i>Takings that night</span>' + (anyU ? '<span><i class="k-tick" style="width:14px;height:2px"></i>A usual night for that weekday (the last 8)</span>' : '<span class="na">The usual line shows after 3 of the same weekday</span>');
+  $('trEnKey').innerHTML = '<span><i class="k-sw" style="background:var(--c1)"></i>Takings that night</span>'
+    + (anyB || anyG ? `<span><i class="k-tick" style="width:14px;height:2px"></i>${esc(AVGS[cmpSel] ? 'A usual night for that weekday (average of ' + AVGS[cmpSel][1] + ')' : 'The same night, ' + cmpName(K7, 1))}</span>` : `<span class="na">${esc(cmpNone(wi))}</span>`)
+    + (anyG ? '<span><i class="k-ghost"></i>Still to come: what it was then</span>' : '');
 }
-// the four small panels
+// the small panels
 // a donut for a share of the whole: one ring per part with a 2px gap, the total in the middle, the legend beside it
 const pcOf = (v, t) => { const x = share(v, t); return x > 0 && x < 1 ? '<1%' : Math.round(x) + '%'; };
 function donutHTML(parts, fmt, word){
@@ -3375,28 +3527,23 @@ function donutHTML(parts, fmt, word){
     + `<text x="${S / 2}" y="${S / 2 + 2}" text-anchor="middle" class="dn-big">${esc(fmt(tot))}</text><text x="${S / 2}" y="${S / 2 + 20}" text-anchor="middle" class="dn-sm">${word}</text></svg>`
     + '<div class="g-leg">' + parts.map(p => `<span><i class="k-sw" style="background:var(${p.c})"></i>${esc(p.name)}</span><b>${fmt(p.v)}</b><em>${pcOf(p.v, tot)}</em>`).join('') + '</div></div>';
 }
-function usualShare(m){   // a ratio measure over the usual weeks, or else last week
-  const uW = usualWeeks(wi, m.f), pv = wi > 0 ? m.f(weeks[wi - 1].open) : null;
-  return uW.length >= 3 ? [avg(uW.map(w => m.f(w.open))), 'usually'] : pv != null ? [pv, 'last week'] : null;
+function shareNote(m, what, tail){   // a share measure in what it's compared with
+  const b = baseOf(m, wi); if (b.v == null) return '';
+  return `<p class="g-note">${esc(cap(cmpName(b.ks, b.n)))}: ${what} <b>${pct1(b.v)}</b> ${tail}.</p>`;
 }
-const shareNote = (r, what, tail) => r ? `<p class="g-note">${r[1] === 'usually' ? 'In a usual week' : 'Last week'}, ${what} <b>${pct1(r[0])}</b> ${tail}.</p>` : '';
 function renderGlance(){
-  const wk = weeks[wi], o = wk.open, none = w => `<div class="tr-empty" style="min-height:90px;padding:0">${w}</div>`;
+  const wk = weeks[wi], o = onDays(wk, daysOf(wk)), so = isPartial(wk), none = w => `<div class="tr-empty" style="min-height:90px;padding:0">${w}</div>`, nothing = so ? 'Nothing in yet this week.' : 'No cash-ups this week.';
   const panel = (id, title, body, cls) => `<div class="panel ${cls || ''}"><div class="panel-head"><h2>${title}</h2><button class="btn sm" type="button" data-look="${id}">Look closer</button></div><div class="panel-body">${body}</div></div>`;
-  // what we sell
-  const sell = donutHTML(M.sellSplit.parts().map(p => ({ name: p.name, c: p.c, v: sum(o, p.f) })), m0, 'sold'), ds = usualShare(M.drinkShare);
-  const sellB = sell ? sell + shareNote(ds, 'drinks were', 'of what we sold') : none('No cash-ups this week yet.');
-  // how people pay
-  const pay = donutHTML(M.paySplit.parts().map(p => ({ name: p.name, c: p.c, v: sum(o, p.f) })), m0, 'paid'), cs = usualShare(M.cashShare);
-  const payB = pay ? pay + shareNote(cs, 'cash was', 'of what was paid') : none('No cash-ups this week yet.');
-  const tip2 = donutHTML(M.tipsSplit.parts().map(p => ({ name: p.name, c: p.c, v: sum(o, p.f) })), m0, 'tips'), tcs = usualShare(M.tipsCashPct);
-  const tipsB = tip2 ? tip2 + shareNote(tcs, 'cash tips were', 'of all tips') : none('No tips typed this week yet.');
-  // is the cash right?
+  const sell = donutHTML(M.sellSplit.parts().map(p => ({ name: p.name, c: p.c, v: sum(o, p.f) })), m0, 'sold');
+  const sellB = sell ? sell + shareNote(M.drinkShare, 'drinks were', 'of what we sold') : none(nothing);
+  const pay = donutHTML(M.paySplit.parts().map(p => ({ name: p.name, c: p.c, v: sum(o, p.f) })), m0, 'paid');
+  const payB = pay ? pay + shareNote(M.cashShare, 'cash was', 'of what was paid') : none(nothing);
+  const tip2 = donutHTML(M.tipsSplit.parts().map(p => ({ name: p.name, c: p.c, v: sum(o, p.f) })), m0, 'tips');
+  const tipsB = tip2 ? tip2 + shareNote(M.tipsCashPct, 'cash tips were', 'of all tips') : none(so ? 'No tips typed yet this week.' : 'No tips typed this week.');
   const ns = withOver(o);
   const cashB = ns.length ? `<div class="g-big">${within(ns)} <small>of ${ns.length} ${ns.length === 1 ? 'night' : 'nights'} within £5</small></div>`
-    + '<div class="g-days">' + wk.nights.map(n => `<div class="g-day" title="${esc(ddm(n.night) + (n.over != null ? ': ' + overWords(n.over) : ''))}"><span>${DY[n.weekday]}</span><b class="${overCls(n.over)}">${n.over == null ? '–' : Math.abs(n.over) < 0.005 ? '£0' : signed(n.over, moneyP)}</b></div>`).join('') + '</div>'
-    + `<p class="g-note">Net for the week: <b>${signed(sum(ns, n => n.over), moneyP)}</b>. Minus means more cash than expected.</p>` : none('No cash-ups this week yet.');
-  // itison and gift vouchers
+    + '<div class="g-days">' + wk.nights.map(n => `<div class="g-day" title="${esc(ddm(n.night) + (n.over != null ? ': ' + overWords(n.over) : n.night >= tonight() ? ': not yet' : ''))}"><span>${DY[n.weekday]}</span><b class="${overCls(n.over)}">${n.over == null ? '–' : Math.abs(n.over) < 0.005 ? '£0' : signed(n.over, moneyP)}</b></div>`).join('') + '</div>'
+    + `<p class="g-note">Net ${so ? 'so far' : 'for the week'}: <b>${signed(sum(ns, n => n.over), moneyP)}</b>. Minus means more cash than expected.</p>` : none(nothing);
   const it = vsWeek(M.itCount), gc = sum(o, n => n.giftCount || 0), gv = sum(o, n => n.giftValue || 0);
   const tally = {}; for (const n of o) for (const [k, v] of Object.entries(n.itDeals || {})) tally[k] = (tally[k] || 0) + v;
   const topDeal = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0];
@@ -3413,25 +3560,24 @@ function look(id){
   requestAnimationFrame(() => d.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}));
 }
 
-/* ---------- the usual for one night ---------- */
+/* ---------- highs and lows for one night (all the same weekdays on this laptop) ---------- */
 function usualFor(n, f){
   const prev = open.filter(x => x.night < n.night && x.weekday === n.weekday && f(x) != null);
   const vals = prev.slice(-8).map(f), v = f(n);
   let since = null, beatAll = true;
   for (let i = prev.length - 1; i >= 0; i--) if (f(prev[i]) >= v) { since = prev[i]; beatAll = false; break; }
-  return { n: vals.length, med: quant(vals, .5), q1: quant(vals, .25), q3: quant(vals, .75), lo: vals.length ? Math.min(...vals) : null, hi: vals.length ? Math.max(...vals) : null, lastWeek: prev.length && prev[prev.length - 1].night >= addD(n.night, -7) ? f(prev[prev.length - 1]) : null, since, beatAll };
+  return { n: vals.length, lo: vals.length ? Math.min(...vals) : null, hi: vals.length ? Math.max(...vals) : null, since, beatAll };
 }
-function nightWords(v, u, m, wd){
-  const useLast = cmp === 'last' || u.n < 3, base = useLast ? u.lastWeek : u.med;
-  if (base == null) return { l1: u.n ? 'No ' + wd + ' last week' : 'First ' + wd + ' on this laptop', l2: u.n < 3 ? 'The usual line shows after 3 ' + wd + 's' : '', cls: 'flat' };
-  const diff = v - base, flat = m.pts ? Math.abs(diff) < 0.5 : Math.abs(pct(v, base) || 0) < (useLast ? 2 : 4);
-  const what = useLast ? 'last ' + wd : 'a usual ' + wd;
-  const l1 = flat ? (useLast ? 'About the same as ' + what : 'About usual for a ' + wd) : (m.pts ? signed(diff, x => x.toFixed(1)) + ' points' : signed(diff, m.fmt)) + ' on ' + what;
-  const l2 = u.n < 3 ? 'The usual line shows after 3 ' + wd + 's' : v > u.hi ? (u.beatAll ? 'Highest ' + wd + ' on this laptop' : 'Highest since ' + dm(u.since.night)) : v < u.lo ? 'Lowest of the last ' + u.n + ' ' + wd + 's' : '';
+function nightWords(v, b, m, u){
+  const wd = WKN[b.k];
+  if (b.v == null) return { l1: cmpNone(wi), l2: '', cls: 'flat' };
+  const name = nightName(b), diff = v - b.v, flat = m.pts ? Math.abs(diff) < 0.5 : Math.abs(pct(v, b.v) || 0) < 4;
+  const l1 = flat ? 'About the same as ' + name : (m.pts ? signed(diff, x => x.toFixed(1)) + ' points' : signed(diff, m.fmt)) + ' on ' + name;
+  const l2 = u.n < 3 ? '' : v > u.hi ? (u.beatAll ? 'Highest ' + wd + ' on this laptop' : 'Highest since ' + dm(u.since.night)) : v < u.lo ? 'Lowest of the last ' + u.n + ' ' + wd + 's' : '';
   return { l1, l2, cls: flat ? 'flat' : diff > 0 ? 'up' : 'down' };
 }
 
-/* ---------- this week, night by night ---------- */
+/* ---------- night by night ---------- */
 function axisRow(box, min, max, step, tick){
   const probe = document.createElement('div'); probe.className = 'nrow axis'; probe.innerHTML = '<div></div><div></div><div class="cw"></div><div></div>'; box.appendChild(probe);
   const W = probe.querySelector('.cw').clientWidth, x = v => (v - min) / (max - min) * W;
@@ -3442,7 +3588,7 @@ function axisRow(box, min, max, step, tick){
 function nightShell(box, n, has){
   const row = document.createElement('div'); box.appendChild(row);
   const dayName = ddm(n.night);
-  if (!has) { row.className = 'nrow shut'; row.innerHTML = `<div class="day">${dayName}</div><div class="shutline">${demo ? 'Shut' : n.night >= tonight() ? 'Not yet' : n.empty ? 'Nothing on this laptop' : 'No figures for this'}</div>`; return null; }
+  if (!has) { row.className = 'nrow shut'; row.innerHTML = `<div class="day">${dayName}</div><div class="shutline">${n.night >= tonight() ? 'Not yet' : demo ? 'Shut' : n.empty ? 'Nothing on this laptop' : 'No figures for this'}</div>`; return null; }
   row.className = 'nrow';
   row.addEventListener('mouseenter', () => row.classList.add('hov'));
   row.addEventListener('mouseleave', () => { row.classList.remove('hov'); untip(); });
@@ -3450,7 +3596,7 @@ function nightShell(box, n, has){
 }
 function chartNights(host, m, wk, out){
   const box = document.createElement('div'); box.className = 'nights'; host.appendChild(box);
-  const ns = wk.nights, H = 34;
+  const ns = wk.nights, H = 34, i = weeks.indexOf(wk), done = daysOf(wk);
   if (m.kind === 'over') {
     const has = withOver(ns); if (!has.length) return empty(host, box);
     const L = Math.max(25, Math.ceil(Math.max(...has.map(n => Math.abs(n.over))) / 5) * 5);
@@ -3468,54 +3614,65 @@ function chartNights(host, m, wk, out){
     }
     return { keys: '<span><i class="k-dot"></i>This night</span><span><i class="k-band inner"></i>Within £5</span><span><i class="k-dot neg"></i>More than £5 out</span>', head: ['Night', 'Overs and unders', ''] };
   }
-  if (m.kind === 'split') {   // the week's parts side by side, each against a usual week
-    const parts = m.parts(), wt = w => sum(parts, p => sum(w.open, p.f)), wkTot = wt(wk);
+  if (m.kind === 'split') {   // the parts of the nights that are in, side by side, each against the same nights of what it's compared with
+    const parts = m.parts(), ks = done, part = (w, p) => sum(onDays(w, ks), p.f), wt = w => sum(parts, p => part(w, p)), wkTot = wt(wk);
     if (!parts.length || !wkTot) return empty(host, box);
     box.classList.add('parts');
-    const uW = weeks.slice(0, weeks.indexOf(wk)).filter(w => wt(w) > 0).slice(-8), hasU = uW.length >= 3;
-    const rs = parts.map(p => ({ p, v: sum(wk.open, p.f), u: hasU ? avg(uW.map(w => sum(w.open, p.f))) : null, us: hasU ? avg(uW.map(w => share(sum(w.open, p.f), wt(w)))) : null }));
+    const uW = cmpWeeks(i, w => wt(w) > 0), hasU = uW.length > 0, short = cmpShort();
+    const rs = parts.map(p => ({ p, v: part(wk, p), u: hasU ? avg(uW.map(w => part(w, p))) : null, us: hasU ? avg(uW.map(w => share(part(w, p), wt(w)))) : null }));
     const max = niceMax(Math.max(...rs.map(r => Math.max(r.v, r.u || 0))) * 1.04), step = niceStep(max, 5);
     const { W, x } = axisRow(box, 0, max, step, m.tick);
     for (const r of rs) {
       const row = document.createElement('div'); row.className = 'nrow'; box.appendChild(row);
       row.addEventListener('mouseenter', () => row.classList.add('hov'));
       row.addEventListener('mouseleave', () => { row.classList.remove('hov'); untip(); });
-      row.innerHTML = `<div class="day"><i class="k-sw" style="background:var(${r.p.c})"></i>${esc(r.p.name)}</div><div class="val">${m.fmt(r.v)}</div><div class="cw"></div><div class="lab"><div class="l1"><span>${pcOf(r.v, wkTot)} of all</span></div><div class="l2">${r.us != null ? 'Usually ' + pcOf(r.us, 100) : ''}</div></div>`;
-      const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': r.p.name + ': ' + m.fmt(r.v) + (r.u != null ? ', usual week ' + m.fmt(r.u) : '')}, row.querySelector('.cw'));
+      row.innerHTML = `<div class="day"><i class="k-sw" style="background:var(${r.p.c})"></i>${esc(r.p.name)}</div><div class="val">${m.fmt(r.v)}</div><div class="cw"></div><div class="lab"><div class="l1"><span>${pcOf(r.v, wkTot)} of all</span></div><div class="l2">${r.us != null ? esc(short) + ': ' + pcOf(r.us, 100) : ''}</div></div>`;
+      const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': r.p.name + ': ' + m.fmt(r.v) + (r.u != null ? ', ' + short + ' ' + m.fmt(r.u) : '')}, row.querySelector('.cw'));
       for (let g = step; g < max - 1e-9; g += step) el('line', {x1: Math.round(x(g)) + .5, x2: Math.round(x(g)) + .5, y1: 0, y2: H, class: 'ax-g'}, svg);
       if (r.v > 0) el('path', {d: hbar(0, x(r.v), 11, 12, 4), fill: cssv(r.p.c)}, svg);
       if (r.u != null) el('rect', {x: x(r.u) - 1, y: 5, width: 2, height: 24, rx: 1, class: 'b-tick'}, svg);
-      row.addEventListener('mousemove', ev => tip(ev, r.p.name, [['This week', m.fmt(r.v) + ' · ' + pcOf(r.v, wkTot)], ...(r.u != null ? [['A usual week', m.fmt(r.u) + ' · ' + pcOf(r.us, 100)]] : [])], hasU ? 'Usual week = the average of the ' + uW.length + ' weeks before.' : 'The usual week shows after 3 weeks.'));
+      row.addEventListener('mousemove', ev => tip(ev, r.p.name, [[wkHead(i), m.fmt(r.v) + ' · ' + pcOf(r.v, wkTot)], ...(r.u != null ? [[cap(cmpName(ks, uW.length)), m.fmt(r.u) + ' · ' + pcOf(r.us, 100)]] : [])], hasU && AVGS[cmpSel] ? 'Average of ' + uW.length + ' weeks (' + AVGS[cmpSel][1] + ').' : hasU ? null : cmpNone(i) + '.'));
       out.push([r.p.name, m.fmt(r.v), pcOf(r.v, wkTot), r.u != null ? m.fmt(r.u) + ' (' + pcOf(r.us, 100) + ')' : '–']);
     }
-    return { keys: hasU ? '<span><i class="k-tick"></i>A usual week (average of the 8 before)</span>' : '<span class="na">The usual week shows after 3 weeks</span>', head: ['', 'This week', 'Share', 'Usual week'] };
+    return { keys: hasU ? `<span><i class="k-tick"></i>${esc(cmpKey(ks))}</span>` : `<span class="na">${esc(cmpNone(i))}</span>`, head: ['', wkHead(i), 'Share', short] };
   }
   const f = n => n.empty ? null : m.f([n]), dot = m.kind === 'ratio';
-  const info = ns.filter(n => f(n) != null).map(n => ({ n, v: f(n), u: usualFor(n, f) }));
-  if (!info.length) return empty(host, box);
-  const allV = info.flatMap(r => [r.v, r.u.n >= 3 ? r.u.med : null, r.u.n < 3 ? r.u.lastWeek : null].filter(v => v != null));
+  const info = ns.map((n, k) => ({ n, k, v: f(n), b: baseNight(i, k, f), todo: !done.includes(k) }));
+  if (!info.some(r => r.v != null)) return empty(host, box);
+  const allV = info.flatMap(r => [r.v, r.b.v].filter(v => v != null));
   let min = 0, max = niceMax(Math.max(...allV) * 1.04), step = niceStep(max, 5);
   if (dot) { const [lo, hi] = spanFix(Math.min(...allV), Math.max(...allV), m); step = niceStep(hi - lo || 1, 5); min = Math.floor(lo / step) * step; max = Math.ceil(hi / step) * step; if (max === min) max = min + step; }
   const { W, x } = axisRow(box, min, max, step, m.tick);
-  let anyBand = false, anyLast = false;
-  for (const n of ns) {
-    const r = info.find(q => q.n === n), s = nightShell(box, n, !!r); if (!s) continue;
-    const u = r.u, wd = DAYS[n.weekday], w = nightWords(r.v, u, m, wd);
-    s.row.innerHTML = `<div class="day">${s.dayName}</div><div class="val">${m.fmt(r.v)}</div><div class="cw"></div><div class="lab"><div class="l1">${arrowHTML(w.cls)}<span>${w.l1}</span></div><div class="l2">${w.l2}</div></div>`;
+  let anyB = false, anyG = false;
+  for (const r of info) {
+    const n = r.n, b = r.b, ghost = r.v == null && r.todo && b.v != null, s = nightShell(box, n, r.v != null || ghost); if (!s) continue;
+    const grid = svg => { for (let g = min + step; g < max - 1e-9; g += step) el('line', {x1: Math.round(x(g)) + .5, x2: Math.round(x(g)) + .5, y1: 0, y2: H, class: 'ax-g'}, svg); };
+    if (ghost) {   // still to come: what it was in the week(s) it's compared with
+      anyG = true;
+      s.row.classList.add('todo');
+      s.row.innerHTML = `<div class="day">${s.dayName}</div><div class="val mute">–</div><div class="cw"></div><div class="lab"><div class="l1"><span>${n.night === tonight() ? 'Tonight' : 'Not yet'}</span></div><div class="l2">${esc(cap(nightName(b)))}: ${m.fmt(b.v)}</div></div>`;
+      const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': s.dayName + ': not yet. ' + cap(nightName(b)) + ' ' + m.fmt(b.v)}, s.row.querySelector('.cw'));
+      grid(svg);
+      if (dot) el('circle', {cx: x(b.v), cy: 17, r: 5, class: 'b-ghost'}, svg); else el('path', {d: hbar(0.75, x(b.v), 13, 8, 4), class: 'b-ghost'}, svg);
+      s.row.addEventListener('mousemove', ev => tip(ev, s.dayName, [[m.name, 'Not yet'], [nightShort(b), m.fmt(b.v)]], nightNote(b)));
+      out.push([s.dayName, 'Not yet', m.fmt(b.v), '–']);
+      continue;
+    }
+    const w = nightWords(r.v, b, m, usualFor(n, f));
+    s.row.innerHTML = `<div class="day">${s.dayName}</div><div class="val">${m.fmt(r.v)}</div><div class="cw"></div><div class="lab"><div class="l1">${arrowHTML(w.cls)}<span>${esc(w.l1)}</span></div><div class="l2">${esc(w.l2)}</div></div>`;
     const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': s.dayName + ': ' + m.fmt(r.v) + '. ' + w.l1}, s.row.querySelector('.cw'));
-    for (let g = min + step; g < max - 1e-9; g += step) el('line', {x1: Math.round(x(g)) + .5, x2: Math.round(x(g)) + .5, y1: 0, y2: H, class: 'ax-g'}, svg);
-    if (u.n >= 3) anyBand = true;
+    grid(svg);
     if (!dot) el('path', {d: hbar(0, x(r.v), 13, 8, 4), class: 'b-bar'}, svg);
-    if (u.n >= 3 && cmp !== 'last') el('rect', {x: x(u.med) - 1, y: 4, width: 2, height: 26, rx: 1, class: 'b-tick'}, svg);
-    if ((cmp === 'last' || u.n < 3) && u.lastWeek != null) { anyLast = true; el('circle', {cx: x(u.lastWeek), cy: 17, r: 4.5, class: 'n-last'}, svg); }
+    if (b.v != null) { anyB = true; el('rect', {x: x(b.v) - 1, y: 4, width: 2, height: 26, rx: 1, class: 'b-tick'}, svg); }
     if (dot) el('circle', {cx: x(r.v), cy: 17, r: 5.5, class: 'b-dot'}, svg);
-    s.row.addEventListener('mousemove', ev => tip(ev, s.dayName, [[m.name, m.fmt(r.v)], ...(u.n >= 3 ? [['Usual ' + wd, m.fmt(u.med)], ['Range', m.fmt(u.lo) + ' – ' + m.fmt(u.hi)]] : []), ...(u.lastWeek != null ? [['Last ' + wd, m.fmt(u.lastWeek)]] : [])], u.n >= 3 ? 'Usual = the middle of the last ' + u.n + ' ' + wd + 's (the black line).' : 'Only ' + u.n + ' ' + wd + (u.n === 1 ? '' : 's') + ' before this one.'));
-    out.push([s.dayName, m.fmt(r.v), u.n >= 3 ? m.fmt(u.med) : '–', u.n >= 3 ? m.fmt(u.lo) + ' – ' + m.fmt(u.hi) : '–', u.lastWeek != null ? m.fmt(u.lastWeek) : '–']);
+    s.row.addEventListener('mousemove', ev => tip(ev, s.dayName, [[m.name, m.fmt(r.v)], ...(b.v != null ? [[nightShort(b), m.fmt(b.v)]] : []), ...(b.n > 1 ? [['Lowest to highest', m.fmt(b.lo) + ' – ' + m.fmt(b.hi)]] : [])], b.v != null ? nightNote(b) : null));
+    out.push([s.dayName, m.fmt(r.v), b.v != null ? m.fmt(b.v) : '–', b.v != null ? (m.pts ? signed(r.v - b.v, a => a.toFixed(1)) + ' points' : signed(r.v - b.v, m.fmt)) : '–']);
   }
-  return { keys: `<span><i class="${dot ? 'k-dot' : 'k-bar'}"></i>This night</span>` + (anyBand ? '<span><i class="k-tick"></i>A usual night for that weekday (the middle of the last 8)</span>' : '') + (anyLast ? '<span><i class="k-ring"></i>Same night last week</span>' : ''), head: ['Night', m.name, 'Usual', 'Range', 'Last week'] };
+  const what = AVGS[cmpSel] ? 'A usual night for that weekday (average of ' + AVGS[cmpSel][1] + ')' : 'The same night, ' + cmpName(K7, 1);
+  return { keys: `<span><i class="${dot ? 'k-dot' : 'k-bar'}"></i>This night</span>` + (anyB || anyG ? `<span><i class="k-tick"></i>${esc(what)}</span>` : `<span class="na">${esc(cmpNone(i))}</span>`) + (anyG ? '<span><i class="k-ghost"></i>Still to come: what it was then</span>' : ''), head: ['Night', m.name, cmpShort(), 'Difference'] };
 }
 function spanFix(lo, hi, m){ const need = m.pts ? 6 : Math.abs(hi) * 0.12; if (hi - lo < need) { const mid = (hi + lo) / 2; lo = mid - need / 2; hi = mid + need / 2; if (lo < 0) { hi -= lo; lo = 0; } } return [lo, hi]; }
-function empty(host, box){ box.remove(); host.innerHTML = '<div class="tr-empty">No figures for this week yet.</div>'; return { keys: '', head: [] }; }
+function empty(host, box){ box.remove(); host.innerHTML = `<div class="tr-empty">${isPartial(weeks[wi]) ? 'Nothing in yet this week.' : 'No figures for this week.'}</div>`; return { keys: '', head: [] }; }
 
 /* ---------- week by week ---------- */
 function chartWeeks(host, m, range, out){
@@ -3528,7 +3685,7 @@ function chartWeeks(host, m, range, out){
   const pick = (w, i, hl, rowsT) => {
     const idx = weeks.indexOf(w);
     const hit = el('rect', {x: cx(i) - slot / 2, y: Tp - 8, width: slot, height: ph + B + 8, class: 'colhit', tabindex: 0, role: 'button', 'aria-label': 'Week ending ' + ddm(w.end)}, svg);
-    hit.addEventListener('mousemove', ev => { hl.setAttribute('opacity', 1); tip(ev, 'Week ending ' + ddm(w.end) + (isPartial(w) ? ' (so far)' : ''), rowsT, w === chosen ? 'The week you are looking at' : 'Click to look at this week'); });
+    hit.addEventListener('mousemove', ev => { hl.setAttribute('opacity', 1); tip(ev, wkHead(idx) === 'This week so far' || wkHead(idx) === 'Last week' ? wkHead(idx) + ' (to ' + dm(w.end) + ')' : wkHead(idx), rowsT, w === chosen ? 'The week you are looking at' : 'Click to look at this week'); });
     hit.addEventListener('mouseleave', () => { hl.setAttribute('opacity', 0); untip(); });
     const go = () => { untip(); wi = idx; renderAll(); };
     hit.addEventListener('click', go); hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
@@ -3547,7 +3704,7 @@ function chartWeeks(host, m, range, out){
       const st = slot * .8 / 7, on = withOver(w.open);
       w.nights.forEach((q, k) => { if (q.over == null) return; const px = cx(i) - slot * .4 + st * (k + .5), out5 = Math.abs(q.over) > 5; el('circle', {cx: px, cy: y(Math.max(-Lm, Math.min(Lm, q.over))), r: 4, class: 'run-dot' + (out5 ? ' out' : '') + (w === chosen ? ' on' : '')}, svg); if (Math.abs(q.over) > 20 && Math.abs(q.over) === Math.max(...withOver(w.nights).map(z => Math.abs(z.over)))) { const ly = y(Math.max(-Lm, Math.min(Lm, q.over))) + (q.over > 0 ? -9 : 16); if (free(px, ly)) { placed.push([px, ly]); txt(svg, px, ly, dm(q.night), 'ax-t', 'middle'); } } });
       pick(w, i, hl, on.length ? [['Within £5', within(on) + ' of ' + on.length + ' nights'], ['Net', signed(sum(on, q => q.over), moneyP)], ...on.filter(q => Math.abs(q.over) > 5).map(q => [ddm(q.night), overWords(q.over)])] : [['Cash-ups', 'None']]);
-      if (on.length) out.push([ddm(w.end), within(on) + ' of ' + on.length, signed(sum(on, q => q.over), moneyP), on.filter(q => Math.abs(q.over) > 5).map(q => DY[q.weekday] + ' ' + overWords(q.over)).join(', ') || '–']);
+      if (on.length) out.push([ddm(w.end) + (isPartial(w) ? ' (so far)' : ''), within(on) + ' of ' + on.length, signed(sum(on, q => q.over), moneyP), on.filter(q => Math.abs(q.over) > 5).map(q => DY[q.weekday] + ' ' + overWords(q.over)).join(', ') || '–']);
     });
     xLabels();
     return { keys: '<span><i class="k-dot grey"></i>A night</span><span><i class="k-dot"></i>A night in the week you picked</span><span><i class="k-dot neg"></i>More than £5 out</span><span><i class="k-band inner"></i>Within £5</span>', head: ['Week ending', 'Within £5', 'Net', 'Nights out by more than £5'] };
@@ -3569,7 +3726,7 @@ function chartWeeks(host, m, range, out){
         else el('rect', Object.assign({x: cx(i) - bw / 2, y: yt, width: bw, height: Math.max(0, yb - yt)}, at), svg);
       });
       pick(w, i, hl, [...parts.map(p => { const v = sum(w.open, p.f); return [p.name, m.fmt(v) + ' · ' + Math.round(share(v, t)) + '%', p.c]; }), ['In all', m.fmt(t)]]);
-      if (t) out.push([ddm(w.end), ...parts.map(p => { const v = sum(w.open, p.f); return m.fmt(v) + ' (' + Math.round(share(v, t)) + '%)'; }), m.fmt(t)]);
+      if (t) out.push([ddm(w.end) + (isPartial(w) ? ' (so far)' : ''), ...parts.map(p => { const v = sum(w.open, p.f); return m.fmt(v) + ' (' + Math.round(share(v, t)) + '%)'; }), m.fmt(t)]);
     });
     if (direct) {   // name the parts beside the week you picked
       let acc = 0, last = Infinity; const lab = [], t = tot(chosen);
@@ -3581,53 +3738,59 @@ function chartWeeks(host, m, range, out){
     return { keys: parts.map(p => `<span><i class="k-sw" style="background:var(${p.c})"></i>${esc(p.name)}</span>`).join('') + '<span class="push">Each week adds up to 100%. Paler: the other weeks</span>', head: ['Week ending', ...parts.map(p => p.name), 'In all'] };
   }
 
-  const vals = ws.map(w => m.f(w.open)), have = vals.filter(v => v != null); if (!have.length) return empty(host, box);
-  const uOf = w => { const uW = usualWeeks(weeks.indexOf(w), m.f); return uW.length >= 3 ? avg(uW.map(x => m.f(x.open))) : null; };
-  const u = uOf(chosen), rat = m.kind === 'ratio';
-  let min = 0, max = niceMax(Math.max(...have, u || 0) * 1.08), step = niceStep(max, 4);
+  const vals = ws.map(w => wkVal(m, w)), have = vals.filter(v => v != null); if (!have.length) return empty(host, box);
+  const sumK = m.kind === 'sum', rat = !sumK;
+  const ub = baseOf(m, wi, K7), u = ub.v, hd = heading(m, wi);   // the line: a whole week of what it's compared with
+  const est = hd && hd.est != null ? hd.est : null;
+  let min = 0, max = niceMax(Math.max(...have, u || 0, est || 0) * 1.08), step = niceStep(max, 4);
   if (rat) { const [lo, hi] = spanFix(Math.min(...have, u ?? Infinity), Math.max(...have, u ?? -Infinity), m); step = niceStep((hi - lo) || 1, 4); min = Math.floor(lo / step) * step; max = Math.ceil(hi / step) * step; if (max === min) max += step; }
   const y = v => Tp + ph - (v - min) / (max - min) * ph;
   for (let t = min; t <= max + 1e-9; t += step) { el('line', {x1: L, x2: L + pw, y1: Math.round(y(t)) + .5, y2: Math.round(y(t)) + .5, class: t === min && !rat ? 'tr-base' : 'ax-g'}, svg); txt(svg, L - 10, y(t) + 4, m.tick(+t.toFixed(2)), 'ax-t', 'end'); }
-  const bw = Math.min(24, slot * .5);
+  const bw = Math.min(24, slot * .5), colName = AVGS[cmpSel] ? 'Its usual week' : cmpSel === 'prev' ? 'Its week before' : cmpSel === 'year' ? 'Same week last year' : cmpShort();
   if (rat) el('path', {d: vals.map((v, i) => v == null ? '' : (i && vals[i - 1] != null ? 'L' : 'M') + cx(i).toFixed(1) + ',' + y(v).toFixed(1)).join(''), class: 'r-line'}, svg);
   ws.forEach((w, i) => {
     const hl = hlRect(i); svg.insertBefore(hl, svg.firstChild);
-    const on = w === chosen, v = vals[i], uu = uOf(w);
+    const on = w === chosen, v = vals[i], idx = weeks.indexOf(w), bb = baseOf(m, idx), uu = bb.v, part = isPartial(w);
+    const h = part && sumK ? heading(m, idx) : null;
+    if (h && h.est != null) el('path', {d: vbar(cx(i) - bw / 2 + .75, bw - 1.5, y(0), y(h.est), 4), class: 'col-est'}, svg);
     if (v != null) {
       if (rat) el('circle', {cx: cx(i), cy: y(v), r: on ? 6 : 4, class: 'r-dot' + (on ? '' : ' off')}, svg);
       else el('path', {d: vbar(cx(i) - bw / 2, bw, y(0), y(v), 4), class: 'col' + (on ? ' on' : '')}, svg);
-      if (on) txt(svg, cx(i), y(v) - (rat ? 12 : 8), m.fmt(v), 'cap-t', 'middle');
-      out.push([ddm(w.end) + (isPartial(w) ? ' (so far)' : ''), m.fmt(v), uu != null ? m.fmt(uu) : '–', uu != null ? (m.pts ? signed(v - uu, a => a.toFixed(1)) + ' points' : signed(Math.round(pct(v, uu)), a => a + '%')) : '–']);
+      if (on) txt(svg, cx(i), Math.min(y(v), h && h.est != null ? y(h.est) : Infinity) - (rat ? 12 : 8), m.fmt(v) + (part ? ' so far' : ''), 'cap-t', 'middle');
+      out.push([ddm(w.end) + (part ? ' (so far)' : ''), m.fmt(v), uu != null ? m.fmt(uu) : '–', uu != null ? (m.pts ? signed(v - uu, a => a.toFixed(1)) + ' points' : signed(Math.round(pct(v, uu)), a => a + '%')) : '–']);
     }
-    pick(w, i, hl, [[m.name, v == null ? 'No figures' : m.fmt(v)], ...(uu != null ? [['Its usual week', m.fmt(uu)]] : [])]);
+    pick(w, i, hl, [[m.name + (part ? ' so far' : ''), v == null ? 'No figures' : m.fmt(v)], ...(h && h.est != null ? [['Heading for about', about(m, h.est)]] : []), ...(uu != null ? [[cap(cmpName(bb.ks, bb.n)), m.fmt(uu)]] : [])]);
   });
-  if (u != null) { el('line', {x1: L, x2: L + pw + 8, y1: y(u), y2: y(u), class: 'ref'}, svg); txt(svg, L + pw + 14, y(u) - 3, 'Usual week', 'ref-t'); txt(svg, L + pw + 14, y(u) + 13, m.fmt(u), 'ref-t'); }
-  else txt(svg, L + pw + 14, Tp + 10, 'Usual after 3 weeks', 'ref-t');
+  const tag = cmpShort();
+  if (u != null) { el('line', {x1: L, x2: L + pw + 8, y1: y(u), y2: y(u), class: 'ref'}, svg); txt(svg, L + pw + 14, y(u) - 3, tag, 'ref-t'); txt(svg, L + pw + 14, y(u) + 13, m.fmt(u), 'ref-t'); }
+  else txt(svg, L + pw + 14, Tp + 10, AVGS[cmpSel] ? 'No usual yet' : 'Nothing to compare', 'ref-t');
   xLabels();
-  return { keys: (rat ? '<span><i class="k-dot"></i>The week you picked</span><span><i class="k-ring blue"></i>Other weeks</span>' : '<span><i class="k-sw" style="background:var(--c1)"></i>The week you picked</span><span><i class="k-sw" style="background:var(--c-before)"></i>Other weeks</span>') + '<span><i class="k-line"></i>Usual week (average of the 8 before the one you picked)</span><span class="push">Click a week to look at it</span>', head: ['Week ending', m.name, 'Its usual week', 'Against usual'] };
+  return { keys: (rat ? '<span><i class="k-dot"></i>The week you picked</span><span><i class="k-ring blue"></i>Other weeks</span>' : '<span><i class="k-sw" style="background:var(--c1)"></i>The week you picked</span><span><i class="k-sw" style="background:var(--c-before)"></i>Other weeks</span>')
+    + (est != null ? '<span><i class="k-ghost"></i>Where this week is heading</span>' : '')
+    + `<span><i class="k-line"></i>${esc(AVGS[cmpSel] ? 'A usual week (average of ' + AVGS[cmpSel][1] + ' before the one you picked)' : cap(cmpName(K7, 1)))}</span><span class="push">Click a week to look at it</span>`, head: ['Week ending', m.name, colName, 'Difference'] };
 }
 
 /* ---------- one sentence that answers the topic ---------- */
 function answer(m){
-  const wk = weeks[wi], prevW = wi > 0 ? weeks[wi - 1] : null;
+  const wk = weeks[wi], ks = daysOf(wk), o = onDays(wk, ks), say = wkSay(wi), Say = cap(say);
+  const noFig = isPartial(wk) ? 'Nothing in yet this week.' : 'No figures ' + say + '.';
   if (m.kind === 'over') {
-    const ns = withOver(wk.open); if (!ns.length) return 'No cash-ups this week.';
+    const ns = withOver(o); if (!ns.length) return 'No cash-ups ' + say + '.';
     const outs = ns.filter(n => Math.abs(n.over) > 5);
-    return `Cash was within £5 on <b>${within(ns)} of ${ns.length}</b> nights` + (outs.length ? '; ' + outs.map(n => `${DAYS[n.weekday]} was <b>${overWords(n.over)}</b>`).join(', ') + '.' : '.') + ' Net for the week: ' + signed(sum(ns, n => n.over), moneyP) + '.';
+    return `${Say}, cash was within £5 on <b>${within(ns)} of ${ns.length}</b> nights` + (outs.length ? '; ' + outs.map(n => `${DAYS[n.weekday]} was <b>${overWords(n.over)}</b>`).join(', ') + '.' : '.') + ' Net: ' + signed(sum(ns, n => n.over), moneyP) + '.';
   }
   if (m.kind === 'split') {
-    const parts = m.parts(), tot = sum(parts, p => sum(wk.open, p.f)); if (!tot) return 'No figures this week yet.';
-    const ps = parts.map(p => ({ p, v: sum(wk.open, p.f) })).sort((a, b) => b.v - a.v);
-    const uW = weeks.slice(0, wi).filter(w => sum(parts, p => sum(w.open, p.f)) > 0).slice(-8);
-    const usual = uW.length >= 3 ? ` A usual week: ${esc(ps[0].p.name.toLowerCase())} ${Math.round(avg(uW.map(w => share(sum(w.open, ps[0].p.f), sum(parts, p => sum(w.open, p.f))))))}%.` : '';
-    return `This week: ${ps.slice(0, 3).map(q => `${esc(q.p.name)} <b>${Math.round(share(q.v, tot))}%</b>`).join(', ')} of ${m.fmt(tot)}${m.count ? ' vouchers' : ''}.${usual}`;
+    const parts = m.parts(), wt = w => sum(parts, p => sum(onDays(w, ks), p.f)), tot = wt(wk); if (!tot) return noFig;
+    const ps = parts.map(p => ({ p, v: sum(o, p.f) })).sort((a, b) => b.v - a.v);
+    const uW = cmpWeeks(wi, w => wt(w) > 0);
+    const usual = uW.length ? ` ${esc(cap(cmpName(ks, uW.length)))}: ${esc(ps[0].p.name.toLowerCase())} ${Math.round(avg(uW.map(w => share(sum(onDays(w, ks), ps[0].p.f), wt(w)))))}%.` : '';
+    return `${Say}: ${ps.slice(0, 3).map(q => `${esc(q.p.name)} <b>${Math.round(share(q.v, tot))}%</b>`).join(', ')} of ${m.fmt(tot)}${m.count ? ' vouchers' : ''}.${usual}`;
   }
-  const v = m.f(wk.open); if (v == null) return 'No figures this week yet.';
-  const uW = usualWeeks(wi, m.f), base = cmp === 'last' ? (prevW ? m.f(prevW.open) : null) : uW.length >= 3 ? avg(uW.map(w => m.f(w.open))) : null;
-  const baseName = cmp === 'last' ? 'last week' : 'a usual week';
-  if (base == null) return `${m.name} this week: <b>${m.fmt(v)}</b>.` + (prevW && m.f(prevW.open) != null ? ' Last week: ' + m.fmt(m.f(prevW.open)) + '.' : '');
-  const d = v - base, flat = m.pts ? Math.abs(d) < 0.5 : Math.abs(pct(v, base)) < 2;
-  return `${m.name} this week: <b>${m.fmt(v)}</b>, ` + (flat ? `about the same as ${baseName} (${m.fmt(base)}).` : `${m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(pct(v, base))) + '%'} ${d > 0 ? 'higher' : 'lower'} than ${baseName} (${m.fmt(base)}).`);
+  const v = m.f(o); if (v == null) return noFig;
+  const b = baseOf(m, wi, ks), h = heading(m, wi), head = h && h.est != null ? ` Heading for about <b>${about(m, h.est)}</b>.` : '';
+  if (b.v == null) return `${esc(m.name)}, ${say}: <b>${m.fmt(v)}</b>. ${esc(cmpNone(wi))}.` + head;
+  const name = esc(cmpName(ks, b.n)), d = v - b.v, flat = m.pts ? Math.abs(d) < 0.5 : Math.abs(pct(v, b.v)) < 2;
+  return `${esc(m.name)}, ${say}: <b>${m.fmt(v)}</b>, ` + (flat ? `about the same as ${name} (${m.fmt(b.v)}).` : `${m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(pct(v, b.v))) + '%'} ${d > 0 ? 'higher' : 'lower'} than ${name} (${m.fmt(b.v)}).`) + head;
 }
 
 /* ---------- look closer ---------- */
@@ -3642,7 +3805,7 @@ function renderTopic(){
   const nav = $('trTopicNav'); nav.replaceChildren();
   for (const t of TOPICS) {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-current', String(t.id === topic)); b.textContent = t.name;
-    const sm = document.createElement('small'); sm.textContent = M[tset[t.id].m].name + ' · ' + (tset[t.id].view === 'night' ? 'this week' : 'week by week'); b.appendChild(sm);
+    const sm = document.createElement('small'); sm.textContent = M[tset[t.id].m].name + ' · ' + (tset[t.id].view === 'night' ? 'night by night' : 'week by week'); b.appendChild(sm);
     b.onclick = () => { topic = t.id; keep(); renderTopic(); };
     nav.appendChild(b);
   }
@@ -3652,7 +3815,7 @@ function renderTopic(){
   const ctl = $('trTCtl'); ctl.replaceChildren();
   const set = (k, v) => { st[k] = v; keep(); renderTopic(); };
   if (t.ms.length > 1) ctl.appendChild(seg('Show', t.ms.map(id => [id, M[id].name]), st.m, v => set('m', v)));
-  ctl.appendChild(seg('How', [['night', 'This week'], ['weeks', 'Week by week']], st.view, v => set('view', v)));
+  ctl.appendChild(seg('How', [['night', 'Night by night'], ['weeks', 'Week by week']], st.view, v => set('view', v)));
   if (st.view === 'weeks') ctl.appendChild(seg('Over', [[12, '12 weeks'], [26, '6 months']], st.range, v => set('range', v)));
   const host = $('trTChart'); host.replaceChildren();
   const out = [], r = st.view === 'night' ? chartNights(host, m, weeks[wi], out) : chartWeeks(host, m, st.range, out);
@@ -3663,31 +3826,40 @@ function renderTopic(){
   $('trTNumbers').hidden = !out.length;
 }
 
-
+// "Compared with": an average (4 weeks to 6 months), the week before, the same week last year, or any week with figures
+function renderCmp(){
+  const sel = $('trCmp'), opt = (v, t) => `<option value="${esc(v)}"${v === cmpSel ? ' selected' : ''}>${esc(t)}</option>`;
+  const yr = yearIdx(wi), hasYr = yr >= 0 && weeks[yr].open.length;
+  sel.innerHTML = '<optgroup label="An average">' + Object.entries(AVGS).map(([k, [, name]]) => opt(k, 'A usual week (' + name.replace(/^the /, '') + ')')).join('') + '</optgroup>'
+    + '<optgroup label="One week">' + opt('prev', 'The week before') + opt('year', 'The same week last year' + (hasYr ? '' : ' (no figures)')) + '</optgroup>'
+    + '<optgroup label="A week you pick">' + weeks.map((w, i) => ({ w, i })).filter(q => q.w.open.length).reverse().map(q => opt('w:' + q.w.end, 'Week ending ' + ddm(q.w.end) + (isPartial(q.w) ? ' (so far)' : ''))).join('') + '</optgroup>';
+}
 function renderHead(){
-  const wk = weeks[wi];
-  $('trWkName').textContent = 'Week ending ' + ddm(wk.end);
-  $('trWkDates').textContent = 'Mon ' + dm(wk.nights[0].night) + ' – Sun ' + dm(wk.end) + (isPartial(wk) ? ' · this week so far' : wi === weeks.findLastIndex(w => !isPartial(w)) ? ' · last week' : '');
+  const wk = weeks[wi], h = wkHead(wi);
+  $('trWkName').textContent = h;
+  $('trWkDates').textContent = 'Mon ' + dm(wk.nights[0].night) + ' – Sun ' + dm(wk.end);
   $('trPrev').disabled = wi === 0; $('trNext').disabled = wi === lastDone;
   $('trDemo').checked = demo; $('trDemoNote').hidden = !demo;
+  renderCmp();
 }
 function renderAll(){
   if (!weeks.length) { $('trBody').hidden = true; $('trNone').hidden = false; $('trDemo').checked = demo; $('trDemoNote').hidden = true; return; }
   $('trBody').hidden = false; $('trNone').hidden = true;
-  renderHead(); renderKpis(); renderEachNight(); renderGlance();
+  renderHead(); renderLast(); renderKpis(); renderEachNight(); renderGlance();
   if ($('trDeep').open) renderTopic();
 }
 function render(){ if (!tset) loadPrefs(); build(); renderAll(); }
 
 $('trPrev').onclick = () => { if (wi > 0) { wi--; renderAll(); } };
 $('trNext').onclick = () => { if (wi < lastDone) { wi++; renderAll(); } };
+$('trCmp').addEventListener('change', e => { cmpSel = e.target.value; pref('trCmp', cmpSel); renderAll(); });
 $('trDemo').addEventListener('change', () => { pref('trDemo', $('trDemo').checked ? '1' : '0'); wi = -1; render(); });
 $('trDeep').addEventListener('toggle', () => { if ($('trDeep').open && weeks.length) renderTopic(); else untip(); });
 $('trBody').addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (b) look(b.dataset.look); });
 $('trGlance').addEventListener('mousemove', e => { const c = e.target.closest('.dn-seg'), g = e.target.closest('.g-donut');
   document.querySelectorAll('#trGlance .g-donut.hov').forEach(x => { if (x !== g || !c) x.classList.remove('hov'); });
   document.querySelectorAll('#trGlance .dn-seg.on').forEach(x => { if (x !== c) x.classList.remove('on'); });
-  if (!c) return untip(); g.classList.add('hov'); c.classList.add('on'); tip(e, c.dataset.n, [['This week', c.dataset.v], ['Share', c.dataset.p]]); });
+  if (!c) return untip(); g.classList.add('hov'); c.classList.add('on'); tip(e, c.dataset.n, [[weeks.length ? wkHead(wi) : 'This week', c.dataset.v], ['Share', c.dataset.p]]); });
 $('trGlance').addEventListener('mouseleave', () => { untip(); document.querySelectorAll('#trGlance .hov, #trGlance .dn-seg.on').forEach(x => x.classList.remove('hov', 'on')); });
 let rt = 0;
 addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (tabOn === 'trends' && weeks.length) { renderEachNight(); if ($('trDeep').open) renderTopic(); } }, 150); });
