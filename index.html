@@ -2468,16 +2468,16 @@ function cuFromClaude(read){
   } else if (reading) {
     const d = reading;
     const disc = cents((d.discounts || []).reduce((s, x) => s + Math.abs(x.amount || 0), 0));
-    // The top: Food + Drinks + Misc = NET SALES, and Food × 1.2 + Drinks × 1.2 + Misc − discounts = TOTAL (to £1).
+    // The top: Food + Drinks + Misc − discounts ÷ 1.2 = NET SALES, and Food × 1.2 + Drinks × 1.2 + Misc − discounts = TOTAL (to £1).
     if (ok(d.food) || ok(d.drinks)) {
       // TOTAL uses all four lines, so when it adds up they're right; NET SALES is only the check when there's no TOTAL.
-      const net = cents(d.food + d.drinks + (d.misc || 0)), gross = cents(d.food * 1.2 + d.drinks * 1.2 + (d.misc || 0) - disc);
+      const net = cents(d.food + d.drinks + (d.misc || 0) - disc / 1.2), gross = cents(d.food * 1.2 + d.drinks * 1.2 + (d.misc || 0) - disc);
       const totOk = ok(d.food) && ok(d.drinks) && ok(d.total) ? near(gross, d.total, 1) : null;
-      const netOk = ok(d.food) && ok(d.drinks) && ok(d.netSales) ? near(net, d.netSales) : null;
+      const netOk = ok(d.food) && ok(d.drinks) && ok(d.netSales) ? near(net, d.netSales, 0.05) : null;
       const doubt = totOk === false || (totOk == null && netOk !== true);
       if (totOk === false) out.problems.push(`Food, Drinks and Misc don't add up to the TOTAL: with VAT and less discounts they make ${moneyP(gross)}, but the TOTAL was read as ${moneyP(d.total)}. Check the ones marked “check” against the paper.`);
-      else if (doubt) out.problems.push(netOk === false ? `Food, Drinks and Misc make ${moneyP(net)}, but NET SALES was read as ${moneyP(d.netSales)}. Check the ones marked “check” against the paper.` : "Food and Drinks couldn't be checked against the TOTAL. Check them against the paper.");
-      else if (netOk === false) out.info.push(`NET SALES was read as ${moneyP(d.netSales)} (Food, Drinks and Misc make ${moneyP(net)}), but the TOTAL adds up, so Food, Drinks, Misc and Discounts are right.`);
+      else if (doubt) out.problems.push(netOk === false ? `Food, Drinks and Misc less discounts make ${moneyP(net)}, but NET SALES was read as ${moneyP(d.netSales)}. Check the ones marked “check” against the paper.` : "Food and Drinks couldn't be checked against the TOTAL. Check them against the paper.");
+      else if (netOk === false) out.info.push(`NET SALES was read as ${moneyP(d.netSales)} (Food, Drinks and Misc less discounts make ${moneyP(net)}), but the TOTAL adds up, so Food, Drinks, Misc and Discounts are right.`);
       put('foodNet', 'Food', d.food, doubt); put('drinksNet', 'Drinks', d.drinks, doubt); put('charity', 'Misc', d.misc, doubt);
       if ((d.discounts || []).length) put('discount', 'Discounts', disc, doubt);
     }
@@ -2498,14 +2498,30 @@ function cuFromClaude(read){
       }
       if (tipOk === false) out.problems.push(`SUB-TOTAL ${moneyP(d.subTotal)} less TIPS DUE ${moneyP(Math.abs(d.tipsDue))} is ${moneyP(cents(d.subTotal - Math.abs(d.tipsDue)))}, but the TOTAL was read as ${moneyP(d.total)}. Check those three on the paper.`);
       if (sumOk == null && tipOk == null) out.problems.push("The payments couldn't be checked against the SUB-TOTAL. Check them against the paper.");
+      // The usual mistake is one digit read wrong (6 for 8, 0 for 9). Find the lines where changing one digit makes the sums work,
+      // and point at those instead of every line.
+      const oneDigit = (a, b) => { const x = Math.abs(a).toFixed(2), y = Math.abs(b).toFixed(2); return x.length === y.length && [...x].filter((c, i) => c !== y[i]).length === 1; };
+      const nm = p => String(p.name || '').replace(/^[\dOo]+\s+/, '').trim();
+      const sus = [];   // [field, name, read as, what the sums need]
+      const subFromTips = ok(d.tipsDue) && ok(d.total) ? cents(d.total + Math.abs(d.tipsDue)) : null;
+      if (sumOk === false && tipOk === false && subFromTips != null && near(sum, subFromTips)) sus.push([null, 'SUB-TOTAL', d.subTotal, sum]);
+      else {
+        if (tipOk === false) { const want = cents(d.subTotal - d.total); if (want > 0 && oneDigit(d.tipsDue, want)) sus.push(['pdqTips', 'TIPS DUE', d.tipsDue, want]); }
+        if (sumOk === false) pays.forEach(p => { const want = cents(signed(p) + d.subTotal - sum); if (want !== 0 && Math.sign(want) === Math.sign(signed(p) || 1) && oneDigit(p.amount, want)) sus.push([fieldOf(p) || null, nm(p), p.amount, Math.abs(want)]); });
+      }
+      if (sus.length) out.problems.push((sus.length === 1 ? 'Probably one digit read wrong: ' : 'Probably one digit read wrong in one of these: ')
+        + sus.map(([, n, was, want]) => `${n} was read as ${moneyP(Math.abs(was))}, the sums need ${moneyP(want)}`).join('; ')
+        + (sus[0][0] === null && sus.length === 1 ? '. SUB-TOTAL has no box, so the boxes are fine.' : '. Check on the paper and type the right number in its box.'));
+      const susF = new Set(sus.map(x => x[0]));
+      const doubtOf = f => payDoubt && (!sus.length || susF.has(f));
       pays.forEach(p => {
         const name = String(p.name || '').replace(/^[\dOo]+\s+/, '').trim(), f = (RD_TENDER.find(([, re]) => re.test(name)) || [])[0];
         if (!f) return out.unknown.push({ label: name || '?', v: p.amount });
-        put(f, name, p.amount, payDoubt);
+        put(f, name, p.amount, doubtOf(f));
       });
-    }
+      put('pdqTips', 'TIPS DUE', d.tipsDue, doubtOf('pdqTips'));
+    } else put('pdqTips', 'TIPS DUE', d.tipsDue, payDoubt);
     put('tillTotal', 'TOTAL', d.total, payDoubt && out.found.some(x => x.doubt && x.field === 'foodNet'));
-    put('pdqTips', 'TIPS DUE', d.tipsDue, payDoubt);
   }
   if (!reading && !slips.length) out.problems.push("A photo wasn't a reading or a card slip. Take it again, closer.");
   else if (!out.found.length && !out.unknown.length && !out.problems.length) out.problems.push("Couldn't read any numbers in this photo. Take it again, closer and flat.");

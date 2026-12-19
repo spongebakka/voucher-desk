@@ -69,7 +69,8 @@ export const PROMPT = `This is a photo taken at a restaurant's end-of-day cash-u
 - total: the first TOTAL.
 - payments: every line between that TOTAL and SUB-TOTAL, in printed order (Visa, Mastercard, Amex, Spoonity Gift Card, Offline Card, PAID OUT #1, PAID OUT #2, Staff Produce Paid In, GIFT CERTIFICATE, Cash, or others). Give the name as printed, without the count in front of it. A minus printed before or after the amount ("144.00-") means the amount is negative.
 - subTotal: SUB-TOTAL. tipsDue: TIPS DUE, as a positive number.
-Ignore NET DEPOSIT, CUSTOMERS, counts, and anything after the second TOTAL. If there are two different till readings, read the one printed latest.
+Ignore NET DEPOSIT, CUSTOMERS, counts, and anything after the second TOTAL.
+Till print makes some digits look alike (6 and 8, 0 and 9, 3 and 8, 1 and 7, 5 and 6). Before you answer, check the reading's own sums: the payments (with their minus signs) add up to SUB-TOTAL, and SUB-TOTAL less TIPS DUE is the TOTAL. If they don't, look again at each digit of those lines. Still give each number as printed: never change one just to make a sum work. If there are two different till readings, read the one printed latest.
 
 "slips": one entry for each card machine (PayFacto) slip in the photo, in any order; [] if there are none.
 - tid: the terminal number printed after "TID", digits only (e.g. "37173612"). null if it can't be read.
@@ -188,7 +189,7 @@ export function retake(r){
     const signed = p => { const n = String(p.name || ''); return /gift\s*cert|staff\s*produce/i.test(n) ? -Math.abs(p.amount) : /^\W*cash\b/i.test(n) || !/visa|master|amex|american|spoonity|gift\s*card|ffline|paid\s*out/i.test(n) ? p.amount : Math.abs(p.amount); };
     const bad = (pays.length && d.subTotal != null && !near(pays.reduce((s, p) => s + signed(p), 0), d.subTotal))
       || (d.subTotal != null && d.tipsDue != null && d.total != null && !near(d.subTotal - Math.abs(d.tipsDue), d.total))
-      || (d.food != null && d.drinks != null && d.total == null && d.netSales != null && !near(d.food + d.drinks + (d.misc || 0), d.netSales))   // TOTAL is the better check
+      || (d.food != null && d.drinks != null && d.total == null && d.netSales != null && !near(d.food + d.drinks + (d.misc || 0) - disc / 1.2, d.netSales, 0.05))   // TOTAL is the better check
       || (d.food != null && d.drinks != null && d.total != null && !near(d.food * 1.2 + d.drinks * 1.2 + (d.misc || 0) - disc, d.total, 1));
     if (bad) return "Some numbers on the reading don't add up. Take it again. " + hold;
   }
