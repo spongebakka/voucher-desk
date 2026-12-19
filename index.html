@@ -435,6 +435,22 @@ a.code-chip .ic{width:12px;height:12px}
 .pace-bar{height:6px;border-radius:3px;background:var(--surface-2);margin:8px 0 6px;overflow:hidden}
 .pace-bar i{display:block;height:100%;border-radius:3px;background:var(--c1)}
 .tr-pace .kpi-sub{white-space:normal}
+/* a small bar against what it's compared with: the bar is this, the black line is the comparison */
+.mb{position:relative;height:8px;border-radius:4px;background:var(--surface-2);margin:10px 0 8px}
+.mb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c1)}
+.mb b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+.mb.empty{opacity:.6}
+.mb.pace i{border-radius:4px 0 0 4px}
+.mb.pace u{position:absolute;top:0;bottom:0;border:1.5px dashed var(--ink-3);border-left:0;border-radius:0 4px 4px 0;box-sizing:border-box}
+.mb.over{background:none}
+.mb.over::before{content:"";position:absolute;left:0;right:0;top:3.5px;height:1px;background:var(--line-2)}
+.mb.over s{position:absolute;top:0;bottom:0;background:var(--band-2);border-radius:2px}
+.mb.over u{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink-3)}
+.mb.over em{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--c1);border:2px solid var(--surface);box-sizing:content-box}
+.mb.over em.out{background:var(--c-neg)}
+.mb-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-2)}
+.mb-key span{display:inline-flex;align-items:center;gap:7px}
+#trKpis .mb{margin:8px 0 6px}
 .b-ghost,.col-est{fill:none;stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:4 3}
 .k-ghost{width:12px;height:12px;border-radius:3px;border:1.5px dashed var(--ink-3)}
 @media (max-width:860px){.tr-last-body{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-last-body > div{border-left:0 !important;border-top:1px solid var(--line)}#trCmp{width:100%}.tr-pace{grid-template-columns:minmax(0,1fr)}.tr-pace > div + div{border-left:0;border-top:1px solid var(--line)}}
@@ -1046,16 +1062,16 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
     <div id="trNone" class="panel" hidden><div class="empty"><strong>Nothing to show yet</strong><p>Trends fills in from the cash-ups saved on this laptop, and the itison and gift vouchers logged here.</p></div></div>
     <div id="trBody">
       <div class="panel tr-last" id="trLast" hidden>
-        <div class="panel-head"><div class="hgroup"><h2 id="trLastName">Last night</h2><span class="sub" id="trLastSub"></span></div></div>
+        <div class="panel-head"><div class="hgroup"><h2 id="trLastName">Last night</h2><span class="sub" id="trLastSub"></span></div><div class="mb-key" id="trLastKey"></div></div>
         <div class="tr-last-body" id="trLastBody"></div>
       </div>
-      <div class="kpis" id="trKpis"></div>
       <div class="panel">
         <div class="panel-head"><div class="hgroup"><h2>Takings each night</h2><span class="sub" id="trEnSub"></span></div><button class="btn sm" type="button" data-look="takings">Look closer</button></div>
         <div class="tr-pace" id="trPace" hidden></div>
         <div id="trEnChart"></div>
         <div class="keyrow" id="trEnKey"></div>
       </div>
+      <div class="kpis" id="trKpis"></div>
       <div class="tr-glance" id="trGlance"></div>
       <details class="panel cu-all-wrap tr-deep" id="trDeep">
         <summary class="panel-head"><div class="hgroup"><h2>Dig deeper</h2><span class="sub">Every number, night by night or week by week</span></div></summary>
@@ -1567,9 +1583,10 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <p>Click <span class="ui blue">Trends</span> at the top to see how we're doing.</p>
           <ol class="g-steps">
             <li><div><b>Last night</b> at the top shows the last cash-up: takings, covers, spend a head, tips and the cash.</div></li>
-            <li><div>Below it is <b>This week so far</b>.<small>It compares the same days. On a Thursday, Mon–Thu against a usual Mon–Thu.</small></div></li>
-            <li><div><b>Heading for about</b> guesses the week's takings.<small>So far, plus the rest of the week as it usually goes.</small></div></li>
-            <li><div><b>Takings each night</b> has a bar for each night. Dotted outlines are nights still to come.</div></li>
+            <li><div>Each number has a small bar. The black line on it is what we're comparing with.<small>Bar past the line: better than usual.</small></div></li>
+            <li><div>Next, <b>Takings each night</b> for this week so far. It has a bar for each night. Dotted outlines are nights still to come.</div></li>
+            <li><div>On top of it, <b>Heading for about</b> guesses the week's takings.<small>So far, plus the rest of the week as it usually goes.</small></div></li>
+            <li><div>The four boxes under it add up the week so far.<small>It compares the same days. On a Thursday, Mon–Thu against a usual Mon–Thu.</small></div></li>
             <li><div>Press the left arrow for <b>Last week</b>. Press again for the weeks before.</div></li>
             <li><div>Change what it compares with in <b>Compared with</b> at the top.<small>A usual week (4 weeks to 6 months), the week before, the same week last year, or any week you pick.</small></div></li>
             <li><div>Press <span class="ui">Look closer</span> on any box to see more.</div></li>
@@ -3426,6 +3443,18 @@ function vsWords(v, base, m, name){
   const words = flat ? 'About the same as ' + name : (m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(p)) + '%') + (d > 0 ? ' more than ' : ' less than ') + name;
   return arrowHTML(flat ? 'flat' : d > 0 ? 'up' : 'down') + '<span>' + esc(words) + '</span>';
 }
+// small bars (`.mb`): the blue bar is this, the black line what it's compared with, on a scale from 0
+const pc = (a, b) => (b ? Math.max(0, Math.min(100, a / b * 100)) : 0).toFixed(1) + '%';
+function miniBar(v, base){
+  if (v == null) return '<div class="mb empty"></div>';
+  const max = Math.max(v, base || 0) * 1.15 || 1;
+  return `<div class="mb"><i style="width:${pc(v, max)}"></i>${base != null ? `<b style="left:${pc(base, max)}"></b>` : ''}</div>`;
+}
+// overs and unders: a dot on a line, the grey band is within £5 either way
+function miniOver(o){
+  const L = Math.max(25, Math.ceil(Math.abs(o) / 5) * 5), x = v => (50 + v / L * 50).toFixed(1) + '%';
+  return `<div class="mb over"><s style="left:${x(-5)};width:${(500 / L).toFixed(1)}%"></s><u></u><em class="${Math.abs(o) > 5 ? 'out' : ''}" style="left:${x(o)}"></em></div>`;
+}
 function vsWeek(m){
   const wk = weeks[wi], ks = daysOf(wk), v = m.f(onDays(wk, ks));
   if (v == null) return { v, html: isPartial(wk) ? 'Nothing in yet this week' : 'No figures this week' };
@@ -3436,7 +3465,7 @@ function vsWeek(m){
 function renderKpis(){
   const so = isPartial(weeks[wi]) ? ' so far' : '', card = (label, m) => {
     const r = vsWeek(m);
-    return `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-val num${r.v == null ? ' mute' : ''}">${r.v == null ? '–' : m.fmt(r.v)}</div><div class="kpi-sub"${r.title ? ` title="${esc(r.title)}"` : ''}>${r.html}</div></div>`;
+    return `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-val num${r.v == null ? ' mute' : ''}">${r.v == null ? '–' : m.fmt(r.v)}</div>${miniBar(r.v, r.base)}<div class="kpi-sub"${r.title ? ` title="${esc(r.title)}"` : ''}>${r.html}</div></div>`;
   };
   $('trKpis').innerHTML = card('Gross takings' + so, M.gross) + card('Covers' + so, M.covers) + card('Spend a head' + so, M.spend) + card('Tips' + so, M.tips);
 }
@@ -3448,14 +3477,15 @@ function renderLast(){
   $('trLastName').textContent = n.night === t ? 'Tonight' : n.night === addD(t, -1) ? 'Last night' : 'Latest cash-up';
   const bg = baseNight(i, k, x => x.empty ? null : x.gross);
   $('trLastSub').textContent = ddm(n.night) + (bg.v != null ? ', against ' + nightName(bg) : '');
+  $('trLastKey').innerHTML = bg.v != null ? `<span><i class="k-sw" style="background:var(--c1)"></i>${esc($('trLastName').textContent)}</span><span><i class="k-tick"></i>${esc(cap(nightName(bg)))}</span>` : '';
   const cell = (label, m, extra) => {
     const f = x => x.empty ? null : m.f([x]), v = f(n), b = baseNight(i, k, f);
     const sub = v == null ? 'Not typed' : b.v == null ? '' : vsWords(v, b.v, m, nightName(b));
-    return `<div><div class="kpi-label">${label}</div><div class="ls-val${v == null ? ' mute' : ''}">${v == null ? '–' : m.fmt(v)}</div><div class="kpi-sub"${b.v != null && v != null ? ` title="${esc(cap(nightShort(b)) + ': ' + m.fmt(b.v))}"` : ''}>${sub}</div>${extra || ''}</div>`;
+    return `<div><div class="kpi-label">${label}</div><div class="ls-val${v == null ? ' mute' : ''}">${v == null ? '–' : m.fmt(v)}</div>${miniBar(v, b.v)}<div class="kpi-sub"${b.v != null && v != null ? ` title="${esc(cap(nightShort(b)) + ': ' + m.fmt(b.v))}"` : ''}>${sub}</div>${extra || ''}</div>`;
   };
   const lunch = n.lunch != null ? `<div class="kpi-sub">Lunch ${m0(n.lunch)} · evening ${m0(n.evening)}</div>` : '';
-  const cash = n.over == null ? '<div><div class="kpi-label">Cash</div><div class="ls-val mute">–</div><div class="kpi-sub">Not typed</div></div>'
-    : `<div><div class="kpi-label">Cash</div><div class="ls-val ${overCls(n.over)}">${esc(overWords(n.over))}</div><div class="kpi-sub">${Math.abs(n.over) <= 5 ? 'Within £5' : Math.abs(n.over) <= 20 ? 'Out by more than £5' : 'Out by more than £20'}</div></div>`;
+  const cash = n.over == null ? '<div><div class="kpi-label">Cash</div><div class="ls-val mute">–</div><div class="mb empty"></div><div class="kpi-sub">Not typed</div></div>'
+    : `<div><div class="kpi-label">Cash</div><div class="ls-val ${overCls(n.over)}">${esc(overWords(n.over))}</div>${miniOver(n.over)}<div class="kpi-sub">${Math.abs(n.over) <= 5 ? 'Within £5' : Math.abs(n.over) <= 20 ? 'Out by more than £5' : 'Out by more than £20'}</div></div>`;
   $('trLastBody').innerHTML = cell('Gross takings', M.gross, lunch) + cell('Covers', M.covers) + cell('Spend a head', M.spend) + cell('Tips', M.tips) + cash;
 }
 // a week still going: where it's heading, and how much of a week is usually in by now
@@ -3464,7 +3494,7 @@ function renderPace(){
   if (!h || h.est == null) { box.hidden = true; return; }
   const nm = cmpName(h.left, h.n), whole = cmpName(K7, h.n), lastDay = WKN[h.done[h.done.length - 1]];
   box.hidden = false;
-  box.innerHTML = `<div><div class="kpi-label">Heading for about</div><div class="ls-val">${about(M.gross, h.est)}</div><div class="kpi-sub">${m0(h.so)} so far, plus ${esc(nm)} (${m0(h.rest)}). ${esc(cap(whole))}: ${m0(h.whole)}.</div></div>`
+  box.innerHTML = `<div><div class="kpi-label">Heading for about</div><div class="ls-val">${about(M.gross, h.est)}</div>${(() => { const mx = Math.max(h.est, h.whole) * 1.08; return `<div class="mb pace" title="${esc('Blue: so far. Dotted: the rest of the week, as it went then. Black line: ' + whole + ', ' + m0(h.whole))}"><i style="width:${pc(h.so, mx)}"></i><u style="left:${pc(h.so, mx)};width:${pc(h.rest, mx)}"></u><b style="left:${pc(h.whole, mx)}"></b></div>`; })()}<div class="kpi-sub">${m0(h.so)} so far (blue), plus ${esc(nm)} (${m0(h.rest)}, dotted). The line: ${esc(whole)}, ${m0(h.whole)}.</div></div>`
     + `<div><div class="kpi-label">How far through the week</div><div class="ls-val">${Math.round(h.inBy)}%</div><div class="pace-bar"><i style="width:${Math.min(100, Math.round(h.inBy))}%"></i></div><div class="kpi-sub">In ${esc(whole)}, ${Math.round(h.inBy)}% of the takings were in by ${lastDay} night.</div></div>`;
 }
 // takings each night: a column per night, the black line is the same night of what it's compared with; nights to come are outlines
