@@ -1,8 +1,11 @@
 {
   "name": "voucher-desk",
   "private": true,
-  "description": "Only for the sync function in netlify/functions. The app itself (index.html) has no dependencies or build step.",
+  "description": "Only for the functions in netlify/functions. The app itself (index.html, photo.html) has no dependencies or build step.",
   "dependencies": {
-    "@netlify/blobs": "10.7.0"
+    "@anthropic-ai/sdk": "1.17.0",
+    "@google/genai": "3.6.1",
+    "@netlify/blobs": "10.7.0",
+    "qrcode": "1.5.4"
   }
 }

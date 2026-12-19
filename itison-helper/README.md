@@ -15,7 +15,7 @@ If something's wrong, the itison tab closes too, and Voucher Desk shows a red wa
 
 Press **Back to details** to fix the code or PIN and try again, or **itison rejected it** to give up.
 
-At the end of the night, **End of shift → Run the check** asks the add-on to fetch each deal's voucher list from itison (the links in Voucher Desk's Settings), using this laptop's itison login. Voucher Desk then flags any voucher that's logged but not redeemed on itison, or redeemed on itison but not logged.
+At cash-up, **Cash-up → Check with itison** asks the add-on to fetch each deal's voucher list from itison (the links in Voucher Desk's Settings), using this laptop's itison login. Voucher Desk then flags any voucher that's logged but not redeemed on itison, or redeemed on itison but not logged.
 
 For every redemption it also ticks **Include expired vouchers?**, so expired vouchers always show up. If one has expired but itison will still redeem it, a big orange banner says so before you press Redeem.
 
