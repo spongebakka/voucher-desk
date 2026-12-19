@@ -1517,7 +1517,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <li><div>Click <span class="ui blue">Cash-up</span> at the top. It's always on tonight. Choose your name.<small>After midnight it's still tonight: a night runs until 5am. Typed it under the wrong night? Open <b>Wrong night?</b> and press <b>Move these numbers there</b>.</small></div></li>
             <li><div><b>1 Photos.</b> Point any phone's camera at the QR code on the left. Tap the link.</div></li>
             <li><div>Lay the 5pm and final readings side by side. Press <span class="ui blue">Take a photo</span>. Then lay the 6 card machine slips side by side and take a second photo. Fill each photo with the paper. Hold the phone straight over it.<small>All 7 in one photo works too, if every number is sharp. On Android the flash comes on by itself. On iPhone, tap ⚡ in the camera and choose <b>On</b>. If the phone says <b>Take this one again</b>, do that.</small></div></li>
-            <li><div>Or do the 5pm reading at 5pm. Open Cash-up on the laptop. Photo the 5pm reading on its own. <b>Card tips at 5pm</b> fills itself in.<small>Only its <b>TIPS DUE</b> is used. Keep Cash-up open on the laptop until it's in. Photos taken earlier? On the phone, press <span class="ui">Upload from the phone's photos</span> and pick them (several at once is fine). Photos on the laptop? Press <span class="ui">Upload photos</span> under the QR code, or drag them onto it.</small></div></li>
+            <li><div>Or do the 5pm reading at 5pm. Open Cash-up on the laptop. Photo the 5pm reading on its own. <b>Card tips at 5pm</b> fills itself in.<small>Its <b>TIPS DUE</b> goes in Card tips at 5pm. The rest is kept, so Trends can show lunch against evening. Keep Cash-up open on the laptop until it's in. Photos taken earlier? On the phone, press <span class="ui">Upload from the phone's photos</span> and pick them (several at once is fine). Photos on the laptop? Press <span class="ui">Upload photos</span> under the QR code, or drag them onto it.</small></div></li>
             <li><div>The numbers show up on the laptop. Lines marked <b>check</b> might be wrong. It says why under each one, sometimes with the number it should be. Look at those on the paper. Then press <span class="ui blue">Fill these in</span>.</div></li>
             <li><div><b>2 Type the rest:</b> the cash tips at 5pm and at close, the cash takings and the covers.<small>Cash takings is <b>WS1 CASH LODGEMENT</b> on the sheet. Covers come from SevenRooms on the iPad. Card tips at close works itself out.</small></div></li>
             <li><div>Took itison vouchers tonight? Under <b>To look at</b>, press <span class="ui blue">Check with itison</span>. Green means all good.<small>It needs the itison helper on this laptop. If it says it can't, ask the manager.</small></div></li>
@@ -2445,6 +2445,7 @@ function cuMerge(r){
     cuRead.found[x.field] = x;
   });
   cuRead.problems.push(...r.problems); cuRead.unknown.push(...r.unknown); cuRead.info.push(...(r.info || []));
+  if (r.am) cuRead.am = r.am;
 }
 
 /* What Claude read from a photo sent from the phone page (photo.html → /api/photo): the numbers as printed, next to their names.
@@ -2499,7 +2500,13 @@ function cuFromClaude(read){
     else {
       put('amCard', 'TIPS DUE at 5pm', d.tipsDue, doubt ? "Doesn't fit the 5pm reading's own sums" : '');
     }
-    out.info.push(`The 5pm reading (printed ${reading.time}): only its TIPS DUE is used, for Card tips at 5pm.`);
+    // The rest of it isn't on the sheet, but is kept with the night's cash-up: lunch against evening in Trends, and a check
+    // that the final reading is ahead of it.
+    const n = v => ok(v) ? cents(v) : null;
+    out.am = { time: d.time || null, food: n(d.food), drinks: n(d.drinks), misc: n(d.misc), disc: (d.discounts || []).length ? cents((d.discounts || []).reduce((a, x) => a + Math.abs(x.amount || 0), 0)) : null,
+      netSales: n(d.netSales), total: n(d.total), subTotal: n(d.subTotal), tipsDue: ok(d.tipsDue) ? cents(Math.abs(d.tipsDue)) : null,
+      payments: pays.map(p => ({ name: String(p.name || ''), amount: cents(signed(p)) })) };
+    out.info.push(`The 5pm reading (printed ${reading.time}): its TIPS DUE goes in Card tips at 5pm. The rest is kept for lunch figures in Trends.`);
   } else if (reading) {
     // The paper always adds up to the penny (this is about reading the photo, never about the cash being out), so when
     // one of its sums doesn't work a number was read wrong. Each number that might be wrong gets its own "check" mark
@@ -2572,6 +2579,7 @@ function cuReadOf(read){
       unsure: (read.unsure || []).filter(u => /^\s*earlier\b/i.test(u)).map(u => u.replace(/^\s*earlier\s+/i, '')) });
     if (hour == null) x.info = x.info.map(t => t.replace(' (printed 17:00)', ''));
     ['found', 'problems', 'unknown', 'info'].forEach(k => r[k].push(...x[k]));
+    if (x.am) r.am = x.am;
   } else if (e) r.info.push('The photo had two late readings: the later one was used.');
   return r;
 }
@@ -2584,7 +2592,7 @@ function cu5pmSave(r){
   if (!x || cuOn !== tonight()) return null;
   const rec = cu.nights[cuOn] = cuRec(cuOn), had = cuNum(rec.f.amCard);
   if (had != null && cents(had - x.v) !== 0) return null;
-  rec.f.amCard = String(x.v); rec.at = Date.now();
+  rec.f.amCard = String(x.v); rec.at = Date.now(); if (r.am) rec.am = { ...r.am, at: rec.at };
   if (x.doubt) { cuDoubt.add('amCard'); cuWhy.amCard = x.why || 'The photo might be wrong here'; }
   cuStore();
   return x;
@@ -2615,6 +2623,7 @@ $('cuPasteOut').addEventListener('click', e => {
   if (cuDoubt.size) $('cuAllWrap').open = true;   // show the lines marked "check"
   cuOpenStep = null;
   r.at = Date.now(); if (!r.by) r.by = $('cuBy').value;
+  if (cuRead.am) r.am = { ...cuRead.am, at: r.at };
   cuRead = null; renderCuPaste(); cuStore(); renderCuSide(); renderCuPast();
   toast(`Filled in ${found.length} ${plural(found.length, 'box', 'boxes')} from the photos. Check them against the paper.`, 'ok');
 });
@@ -2815,6 +2824,8 @@ function cuGapHint(c, gap, slips){
   const line = ['staffProduce','giftSold','paidOut','paidOut2','depositsPaid','depositRedeemed','giftRedeemed','comped','pdqRefund','itRev'].find(k => near(c.v(k) || 0));
   return line ? `That's the same as ${esc(CU_LABEL[line])} (${money(c.v(line))}). Check how it was put through the till.` : '';
 }
+// Takings up to 5pm, worked out like Gross takings (food and drinks with VAT, less discounts), from the 5pm reading.
+const cuLunch = am => am && am.food != null && am.drinks != null ? cents(am.food * 1.2 + am.drinks * 1.2 - (am.disc || 0)) : null;
 function renderCuSide(){
   const r = cuRec(cuOn), c = cuCalc(r.f);
   $('cuPmCard').textContent = c.pmCard == null ? '–' : money(c.pmCard);
@@ -2831,6 +2842,13 @@ function renderCuSide(){
   const out = [];
   if (c.missing.length) out.push(resultHTML('warn', 'Still to fill in', esc(c.missing.map(k => k === 'pdq' ? 'the card machines' : CU_LABEL[k]).join(', ')) + '.'));
   if (c.pmCard != null && c.pmCard < 0) out.push(resultHTML('bad', 'Card tips at 5pm are more than the whole day', 'One of the two card tips figures is typed wrong.'));
+  // The 5pm reading, if its photo was sent: the final one can only be higher. Also says how lunch and the evening went.
+  const am = r.am, lunch = cuLunch(am);
+  if (am && has) {
+    const lower = [['foodNet', 'food', 'Food'], ['drinksNet', 'drinks', 'Drinks'], ['pdqTips', 'tipsDue', 'TIPS DUE']].filter(([k, a]) => c.v(k) != null && am[a] != null && c.v(k) < am[a] - 0.005);
+    if (lower.length || lunch != null) out.push(lower.length ? resultHTML('warn', `The final reading is lower than the 5pm one`, `${lower.map(([k, a, n]) => `${n}: ${money(c.v(k))} at close, ${money(am[a])} at 5pm`).join('. ')}. One of the photos may be from another day.`)
+      : resultHTML('ok', 'The final reading is ahead of the 5pm one', `Lunch (to 5pm) ${money(lunch)}, evening ${money(cents(c.gross - lunch))}.`));
+  }
   // Maitre'D's own figures, typed only to catch a mistyped line.
   const tt = c.v('tillTotal');
   if (tt != null && has) {
@@ -3162,6 +3180,7 @@ function realNights(){
     if (z('pdqTips') != null) o.tipsCard = z('pdqTips');
     if (z('amCash') != null || z('pmCash') != null) o.tipsCash = cents((z('amCash') || 0) + (z('pmCash') || 0));
     if (c.over != null) o.over = c.over;
+    const lunch = cuLunch(r.am); if (lunch != null && o.gross != null) { o.lunch = lunch; o.evening = cents(o.gross - lunch); }
     const pay = {}; ['visa', 'mastercard', 'amex', 'offline', 'giftRedeemed', 'tillCash'].forEach(k => { if (z(k) != null) pay[k] = z(k); });
     if (Object.keys(pay).length) o.pay = pay;
   });
@@ -3193,7 +3212,8 @@ function demoNights(){
     const itCount = Math.max(0, Math.round((wd === 5 || wd === 6 ? 9 : wd === 0 ? 7 : 4) * season + gauss() * 2)), itDeals = {}; let itValue = 0;
     for (let k = 0; k < itCount; k++) { const r = rnd(), dl = rnd() < (wd === 0 || wd === 6 ? 0.35 : 0.2) ? DEMO_DEALS[2] : r < 0.5 ? DEMO_DEALS[0] : r < 0.72 ? DEMO_DEALS[3] : DEMO_DEALS[1]; itDeals[dl] = (itDeals[dl] || 0) + 1; itValue += vals[dl]; }
     const giftCount = rnd() < 0.35 ? (rnd() < 0.8 ? 1 : 2) : 0, giftValue = giftCount * [25, 50, 50, 100][Math.floor(rnd() * 4)];
-    out.set(d, { night: d, gross, food, drinks, covers, tips, tipsCard, tipsCash, over, pay, itCount, itValue, itDeals, giftCount, giftValue });
+    const lunch = cents(gross * Math.max(0.12, (wd === 0 ? 0.42 : wd === 6 ? 0.36 : wd === 5 ? 0.24 : 0.2) + gauss() * 0.03)), evening = cents(gross - lunch);
+    out.set(d, { night: d, gross, food, drinks, covers, tips, tipsCard, tipsCash, over, pay, itCount, itValue, itDeals, giftCount, giftValue, lunch, evening });
   }
   return out;
 }
@@ -3208,6 +3228,9 @@ const T = v => '£' + (v >= 10000 ? v / 1000 + 'K' : comma(v));
 let deals = [];
 const M = {
   gross:     { topic: 'takings', name: 'Gross takings', kind: 'sum', f: o => tv(o, 'gross'), fmt: m0, help: o => { const c = o.filter(n => n.gross != null).length; return c + (c === 1 ? ' night cashed up' : ' nights cashed up'); }, tick: T },
+  daySplit:  { topic: 'takings', name: 'Lunch and evening', kind: 'split', parts: () => [{ name: 'Lunch (to 5pm)', f: n => n.lunch || 0, c: '--c1' }, { name: 'Evening', f: n => n.evening || 0, c: '--c2' }], fmt: m0, tick: T },
+  lunch:     { topic: 'takings', name: 'Lunch (to 5pm)', kind: 'sum', f: o => tv(o, 'lunch'), fmt: m0, help: o => { const c = o.filter(n => n.lunch != null).length; return c ? c + (c === 1 ? ' night with a 5pm reading' : ' nights with a 5pm reading') : 'Needs a photo of the 5pm reading'; }, tick: T },
+  evening:   { topic: 'takings', name: 'Evening', kind: 'sum', f: o => tv(o, 'evening'), fmt: m0, help: o => { const r = ratio(o, 'evening', 'gross', 100); return r == null ? 'Needs a photo of the 5pm reading' : pct1(r) + ' of takings'; }, tick: T },
   covers:    { topic: 'covers', name: 'Covers', kind: 'sum', f: o => tv(o, 'covers'), fmt: comma, help: o => { const c = o.filter(n => n.covers != null); return 'About ' + comma(sum(c, n => n.covers) / Math.max(1, c.length)) + ' a night'; }, tick: comma },
   spend:     { topic: 'covers', name: 'Spend a head', kind: 'ratio', f: o => ratio(o, 'gross', 'covers'), fmt: moneyP, help: () => 'Gross takings ÷ covers', tick: v => '£' + v.toFixed(2) },
   sellSplit: { topic: 'sell', name: 'Food and drinks', kind: 'split', parts: () => [{ name: 'Food', f: n => n.food || 0, c: '--c1' }, { name: 'Drinks', f: n => n.drinks || 0, c: '--c2' }], fmt: m0, tick: T },
@@ -3233,7 +3256,7 @@ const M = {
 };
 for (const id in M) M[id].id = id;
 const TOPICS = [
-  { id: 'takings', name: 'Takings', ms: ['gross'] },
+  { id: 'takings', name: 'Takings', ms: ['gross', 'daySplit', 'lunch', 'evening'] },
   { id: 'covers', name: 'Covers', ms: ['covers', 'spend'] },
   { id: 'sell', name: 'What we sell', ms: ['sellSplit', 'food', 'drinks'] },
   { id: 'tips', name: 'Tips', ms: ['tips', 'tipsSplit', 'tipsHead', 'tipsPct'] },
