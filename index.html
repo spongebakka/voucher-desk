@@ -20,7 +20,7 @@
   --bad:#c42b2b; --bad-soft:#fdeaea;
   --bar:#0e1116; --bar-ink:#f4f6f8; --bar-ink-2:#8c95a3; --bar-line:#232833;
   /* chart colours (Trends): a validated categorical order, a neutral for "the period before", red for under */
-  --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#008a17; --c-before:#c5cad1; --c-neg:#ec4647;
+  --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#008a17; --c-before:#c5cad1; --c-neg:#ec4647; --c-short:#e0646a; --c-extra:#3cc490;
   --sans:"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono:"Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --r-sm:8px; --r:12px; --h:44px;
@@ -34,7 +34,7 @@
   --ok:#42cf98; --ok-soft:#0f2a20; --warn:#f3b450; --warn-soft:#2b2110; --warn-line:#5a4318;
   --bad:#ff7b7b; --bad-soft:#341819;
   --bar:#07080b; --bar-line:#1c2029; --shadow:none; color-scheme:dark;
-  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c-before:#4a505a; --c-neg:#eb6263}}
+  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c-before:#4a505a; --c-neg:#eb6263; --c-short:#cc585e; --c-extra:#42cf98}}
 
 /* The Itison page is itison pink and Gift vouchers is purple, so the two can't be mixed up */
 /* text in the page colour: a lighter shade in dark mode so it stays easy to read */
@@ -438,7 +438,13 @@ a.code-chip .ic{width:12px;height:12px}
 /* a small bar against what it's compared with: the bar is this, the black line is the comparison */
 .mb{position:relative;height:8px;border-radius:4px;background:var(--surface-2);margin:10px 0 8px}
 .mb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c1);transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
-.mb b{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
+.mb b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+.mb-col{position:absolute;left:0;top:0;bottom:0;border-radius:4px;overflow:hidden;transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
+.mb .mb-col i{border-radius:0;animation:none}
+.mb-col.short{border-radius:4px 0 0 4px}
+.mb .mb-col.short i{border-radius:0 4px 4px 0}
+.mb-col s{position:absolute;top:0;bottom:0;right:0;background:var(--c-extra)}
+.mb-col.short s{background:var(--c-short)}
 .mb.empty{opacity:.6}
 .mb.pace i{border-radius:4px 0 0 4px}
 .mb.pace u{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--c1) 26%,transparent);border-radius:0 4px 4px 0}
@@ -451,16 +457,18 @@ a.code-chip .ic{width:12px;height:12px}
 .mb-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-2)}
 .mb-key span{display:inline-flex;align-items:center;gap:7px}
 #trKpis .mb{margin:8px 0 6px}
-.b-ghost,.col-est{fill:var(--c1);fill-opacity:.14;stroke:var(--c1);stroke-opacity:.38;stroke-width:1}
+.b-ghost,.col-est{fill:var(--c1);fill-opacity:.18}
+.b-extra{fill:var(--c-extra)} .b-short{fill:var(--c-short)}
 .dt{font-size:11px;font-weight:600;font-family:var(--sans);fill:var(--ink-3)} .dt.up{fill:var(--ok)} .dt.dn{fill:var(--c-neg)}
 .en-now{fill:var(--c1);fill-opacity:.06}
 .x-t.now,.ax-t.now{fill:var(--accent-text,var(--c1));font-weight:600}
 @keyframes tr-grow{from{transform:scaleY(0)}}
 @keyframes tr-growx{from{transform:scaleX(0)}}
 .en-chart .b-bar,.en-chart .b-ghost,.wk-chart .col,.wk-chart .col-est{transform-box:fill-box;transform-origin:50% 100%;animation:tr-grow .6s cubic-bezier(.2,.8,.2,1) both}
-.nights path.b-bar,.nights path.b-ghost{transform-box:fill-box;transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
-@media (prefers-reduced-motion:reduce){.mb i,.en-chart .b-bar,.en-chart .b-ghost,.wk-chart .col,.wk-chart .col-est,.nights path.b-bar,.nights path.b-ghost{animation:none}}
-.k-ghost{width:12px;height:12px;border-radius:3px;background:color-mix(in srgb,var(--c1) 14%,transparent);border:1px solid color-mix(in srgb,var(--c1) 40%,transparent);box-sizing:border-box}
+.nights .b-bar,.nights path.b-ghost{transform-box:fill-box;transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){.mb i,.mb-col,.en-chart .b-bar,.en-chart .b-ghost,.wk-chart .col,.wk-chart .col-est,.nights .b-bar,.nights path.b-ghost{animation:none}}
+.k-ghost{width:12px;height:12px;border-radius:3px;background:color-mix(in srgb,var(--c1) 18%,transparent)}
+.k-extra,.k-short{width:12px;height:12px;border-radius:3px;background:var(--c-extra)} .k-short{background:var(--c-short)}
 @media (max-width:860px){.tr-last-body{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-last-body > div{border-left:0 !important;border-top:1px solid var(--line)}#trCmp{width:100%}.tr-pace{grid-template-columns:minmax(0,1fr)}.tr-pace > div + div{border-left:0;border-top:1px solid var(--line)}}
 #tab-trends .panel-head .hgroup{display:flex;flex-direction:column;gap:2px}
 #tab-trends .panel-head .hgroup .sub{font-size:13px;color:var(--ink-3)}
@@ -469,7 +477,7 @@ a.code-chip .ic{width:12px;height:12px}
 #tab-trends .na{color:var(--ink-3);font-size:13px;font-weight:400}
 .b-band1{fill:var(--band-1)} .b-band2{fill:var(--band-2)}
 .b-bar{fill:var(--c1)}
-.b-tick{fill:var(--ink);stroke:var(--surface);stroke-width:2;paint-order:stroke}
+.b-tick{fill:var(--ink)}
 .b-dot{fill:var(--c1);stroke:var(--surface);stroke-width:2}
 .b-dot.out{fill:var(--c-neg)}
 .b-zero{stroke:var(--ink-3);stroke-width:1}
@@ -481,7 +489,7 @@ a.code-chip .ic{width:12px;height:12px}
 .k-band{width:22px;height:12px;border-radius:2px;background:var(--band-1)}
 .k-band.inner{background:var(--band-2)}
 .k-bar{width:22px;height:6px;border-radius:0 3px 3px 0;background:var(--c1)}
-.k-tick{width:3px;height:14px;background:var(--ink);border-radius:2px}
+.k-tick{width:2px;height:14px;background:var(--ink);border-radius:1px}
 .k-dot{width:10px;height:10px;border-radius:50%;background:var(--c1)}
 .k-dot.neg{background:var(--c-neg)} .k-dot.grey{background:var(--ink-3)}
 .k-ring{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink-2);background:var(--surface)}
@@ -1591,7 +1599,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <p>Click <span class="ui blue">Trends</span> at the top to see how we're doing.</p>
           <ol class="g-steps">
             <li><div><b>Last night</b> at the top shows the last cash-up: takings, covers, spend a head, tips and the cash.</div></li>
-            <li><div>Each number has a small bar. The black line on it is what we're comparing with.<small>Bar past the line: better than usual.</small></div></li>
+            <li><div>Each number has a small bar. The line on it is what we're comparing with.<small>Green past the line: better than usual. Red up to the line: short.</small></div></li>
             <li><div>Next, <b>Takings each night</b> for this week so far. It has a bar for each night. Pale bars are nights still to come.</div></li>
             <li><div>On top of it, <b>Heading for about</b> guesses the week's takings.<small>So far, plus the rest of the week as it usually goes.</small></div></li>
             <li><div>The four boxes under it add up the week so far.<small>It compares the same days. On a Thursday, Mon–Thu against a usual Mon–Thu.</small></div></li>
@@ -3191,6 +3199,20 @@ const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 const txt = (parent, x, y, s, cls, anchor) => { const t = el('text', {x, y, class: cls, 'text-anchor': anchor || 'start'}, parent); t.textContent = s; return t; };
 const hbar = (x0, x1, y, h, r) => { const w = Math.max(0, x1 - x0); r = Math.min(r, w, h / 2); return `M${x0},${y}H${x1 - r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 - r},${y + h}H${x0}Z`; };
+// a bar that meets what it's compared with (u): blue up to the lower of the two, then green on to this (more) or red up to u (short), as one shape;
+// more: one shape rounded at its (green) end; short: the blue bar keeps its rounded end and the red fills behind it, flat under the line. col(to, r) is the whole bar, part(a, b) a square piece
+let gapN = 0;
+function gapBar(parent, attrs, col, part, v, u, r, ru){   // ru: the rounding in the bar's own units
+  const g = el('g', attrs, parent);
+  if (u == null || v === u) { el('path', {d: col(v, r)}, g); return g; }
+  if (v < u) { el('path', {d: part(Math.max(0, v - ru * 1.5), u), class: 'b-short'}, g); el('path', {d: col(v, r)}, g); return g; }   // short: blue keeps its rounded end, red behind it (only around that end) up to the line
+  const id = 'gap' + (++gapN), lo = u, hi = v;
+  el('path', {d: col(hi, r)}, el('clipPath', {id}, g));
+  const c = el('g', {'clip-path': `url(#${id})`}, g);
+  el('path', {d: part(0, lo)}, c);
+  el('path', {d: part(lo, hi), class: v > u ? 'b-extra' : 'b-short'}, c);
+  return g;
+}
 const vbar = (x, w, y0, y1, r) => { const h = Math.max(0, y0 - y1); r = Math.min(r, h, w / 2); return `M${x},${y0}V${y1 + r}Q${x},${y1} ${x + r},${y1}H${x + w - r}Q${x + w},${y1} ${x + w},${y1 + r}V${y0}Z`; };
 const niceMax = v => { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; };
 const niceStep = (max, n) => { if (!(max > 0)) return 1; const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= raw) return m * p; return 10 * p; };
@@ -3451,12 +3473,14 @@ function vsWords(v, base, m, name){
   const words = flat ? 'About the same as ' + name : (m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(p)) + '%') + (d > 0 ? ' more than ' : ' less than ') + name;
   return arrowHTML(flat ? 'flat' : d > 0 ? 'up' : 'down') + '<span>' + esc(words) + '</span>';
 }
-// small bars (`.mb`): the blue bar is this, the black line what it's compared with, on a scale from 0
+// small bars (`.mb`): the black line is what it's compared with, on a scale from 0; the bar is blue up to the lower of the two, then green on to this (more) or red up to the line (short), as one bar
 const pc = (a, b) => (b ? Math.max(0, Math.min(100, a / b * 100)) : 0).toFixed(1) + '%';
 function miniBar(v, base){
   if (v == null) return '<div class="mb empty"></div>';
   const max = Math.max(v, base || 0) * 1.15 || 1;
-  return `<div class="mb"><i style="width:${pc(v, max)}"></i>${base != null ? `<b style="left:${pc(base, max)}"></b>` : ''}</div>`;
+  if (base == null || v === base) return `<div class="mb"><i style="width:${pc(v, max)}"></i>${base != null ? `<b style="left:${pc(base, max)}"></b>` : ''}</div>`;
+  const lo = Math.min(v, base), hi = Math.max(v, base);
+  return `<div class="mb"><span class="mb-col${v < base ? ' short' : ''}" style="width:${pc(hi, max)}"><s style="left:${v < base ? `calc(${pc(lo, hi)} - 8px)` : pc(lo, hi)}"></s><i style="width:${pc(lo, hi)}"></i></span><b style="left:${pc(base, max)}"></b></div>`;
 }
 // overs and unders: a dot on a line, the grey band is within £5 either way
 function miniOver(o){
@@ -3505,7 +3529,7 @@ function renderPace(){
   box.innerHTML = `<div><div class="kpi-label">Heading for about</div><div class="ls-val">${about(M.gross, h.est)}</div>${(() => { const mx = Math.max(h.est, h.whole) * 1.08; return `<div class="mb pace" title="${esc('Blue: so far. Pale blue: the rest of the week, as it went then. The line: ' + whole + ', ' + m0(h.whole))}"><i style="width:${pc(h.so, mx)}"></i><u style="left:${pc(h.so, mx)};width:${pc(h.rest, mx)}"></u><b style="left:${pc(h.whole, mx)}"></b></div>`; })()}<div class="kpi-sub">${m0(h.so)} so far (blue), plus ${esc(nm)} (${m0(h.rest)}, pale blue). The line: ${esc(whole)}, ${m0(h.whole)}.</div></div>`
     + `<div><div class="kpi-label">How far through the week</div><div class="ls-val">${Math.round(h.inBy)}%</div><div class="pace-bar"><i style="width:${Math.min(100, Math.round(h.inBy))}%"></i></div><div class="kpi-sub">In ${esc(whole)}, ${Math.round(h.inBy)}% of the takings were in by ${lastDay} night.</div></div>`;
 }
-// takings each night: a column per night, the black line is the same night of what it's compared with; nights to come are outlines
+// takings each night: a column per night (`gapBar`), the line is the same night of what it's compared with; nights to come are pale
 function renderEachNight(){
   renderPace();
   const host = $('trEnChart'), wk = weeks[wi], f = n => n.empty ? null : M.gross.f([n]), done = daysOf(wk);
@@ -3518,7 +3542,7 @@ function renderEachNight(){
   const max = niceMax(Math.max(...info.flatMap(r => [r.v || 0, r.b.v || 0])) * 1.1), y = v => Tp + ph - v / max * ph;
   const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': 'Takings each night'}, box);
   el('line', {x1: 0, x2: W, y1: y(0) + .5, y2: y(0) + .5, class: 'tr-base'}, svg);
-  let anyB = false, anyG = false;
+  let anyB = false, anyG = false, anyUp = false, anyDn = false;
   info.forEach(r => {
     const cx = slot * (r.k + .5), n = r.n, b = r.b, now = n.night === tonight() && r.v == null, hl = el('rect', {x: cx - slot / 2 + 3, y: 4, width: slot - 6, height: H - 4, rx: 8, class: 'en-hl', opacity: 0}, svg);
     svg.insertBefore(hl, svg.firstChild);
@@ -3527,8 +3551,9 @@ function renderEachNight(){
     txt(svg, cx, H - 24, DY[n.weekday] + ' ' + pd(n.night).getDate(), 'x-t' + (r.v != null ? ' on' : now ? ' now' : ''), 'middle');
     const rowsT = [];
     if (r.v != null) {
-      el('path', Object.assign({d: vbar(cx - bw / 2, bw, y(0), y(r.v), 6), class: 'b-bar'}, delay), svg);
-      if (b.v != null) { anyB = true; el('rect', {x: cx - bw / 2 - 6, y: y(b.v) - 1.5, width: bw + 12, height: 3, rx: 1.5, class: 'b-tick'}, svg); }
+      const x0 = cx - bw / 2;
+      gapBar(svg, Object.assign({class: 'b-bar'}, delay), (t, rr) => vbar(x0, bw, y(0), y(t), rr), (a, c) => `M${x0},${y(a)}V${y(c)}H${x0 + bw}V${y(a)}Z`, r.v, b.v, 6, 6 / (y(0) - y(1)));
+      if (b.v != null) { anyB = true; if (r.v !== b.v) (r.v > b.v ? anyUp = true : anyDn = true); el('rect', {x: x0 - 7, y: y(b.v) - 1, width: bw + 14, height: 2, rx: 1, class: 'b-tick'}, svg); }
       txt(svg, cx, Math.min(y(r.v), b.v != null ? y(b.v) : Infinity) - 9, m0(r.v), 'cap-t', 'middle');
       if (b.v != null) { const d = r.v - b.v, flat = Math.abs(pct(r.v, b.v) || 0) < 4; txt(svg, cx, H - 7, flat ? '≈ About the same' : (d > 0 ? '▲ ' : '▼ ') + m0(Math.abs(Math.round(d))) + ' ' + nightTag(b), 'dt' + (flat ? '' : d > 0 ? ' up' : ' dn'), 'middle'); }
       rowsT.push(['Gross takings', m0(r.v)]);
@@ -3549,6 +3574,7 @@ function renderEachNight(){
   $('trEnKey').hidden = false;
   $('trEnKey').innerHTML = '<span><i class="k-sw" style="background:var(--c1)"></i>Takings that night</span>'
     + (anyB || anyG ? `<span><i class="k-tick" style="width:14px;height:2px"></i>${esc(AVGS[cmpSel] ? 'A usual night for that weekday (average of ' + AVGS[cmpSel][1] + ')' : 'The same night, ' + cmpName(K7, 1))}</span>` : `<span class="na">${esc(cmpNone(wi))}</span>`)
+    + (anyDn ? '<span><i class="k-short"></i>Short of it</span>' : '') + (anyUp ? '<span><i class="k-extra"></i>More than it</span>' : '')
     + (anyG ? '<span><i class="k-ghost"></i>Still to come: ' + (AVGS[cmpSel] ? 'what it usually is' : 'what it was then') + '</span>' : '');
 }
 // the small panels
@@ -3683,7 +3709,7 @@ function chartNights(host, m, wk, out){
   let min = 0, max = niceMax(Math.max(...allV) * 1.04), step = niceStep(max, 5);
   if (dot) { const [lo, hi] = spanFix(Math.min(...allV), Math.max(...allV), m); step = niceStep(hi - lo || 1, 5); min = Math.floor(lo / step) * step; max = Math.ceil(hi / step) * step; if (max === min) max = min + step; }
   const { W, x } = axisRow(box, min, max, step, m.tick);
-  let anyB = false, anyG = false;
+  let anyB = false, anyG = false, anyUp = false, anyDn = false;
   for (const r of info) {
     const n = r.n, b = r.b, ghost = r.v == null && r.todo && b.v != null, s = nightShell(box, n, r.v != null || ghost); if (!s) continue;
     const grid = svg => { for (let g = min + step; g < max - 1e-9; g += step) el('line', {x1: Math.round(x(g)) + .5, x2: Math.round(x(g)) + .5, y1: 0, y2: H, class: 'ax-g'}, svg); };
@@ -3702,14 +3728,14 @@ function chartNights(host, m, wk, out){
     s.row.innerHTML = `<div class="day">${s.dayName}</div><div class="val">${m.fmt(r.v)}</div><div class="cw"></div><div class="lab"><div class="l1">${arrowHTML(w.cls)}<span>${esc(w.l1)}</span></div><div class="l2">${esc(w.l2)}</div></div>`;
     const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': s.dayName + ': ' + m.fmt(r.v) + '. ' + w.l1}, s.row.querySelector('.cw'));
     grid(svg);
-    if (!dot) el('path', {d: hbar(0, x(r.v), 13, 8, 4), class: 'b-bar'}, svg);
-    if (b.v != null) { anyB = true; el('rect', {x: x(b.v) - 1, y: 4, width: 2, height: 26, rx: 1, class: 'b-tick'}, svg); }
+    if (!dot) gapBar(svg, {class: 'b-bar'}, (t, rr) => hbar(0, x(t), 13, 8, rr), (a, c) => `M${a ? x(a) : 0},13H${x(c)}V21H${a ? x(a) : 0}Z`, r.v, b.v, 4, 4 / (x(1) - x(0)));
+    if (b.v != null) { anyB = true; if (!dot && r.v !== b.v) (r.v > b.v ? anyUp = true : anyDn = true); el('rect', {x: x(b.v) - 1, y: 4, width: 2, height: 26, rx: 1, class: 'b-tick'}, svg); }
     if (dot) el('circle', {cx: x(r.v), cy: 17, r: 5.5, class: 'b-dot'}, svg);
     s.row.addEventListener('mousemove', ev => tip(ev, s.dayName, [[m.name, m.fmt(r.v)], ...(b.v != null ? [[nightShort(b), m.fmt(b.v)]] : []), ...(b.n > 1 ? [['Lowest to highest', m.fmt(b.lo) + ' – ' + m.fmt(b.hi)]] : [])], b.v != null ? nightNote(b) : null));
     out.push([s.dayName, m.fmt(r.v), b.v != null ? m.fmt(b.v) : '–', b.v != null ? (m.pts ? signed(r.v - b.v, a => a.toFixed(1)) + ' points' : signed(r.v - b.v, m.fmt)) : '–']);
   }
   const what = AVGS[cmpSel] ? 'A usual night for that weekday (average of ' + AVGS[cmpSel][1] + ')' : 'The same night, ' + cmpName(K7, 1);
-  return { keys: `<span><i class="${dot ? 'k-dot' : 'k-bar'}"></i>This night</span>` + (anyB || anyG ? `<span><i class="k-tick"></i>${esc(what)}</span>` : `<span class="na">${esc(cmpNone(i))}</span>`) + (anyG ? '<span><i class="k-ghost"></i>Still to come: ' + (AVGS[cmpSel] ? 'what it usually is' : 'what it was then') + '</span>' : ''), head: ['Night', m.name, cmpShort(), 'Difference'] };
+  return { keys: `<span><i class="${dot ? 'k-dot' : 'k-bar'}"></i>This night</span>` + (anyB || anyG ? `<span><i class="k-tick"></i>${esc(what)}</span>` : `<span class="na">${esc(cmpNone(i))}</span>`) + (anyDn ? '<span><i class="k-short"></i>Short of it</span>' : '') + (anyUp ? '<span><i class="k-extra"></i>More than it</span>' : '') + (anyG ? '<span><i class="k-ghost"></i>Still to come: ' + (AVGS[cmpSel] ? 'what it usually is' : 'what it was then') + '</span>' : ''), head: ['Night', m.name, cmpShort(), 'Difference'] };
 }
 function spanFix(lo, hi, m){ const need = m.pts ? 6 : Math.abs(hi) * 0.12; if (hi - lo < need) { const mid = (hi + lo) / 2; lo = mid - need / 2; hi = mid + need / 2; if (lo < 0) { hi -= lo; lo = 0; } } return [lo, hi]; }
 function empty(host, box){ box.remove(); host.innerHTML = `<div class="tr-empty">${isPartial(weeks[wi]) ? 'Nothing in yet this week.' : 'No figures for this week.'}</div>`; return { keys: '', head: [] }; }
