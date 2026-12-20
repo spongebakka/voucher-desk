@@ -3679,27 +3679,29 @@ function chartNights(host, m, wk, out){
     }
     return { keys: '<span><i class="k-dot"></i>This night</span><span><i class="k-band inner"></i>Within £5</span><span><i class="k-dot neg"></i>More than £5 out</span>', head: ['Night', 'Overs and unders', ''] };
   }
-  if (m.kind === 'split') {   // the parts of the nights that are in, side by side, each against the same nights of what it's compared with
-    const parts = m.parts(), ks = done, part = (w, p) => sum(onDays(w, ks), p.f), wt = w => sum(parts, p => part(w, p)), wkTot = wt(wk);
-    if (!parts.length || !wkTot) return empty(host, box);
-    box.classList.add('parts');
-    const uW = cmpWeeks(i, w => wt(w) > 0), hasU = uW.length > 0, short = cmpShort();
-    const rs = parts.map(p => ({ p, v: part(wk, p), u: hasU ? avg(uW.map(w => part(w, p))) : null, us: hasU ? avg(uW.map(w => share(part(w, p), wt(w)))) : null }));
-    const max = niceMax(Math.max(...rs.map(r => Math.max(r.v, r.u || 0))) * 1.04), step = niceStep(max, 5);
+  if (m.kind === 'split') {   // a mix: one bar per night, split into its parts (2px gaps), with the first part's share against the same night of what it's compared with
+    const parts = m.parts(), val = (n, p) => n.empty ? 0 : (p.f(n) || 0), tot = n => sum(parts, p => val(n, p));
+    const has = ns.filter(n => tot(n) > 0); if (!parts.length || !has.length) return empty(host, box);
+    const p0 = parts[0], sh0 = n => n.empty || !tot(n) ? null : share(val(n, p0), tot(n));
+    const max = niceMax(Math.max(...has.map(tot)) * 1.04), step = niceStep(max, 5);
     const { W, x } = axisRow(box, 0, max, step, m.tick);
-    for (const r of rs) {
-      const row = document.createElement('div'); row.className = 'nrow'; box.appendChild(row);
-      row.addEventListener('mouseenter', () => row.classList.add('hov'));
-      row.addEventListener('mouseleave', () => { row.classList.remove('hov'); untip(); });
-      row.innerHTML = `<div class="day"><i class="k-sw" style="background:var(${r.p.c})"></i>${esc(r.p.name)}</div><div class="val">${m.fmt(r.v)}</div><div class="cw"></div><div class="lab"><div class="l1"><span>${pcOf(r.v, wkTot)} of all</span></div><div class="l2">${r.us != null ? esc(short) + ': ' + pcOf(r.us, 100) : ''}</div></div>`;
-      const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': r.p.name + ': ' + m.fmt(r.v) + (r.u != null ? ', ' + short + ' ' + m.fmt(r.u) : '')}, row.querySelector('.cw'));
+    ns.forEach((n, k) => {
+      const t = tot(n), s = nightShell(box, n, t > 0); if (!s) return;
+      const b = baseNight(i, k, sh0), mine = sh0(n);
+      s.row.innerHTML = `<div class="day">${s.dayName}</div><div class="val">${m.fmt(t)}</div><div class="cw"></div><div class="lab"><div class="l1"><span>${pcOf(mine, 100)} ${esc(p0.name.toLowerCase())}</span></div><div class="l2">${b.v != null ? esc(cap(nightShort(b))) + ': ' + pcOf(b.v, 100) : ''}</div></div>`;
+      const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': s.dayName + ': ' + parts.map(p => p.name + ' ' + m.fmt(val(n, p))).join(', ')}, s.row.querySelector('.cw'));
       for (let g = step; g < max - 1e-9; g += step) el('line', {x1: Math.round(x(g)) + .5, x2: Math.round(x(g)) + .5, y1: 0, y2: H, class: 'ax-g'}, svg);
-      if (r.v > 0) el('path', {d: hbar(0, x(r.v), 11, 12, 4), fill: cssv(r.p.c)}, svg);
-      if (r.u != null) el('rect', {x: x(r.u) - 1, y: 5, width: 2, height: 24, rx: 1, class: 'b-tick'}, svg);
-      row.addEventListener('mousemove', ev => tip(ev, r.p.name, [[wkHead(i), m.fmt(r.v) + ' · ' + pcOf(r.v, wkTot)], ...(r.u != null ? [[cap(cmpName(ks, uW.length)), m.fmt(r.u) + ' · ' + pcOf(r.us, 100)]] : [])], hasU && AVGS[cmpSel] ? 'Average of ' + uW.length + ' weeks (' + AVGS[cmpSel][1] + ').' : hasU ? null : cmpNone(i) + '.'));
-      out.push([r.p.name, m.fmt(r.v), pcOf(r.v, wkTot), r.u != null ? m.fmt(r.u) + ' (' + pcOf(r.us, 100) + ')' : '–']);
-    }
-    return { keys: hasU ? `<span><i class="k-tick"></i>${esc(cmpKey(ks))}</span>` : `<span class="na">${esc(cmpNone(i))}</span>`, head: ['', wkHead(i), 'Share', short] };
+      const segs = parts.map(p => ({ p, v: val(n, p) })).filter(q => q.v > 0);
+      let at = 0;
+      segs.forEach((q, j) => {
+        const x0 = x(at) + (j ? 1 : 0), x1 = x(at + q.v) - (j < segs.length - 1 ? 1 : 0); at += q.v;
+        if (x1 - x0 < .5) return;
+        el('path', {d: j === segs.length - 1 ? hbar(x0, x1, 11, 12, 4) : `M${x0},11H${x1}V23H${x0}Z`, fill: cssv(q.p.c), class: 'b-seg'}, svg);
+      });
+      s.row.addEventListener('mousemove', ev => tip(ev, s.dayName, [...segs.map(q => [q.p.name, m.fmt(q.v) + ' · ' + pcOf(q.v, t)]), ['All', m.fmt(t)], ...(b.v != null ? [[cap(nightShort(b)), pcOf(b.v, 100) + ' ' + p0.name.toLowerCase()]] : [])], b.v != null ? nightNote(b) : null));
+      out.push([s.dayName, m.fmt(t), ...parts.map(p => m.fmt(val(n, p)) + ' (' + pcOf(val(n, p), t) + ')')]);
+    });
+    return { keys: parts.map(p => `<span><i class="k-sw" style="background:var(${p.c})"></i>${esc(p.name)}</span>`).join(''), head: ['Night', 'All', ...parts.map(p => p.name)] };
   }
   const f = n => n.empty ? null : m.f([n]), dot = m.kind === 'ratio';
   const info = ns.map((n, k) => ({ n, k, v: f(n), b: baseNight(i, k, f), todo: !done.includes(k) }));
