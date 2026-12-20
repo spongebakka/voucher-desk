@@ -436,7 +436,7 @@ a.code-chip .ic{width:12px;height:12px}
 .pace-bar i{display:block;height:100%;border-radius:3px;background:var(--c1)}
 .tr-pace .kpi-sub{white-space:normal}
 /* a small bar against what it's compared with: the bar is this, the black line is the comparison */
-.mb{position:relative;height:8px;border-radius:4px;background:var(--surface-2);margin:10px 0 8px}
+.mb{position:relative;height:10px;border-radius:5px;background:var(--surface-2);margin:10px 0 8px}
 .mb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c1);transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
 .mb b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
 .mb-col{position:absolute;left:0;top:0;bottom:0;border-radius:4px;overflow:hidden;transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
@@ -1062,7 +1062,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
   <!-- ================= TRENDS ================= -->
   <section id="tab-trends" hidden>
     <div class="page-head wk-head">
-      <div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-chart"/></svg></span>Trends</h1><p>How we're doing, from the cash-ups, itison and gift vouchers on this laptop.</p></div>
+      <div><h1 class="titled"><span class="ptile"><svg class="ic"><use href="#i-chart"/></svg></span>Trends</h1></div>
       <div class="wk-ctl">
         <div class="f"><span class="lbl">Week</span>
           <div class="wk-step">
@@ -1074,7 +1074,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
         <div class="f"><label for="trCmp">Compared with</label><select class="select" id="trCmp"></select></div>
       </div>
     </div>
-    <div class="banner warn" id="trDemoNote" hidden><svg class="ic"><use href="#i-alert"/></svg><span><b>Example numbers.</b> These are made up so you can try the page. They are never saved. Switch off <b>Example numbers</b> below to see this laptop's own.</span></div>
+    <div class="banner warn" id="trDemoNote" hidden><svg class="ic"><use href="#i-alert"/></svg><span><b>Example numbers:</b> made up, never saved.</span></div>
     <div id="trNone" class="panel" hidden><div class="empty"><strong>Nothing to show yet</strong><p>Trends fills in from the cash-ups saved on this laptop, and the itison and gift vouchers logged here.</p></div></div>
     <div id="trBody">
       <div class="panel tr-last" id="trLast" hidden>
@@ -1090,7 +1090,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
       <div class="kpis" id="trKpis"></div>
       <div class="tr-glance" id="trGlance"></div>
       <details class="panel cu-all-wrap tr-deep" id="trDeep">
-        <summary class="panel-head"><div class="hgroup"><h2>Dig deeper</h2><span class="sub">Every number, night by night or week by week</span></div></summary>
+        <summary class="panel-head"><div class="hgroup"><h2>Dig deeper</h2></div></summary>
         <div class="tr-deep-body">
           <div class="closer" id="trCloser">
             <nav class="set-nav" id="trTopicNav" aria-label="Topics"></nav>
@@ -1599,7 +1599,8 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <p>Click <span class="ui blue">Trends</span> at the top to see how we're doing.</p>
           <ol class="g-steps">
             <li><div><b>Last night</b> at the top shows the last cash-up: takings, covers, spend a head, tips and the cash.</div></li>
-            <li><div>Each number has a small bar. The line on it is what we're comparing with.<small>Green past the line: better than usual. Red up to the line: short.</small></div></li>
+            <li><div>Each number has a small bar. The line on it is what we're comparing with.<small>Green past the line: better than usual. Red up to the line: short. ≈ Same: about the same.</small></div></li>
+            <li><div>Point at a number like <b>▲ 4%</b> to see what it's compared with.</div></li>
             <li><div>Next, <b>Takings each night</b> for this week so far. It has a bar for each night. Pale bars are nights still to come.</div></li>
             <li><div>On top of it, <b>Heading for about</b> guesses the week's takings.<small>So far, plus the rest of the week as it usually goes.</small></div></li>
             <li><div>The four boxes under it add up the week so far.<small>It compares the same days. On a Thursday, Mon–Thu against a usual Mon–Thu.</small></div></li>
@@ -3448,7 +3449,6 @@ function nightShort(b){
   if (b.w) return (cmpSel === 'year' ? 'Last year, ' : '') + ddm(b.w.nights[b.k].night);
   return 'Average of ' + b.n + ' ' + d + 's';
 }
-const nightTag = b => AVGS[cmpSel] ? (b.n >= 3 ? 'on usual' : 'on wk before') : cmpSel === 'prev' ? 'on wk before' : cmpSel === 'year' ? 'on last year' : 'on ' + dm(b.w.nights[b.k].night);
 const nightNote = b => AVGS[cmpSel] ? 'Average of the last ' + b.n + ' ' + WKN[b.k] + (b.n === 1 ? '' : 's') + ' (' + AVGS[cmpSel][1] + ').' : null;
 // where a week still going is heading: so far, plus the rest of the week as it went in the week(s) it's compared with
 function heading(m, i){
@@ -3467,18 +3467,20 @@ const wkSay = i => { const h = wkHead(i); return h.startsWith('Week') ? 'the wee
 
 /* ---------- the dashboard ---------- */
 const overWords = v => Math.abs(v) < 0.005 ? 'Spot on' : moneyP(Math.abs(v)) + (v > 0 ? ' over' : ' under');
-// a number against its comparison: "▲ 9% more than a usual Mon–Thu"
+// within this it's "about the same": no red or green, ≈ instead of ▲▼
+const isFlat = (v, base, m) => m.pts ? Math.abs(v - base) < 0.5 : Math.abs(pct(v, base) || 0) < 2;
+// a number against its comparison: "▲ 9%" on the page, "9% more than a usual Mon–Thu (£x)" on hover
 function vsWords(v, base, m, name){
-  const d = v - base, p = pct(v, base), flat = m.pts ? Math.abs(d) < 0.5 : Math.abs(p || 0) < 2;
-  const words = flat ? 'About the same as ' + name : (m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(p)) + '%') + (d > 0 ? ' more than ' : ' less than ') + name;
-  return arrowHTML(flat ? 'flat' : d > 0 ? 'up' : 'down') + '<span>' + esc(words) + '</span>';
+  const d = v - base, p = pct(v, base), flat = isFlat(v, base, m), amt = m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(p)) + '%';
+  const words = (flat ? 'About the same as ' + name : amt + (d > 0 ? ' more than ' : ' less than ') + name) + ' (' + m.fmt(base) + ')';
+  return arrowHTML(flat ? 'flat' : d > 0 ? 'up' : 'down') + `<span title="${esc(words)}">${flat ? 'Same' : esc(m.pts ? Math.abs(d).toFixed(1) + ' pts' : amt)}</span>`;
 }
 // small bars (`.mb`): the black line is what it's compared with, on a scale from 0; the bar is blue up to the lower of the two, then green on to this (more) or red up to the line (short), as one bar
 const pc = (a, b) => (b ? Math.max(0, Math.min(100, a / b * 100)) : 0).toFixed(1) + '%';
-function miniBar(v, base){
+function miniBar(v, base, flat){
   if (v == null) return '<div class="mb empty"></div>';
   const max = Math.max(v, base || 0) * 1.15 || 1;
-  if (base == null || v === base) return `<div class="mb"><i style="width:${pc(v, max)}"></i>${base != null ? `<b style="left:${pc(base, max)}"></b>` : ''}</div>`;
+  if (base == null || v === base || flat) return `<div class="mb"><i style="width:${pc(v, max)}"></i>${base != null ? `<b style="left:${pc(base, max)}"></b>` : ''}</div>`;
   const lo = Math.min(v, base), hi = Math.max(v, base);
   return `<div class="mb"><span class="mb-col${v < base ? ' short' : ''}" style="width:${pc(hi, max)}"><s style="left:${v < base ? `calc(${pc(lo, hi)} - 8px)` : pc(lo, hi)}"></s><i style="width:${pc(lo, hi)}"></i></span><b style="left:${pc(base, max)}"></b></div>`;
 }
@@ -3497,7 +3499,7 @@ function vsWeek(m){
 function renderKpis(){
   const so = isPartial(weeks[wi]) ? ' so far' : '', card = (label, m) => {
     const r = vsWeek(m);
-    return `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-val num${r.v == null ? ' mute' : ''}">${r.v == null ? '–' : m.fmt(r.v)}</div>${miniBar(r.v, r.base)}<div class="kpi-sub"${r.title ? ` title="${esc(r.title)}"` : ''}>${r.html}</div></div>`;
+    return `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-val num${r.v == null ? ' mute' : ''}">${r.v == null ? '–' : m.fmt(r.v)}</div>${miniBar(r.v, r.base, r.base != null && isFlat(r.v, r.base, m))}<div class="kpi-sub">${r.html}</div></div>`;
   };
   $('trKpis').innerHTML = card('Gross takings' + so, M.gross) + card('Covers' + so, M.covers) + card('Spend a head' + so, M.spend) + card('Tips' + so, M.tips);
 }
@@ -3509,11 +3511,11 @@ function renderLast(){
   $('trLastName').textContent = n.night === t ? 'Tonight' : n.night === addD(t, -1) ? 'Last night' : 'Latest cash-up';
   const bg = baseNight(i, k, x => x.empty ? null : x.gross);
   $('trLastSub').textContent = ddm(n.night) + (bg.v != null ? ', against ' + nightName(bg) : '');
-  $('trLastKey').innerHTML = bg.v != null ? `<span><i class="k-sw" style="background:var(--c1)"></i>${esc($('trLastName').textContent)}</span><span><i class="k-tick"></i>${esc(cap(nightName(bg)))}</span>` : '';
+  $('trLastKey').innerHTML = bg.v != null ? `<span><i class="k-sw" style="background:var(--c1)"></i>${esc($('trLastName').textContent)}</span><span><i class="k-tick"></i>${esc(cap(nightName(bg)))}</span><span><i class="k-short"></i>Short</span><span><i class="k-extra"></i>More</span>` : '';
   const cell = (label, m, extra) => {
     const f = x => x.empty ? null : m.f([x]), v = f(n), b = baseNight(i, k, f);
     const sub = v == null ? 'Not typed' : b.v == null ? '' : vsWords(v, b.v, m, nightName(b));
-    return `<div><div class="kpi-label">${label}</div><div class="ls-val${v == null ? ' mute' : ''}">${v == null ? '–' : m.fmt(v)}</div>${miniBar(v, b.v)}<div class="kpi-sub"${b.v != null && v != null ? ` title="${esc(cap(nightShort(b)) + ': ' + m.fmt(b.v))}"` : ''}>${sub}</div>${extra || ''}</div>`;
+    return `<div><div class="kpi-label">${label}</div><div class="ls-val${v == null ? ' mute' : ''}">${v == null ? '–' : m.fmt(v)}</div>${miniBar(v, b.v, v != null && b.v != null && isFlat(v, b.v, m))}<div class="kpi-sub">${sub}</div>${extra || ''}</div>`;
   };
   const lunch = n.lunch != null ? `<div class="kpi-sub">Lunch ${m0(n.lunch)} · evening ${m0(n.evening)}</div>` : '';
   const cash = n.over == null ? '<div><div class="kpi-label">Cash</div><div class="ls-val mute">–</div><div class="mb empty"></div><div class="kpi-sub">Not typed</div></div>'
@@ -3526,8 +3528,8 @@ function renderPace(){
   if (!h || h.est == null) { box.hidden = true; return; }
   const nm = cmpName(h.left, h.n), whole = cmpName(K7, h.n), lastDay = WKN[h.done[h.done.length - 1]];
   box.hidden = false;
-  box.innerHTML = `<div><div class="kpi-label">Heading for about</div><div class="ls-val">${about(M.gross, h.est)}</div>${(() => { const mx = Math.max(h.est, h.whole) * 1.08; return `<div class="mb pace" title="${esc('Blue: so far. Pale blue: the rest of the week, as it went then. The line: ' + whole + ', ' + m0(h.whole))}"><i style="width:${pc(h.so, mx)}"></i><u style="left:${pc(h.so, mx)};width:${pc(h.rest, mx)}"></u><b style="left:${pc(h.whole, mx)}"></b></div>`; })()}<div class="kpi-sub">${m0(h.so)} so far (blue), plus ${esc(nm)} (${m0(h.rest)}, pale blue). The line: ${esc(whole)}, ${m0(h.whole)}.</div></div>`
-    + `<div><div class="kpi-label">How far through the week</div><div class="ls-val">${Math.round(h.inBy)}%</div><div class="pace-bar"><i style="width:${Math.min(100, Math.round(h.inBy))}%"></i></div><div class="kpi-sub">In ${esc(whole)}, ${Math.round(h.inBy)}% of the takings were in by ${lastDay} night.</div></div>`;
+  box.innerHTML = `<div><div class="kpi-label">Heading for about</div><div class="ls-val">${about(M.gross, h.est)}</div>${(() => { const mx = Math.max(h.est, h.whole) * 1.08; return `<div class="mb pace" title="${esc(m0(h.so) + ' so far (blue), plus ' + nm + ' (' + m0(h.rest) + ', pale blue). The line: ' + whole + ', ' + m0(h.whole))}"><i style="width:${pc(h.so, mx)}"></i><u style="left:${pc(h.so, mx)};width:${pc(h.rest, mx)}"></u><b style="left:${pc(h.whole, mx)}"></b></div>`; })()}<div class="kpi-sub">${esc(cap(whole))}: ${m0(h.whole)}</div></div>`
+    + `<div><div class="kpi-label">How far through the week</div><div class="ls-val" title="${esc('In ' + whole + ', ' + Math.round(h.inBy) + '% of the takings were in by ' + lastDay + ' night.')}">${Math.round(h.inBy)}%</div><div class="pace-bar"><i style="width:${Math.min(100, Math.round(h.inBy))}%"></i></div></div>`;
 }
 // takings each night: a column per night (`gapBar`), the line is the same night of what it's compared with; nights to come are pale
 function renderEachNight(){
@@ -3552,10 +3554,11 @@ function renderEachNight(){
     const rowsT = [];
     if (r.v != null) {
       const x0 = cx - bw / 2;
-      gapBar(svg, Object.assign({class: 'b-bar'}, delay), (t, rr) => vbar(x0, bw, y(0), y(t), rr), (a, c) => `M${x0},${y(a)}V${y(c)}H${x0 + bw}V${y(a)}Z`, r.v, b.v, 6, 6 / (y(0) - y(1)));
-      if (b.v != null) { anyB = true; if (r.v !== b.v) (r.v > b.v ? anyUp = true : anyDn = true); el('rect', {x: x0 - 7, y: y(b.v) - 1, width: bw + 14, height: 2, rx: 1, class: 'b-tick'}, svg); }
+      const flat = b.v != null && isFlat(r.v, b.v, M.gross);
+      gapBar(svg, Object.assign({class: 'b-bar'}, delay), (t, rr) => vbar(x0, bw, y(0), y(t), rr), (a, c) => `M${x0},${y(a)}V${y(c)}H${x0 + bw}V${y(a)}Z`, r.v, flat ? null : b.v, 6, 6 / (y(0) - y(1)));
+      if (b.v != null) { anyB = true; if (!flat) (r.v > b.v ? anyUp = true : anyDn = true); el('rect', {x: x0 - 7, y: y(b.v) - 1, width: bw + 14, height: 2, rx: 1, class: 'b-tick'}, svg); }
       txt(svg, cx, Math.min(y(r.v), b.v != null ? y(b.v) : Infinity) - 9, m0(r.v), 'cap-t', 'middle');
-      if (b.v != null) { const d = r.v - b.v, flat = Math.abs(pct(r.v, b.v) || 0) < 4; txt(svg, cx, H - 7, flat ? '≈ About the same' : (d > 0 ? '▲ ' : '▼ ') + m0(Math.abs(Math.round(d))) + ' ' + nightTag(b), 'dt' + (flat ? '' : d > 0 ? ' up' : ' dn'), 'middle'); }
+      if (b.v != null) { const d = r.v - b.v; txt(svg, cx, H - 7, flat ? '≈ Same' : (d > 0 ? '▲ ' : '▼ ') + m0(Math.abs(Math.round(d))), 'dt' + (flat ? '' : d > 0 ? ' up' : ' dn'), 'middle'); }
       rowsT.push(['Gross takings', m0(r.v)]);
       if (b.v != null) rowsT.push([nightShort(b), m0(b.v)]);
       if (n.lunch != null) rowsT.push(['Lunch (to 5pm)', m0(n.lunch)], ['Evening', m0(n.evening)]);
@@ -3572,10 +3575,10 @@ function renderEachNight(){
     hit.addEventListener('mouseleave', () => { hl.setAttribute('opacity', 0); untip(); });
   });
   $('trEnKey').hidden = false;
-  $('trEnKey').innerHTML = '<span><i class="k-sw" style="background:var(--c1)"></i>Takings that night</span>'
-    + (anyB || anyG ? `<span><i class="k-tick" style="width:14px;height:2px"></i>${esc(AVGS[cmpSel] ? 'A usual night for that weekday (average of ' + AVGS[cmpSel][1] + ')' : 'The same night, ' + cmpName(K7, 1))}</span>` : `<span class="na">${esc(cmpNone(wi))}</span>`)
-    + (anyDn ? '<span><i class="k-short"></i>Short of it</span>' : '') + (anyUp ? '<span><i class="k-extra"></i>More than it</span>' : '')
-    + (anyG ? '<span><i class="k-ghost"></i>Still to come: ' + (AVGS[cmpSel] ? 'what it usually is' : 'what it was then') + '</span>' : '');
+  $('trEnKey').innerHTML = '<span><i class="k-sw" style="background:var(--c1)"></i>Takings</span>'
+    + (anyB || anyG ? `<span title="${esc(AVGS[cmpSel] ? 'A usual night for that weekday (average of ' + AVGS[cmpSel][1] + ')' : 'The same night, ' + cmpName(K7, 1))}"><i class="k-tick" style="width:14px;height:2px"></i>${esc(AVGS[cmpSel] ? 'Usual' : cmpShort())}</span>` : `<span class="na">${esc(cmpNone(wi))}</span>`)
+    + (anyDn ? '<span><i class="k-short"></i>Short</span>' : '') + (anyUp ? '<span><i class="k-extra"></i>More</span>' : '')
+    + (anyG ? '<span><i class="k-ghost"></i>To come</span>' : '');
 }
 // the small panels
 // a donut for a share of the whole: one ring per part with a 2px gap, the total in the middle, the legend beside it
@@ -3593,23 +3596,19 @@ function donutHTML(parts, fmt, word){
     + `<text x="${S / 2}" y="${S / 2 + 2}" text-anchor="middle" class="dn-big">${esc(fmt(tot))}</text><text x="${S / 2}" y="${S / 2 + 20}" text-anchor="middle" class="dn-sm">${word}</text></svg>`
     + '<div class="g-leg">' + parts.map(p => `<span><i class="k-sw" style="background:var(${p.c})"></i>${esc(p.name)}</span><b>${fmt(p.v)}</b><em>${pcOf(p.v, tot)}</em>`).join('') + '</div></div>';
 }
-function shareNote(m, what, tail){   // a share measure in what it's compared with
-  const b = baseOf(m, wi); if (b.v == null) return '';
-  return `<p class="g-note">${esc(cap(cmpName(b.ks, b.n)))}: ${what} <b>${pct1(b.v)}</b> ${tail}.</p>`;
-}
 function renderGlance(){
   const wk = weeks[wi], o = onDays(wk, daysOf(wk)), so = isPartial(wk), none = w => `<div class="tr-empty" style="min-height:90px;padding:0">${w}</div>`, nothing = so ? 'Nothing in yet this week.' : 'No cash-ups this week.';
   const panel = (id, title, body, cls) => `<div class="panel ${cls || ''}"><div class="panel-head"><h2>${title}</h2><button class="btn sm" type="button" data-look="${id}">Look closer</button></div><div class="panel-body">${body}</div></div>`;
   const sell = donutHTML(M.sellSplit.parts().map(p => ({ name: p.name, c: p.c, v: sum(o, p.f) })), m0, 'sold');
-  const sellB = sell ? sell + shareNote(M.drinkShare, 'drinks were', 'of what we sold') : none(nothing);
+  const sellB = sell ? sell : none(nothing);
   const pay = donutHTML(M.paySplit.parts().map(p => ({ name: p.name, c: p.c, v: sum(o, p.f) })), m0, 'paid');
-  const payB = pay ? pay + shareNote(M.cashShare, 'cash was', 'of what was paid') : none(nothing);
+  const payB = pay ? pay : none(nothing);
   const tip2 = donutHTML(M.tipsSplit.parts().map(p => ({ name: p.name, c: p.c, v: sum(o, p.f) })), m0, 'tips');
-  const tipsB = tip2 ? tip2 + shareNote(M.tipsCashPct, 'cash tips were', 'of all tips') : none(so ? 'No tips typed yet this week.' : 'No tips typed this week.');
+  const tipsB = tip2 ? tip2 : none(so ? 'No tips typed yet this week.' : 'No tips typed this week.');
   const ns = withOver(o);
   const cashB = ns.length ? `<div class="g-big">${within(ns)} <small>of ${ns.length} ${ns.length === 1 ? 'night' : 'nights'} within £5</small></div>`
     + '<div class="g-days">' + wk.nights.map(n => `<div class="g-day" title="${esc(ddm(n.night) + (n.over != null ? ': ' + overWords(n.over) : n.night >= tonight() ? ': not yet' : ''))}"><span>${DY[n.weekday]}</span><b class="${overCls(n.over)}">${n.over == null ? '–' : Math.abs(n.over) < 0.005 ? '£0' : signed(n.over, moneyP)}</b></div>`).join('') + '</div>'
-    + `<p class="g-note">Net ${so ? 'so far' : 'for the week'}: <b>${signed(sum(ns, n => n.over), moneyP)}</b>. Minus means more cash than expected.</p>` : none(nothing);
+    + `<p class="g-note" title="Minus means more cash than expected.">Net <b>${signed(sum(ns, n => n.over), moneyP)}</b></p>` : none(nothing);
   const it = vsWeek(M.itCount), gc = sum(o, n => n.giftCount || 0), gv = sum(o, n => n.giftValue || 0);
   const tally = {}; for (const n of o) for (const [k, v] of Object.entries(n.itDeals || {})) tally[k] = (tally[k] || 0) + v;
   const topDeal = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0];
@@ -3637,7 +3636,7 @@ function usualFor(n, f){
 function nightWords(v, b, m, u){
   const wd = WKN[b.k];
   if (b.v == null) return { l1: cmpNone(wi), l2: '', cls: 'flat' };
-  const name = nightName(b), diff = v - b.v, flat = m.pts ? Math.abs(diff) < 0.5 : Math.abs(pct(v, b.v) || 0) < 4;
+  const name = nightName(b), diff = v - b.v, flat = isFlat(v, b.v, m);
   const l1 = flat ? 'About the same as ' + name : (m.pts ? signed(diff, x => x.toFixed(1)) + ' points' : signed(diff, m.fmt)) + ' on ' + name;
   const l2 = u.n < 3 ? '' : v > u.hi ? (u.beatAll ? 'Highest ' + wd + ' on this laptop' : 'Highest since ' + dm(u.since.night)) : v < u.lo ? 'Lowest of the last ' + u.n + ' ' + wd + 's' : '';
   return { l1, l2, cls: flat ? 'flat' : diff > 0 ? 'up' : 'down' };
@@ -3728,14 +3727,15 @@ function chartNights(host, m, wk, out){
     s.row.innerHTML = `<div class="day">${s.dayName}</div><div class="val">${m.fmt(r.v)}</div><div class="cw"></div><div class="lab"><div class="l1">${arrowHTML(w.cls)}<span>${esc(w.l1)}</span></div><div class="l2">${esc(w.l2)}</div></div>`;
     const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': s.dayName + ': ' + m.fmt(r.v) + '. ' + w.l1}, s.row.querySelector('.cw'));
     grid(svg);
-    if (!dot) gapBar(svg, {class: 'b-bar'}, (t, rr) => hbar(0, x(t), 13, 8, rr), (a, c) => `M${a ? x(a) : 0},13H${x(c)}V21H${a ? x(a) : 0}Z`, r.v, b.v, 4, 4 / (x(1) - x(0)));
-    if (b.v != null) { anyB = true; if (!dot && r.v !== b.v) (r.v > b.v ? anyUp = true : anyDn = true); el('rect', {x: x(b.v) - 1, y: 4, width: 2, height: 26, rx: 1, class: 'b-tick'}, svg); }
+    const flat = b.v != null && isFlat(r.v, b.v, m);
+    if (!dot) gapBar(svg, {class: 'b-bar'}, (t, rr) => hbar(0, x(t), 13, 8, rr), (a, c) => `M${a ? x(a) : 0},13H${x(c)}V21H${a ? x(a) : 0}Z`, r.v, flat ? null : b.v, 4, 4 / (x(1) - x(0)));
+    if (b.v != null) { anyB = true; if (!dot && !flat) (r.v > b.v ? anyUp = true : anyDn = true); el('rect', {x: x(b.v) - 1, y: 4, width: 2, height: 26, rx: 1, class: 'b-tick'}, svg); }
     if (dot) el('circle', {cx: x(r.v), cy: 17, r: 5.5, class: 'b-dot'}, svg);
     s.row.addEventListener('mousemove', ev => tip(ev, s.dayName, [[m.name, m.fmt(r.v)], ...(b.v != null ? [[nightShort(b), m.fmt(b.v)]] : []), ...(b.n > 1 ? [['Lowest to highest', m.fmt(b.lo) + ' – ' + m.fmt(b.hi)]] : [])], b.v != null ? nightNote(b) : null));
     out.push([s.dayName, m.fmt(r.v), b.v != null ? m.fmt(b.v) : '–', b.v != null ? (m.pts ? signed(r.v - b.v, a => a.toFixed(1)) + ' points' : signed(r.v - b.v, m.fmt)) : '–']);
   }
   const what = AVGS[cmpSel] ? 'A usual night for that weekday (average of ' + AVGS[cmpSel][1] + ')' : 'The same night, ' + cmpName(K7, 1);
-  return { keys: `<span><i class="${dot ? 'k-dot' : 'k-bar'}"></i>This night</span>` + (anyB || anyG ? `<span><i class="k-tick"></i>${esc(what)}</span>` : `<span class="na">${esc(cmpNone(i))}</span>`) + (anyDn ? '<span><i class="k-short"></i>Short of it</span>' : '') + (anyUp ? '<span><i class="k-extra"></i>More than it</span>' : '') + (anyG ? '<span><i class="k-ghost"></i>Still to come: ' + (AVGS[cmpSel] ? 'what it usually is' : 'what it was then') + '</span>' : ''), head: ['Night', m.name, cmpShort(), 'Difference'] };
+  return { keys: `<span><i class="${dot ? 'k-dot' : 'k-bar'}"></i>This night</span>` + (anyB || anyG ? `<span><i class="k-tick"></i>${esc(what)}</span>` : `<span class="na">${esc(cmpNone(i))}</span>`) + (anyDn ? '<span><i class="k-short"></i>Short</span>' : '') + (anyUp ? '<span><i class="k-extra"></i>More</span>' : '') + (anyG ? '<span><i class="k-ghost"></i>Still to come: ' + (AVGS[cmpSel] ? 'what it usually is' : 'what it was then') + '</span>' : ''), head: ['Night', m.name, cmpShort(), 'Difference'] };
 }
 function spanFix(lo, hi, m){ const need = m.pts ? 6 : Math.abs(hi) * 0.12; if (hi - lo < need) { const mid = (hi + lo) / 2; lo = mid - need / 2; hi = mid + need / 2; if (lo < 0) { hi -= lo; lo = 0; } } return [lo, hi]; }
 function empty(host, box){ box.remove(); host.innerHTML = `<div class="tr-empty">${isPartial(weeks[wi]) ? 'Nothing in yet this week.' : 'No figures for this week.'}</div>`; return { keys: '', head: [] }; }
