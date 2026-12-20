@@ -437,14 +437,11 @@ a.code-chip .ic{width:12px;height:12px}
 .tr-pace .kpi-sub{white-space:normal}
 /* a small bar against what it's compared with: the bar is this, the black line is the comparison */
 .mb{position:relative;height:10px;border-radius:5px;background:var(--surface-2);margin:10px 0 8px}
-.mb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c1);transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
+.mb i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--c1);transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
 .mb b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
-.mb-col{position:absolute;left:0;top:0;bottom:0;border-radius:4px;overflow:hidden;transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
-.mb .mb-col i{border-radius:0;animation:none}
-.mb-col.short{border-radius:4px 0 0 4px}
-.mb .mb-col.short i{border-radius:0 4px 4px 0}
-.mb-col s{position:absolute;top:0;bottom:0;right:0;background:var(--c-extra)}
-.mb-col.short s{background:var(--c-short)}
+.mb i.to-line{border-radius:5px 0 0 5px}
+.mb s.mb-more,.mb s.mb-short{position:absolute;top:0;bottom:0;background:var(--c-extra);border-radius:0 5px 5px 0;transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
+.mb s.mb-short{background:var(--c-short);border-radius:0}
 .mb.empty{opacity:.6}
 .mb.pace i{border-radius:4px 0 0 4px}
 .mb.pace u{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--c1) 26%,transparent);border-radius:0 4px 4px 0}
@@ -466,7 +463,7 @@ a.code-chip .ic{width:12px;height:12px}
 @keyframes tr-growx{from{transform:scaleX(0)}}
 .en-chart .b-bar,.en-chart .b-ghost,.wk-chart .col,.wk-chart .col-est{transform-box:fill-box;transform-origin:50% 100%;animation:tr-grow .6s cubic-bezier(.2,.8,.2,1) both}
 .nights .b-bar,.nights path.b-ghost{transform-box:fill-box;transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
-@media (prefers-reduced-motion:reduce){.mb i,.mb-col,.en-chart .b-bar,.en-chart .b-ghost,.wk-chart .col,.wk-chart .col-est,.nights .b-bar,.nights path.b-ghost{animation:none}}
+@media (prefers-reduced-motion:reduce){.mb i,.mb s,.en-chart .b-bar,.en-chart .b-ghost,.wk-chart .col,.wk-chart .col-est,.nights .b-bar,.nights path.b-ghost{animation:none}}
 .k-ghost{width:12px;height:12px;border-radius:3px;background:color-mix(in srgb,var(--c1) 18%,transparent)}
 .k-extra,.k-short{width:12px;height:12px;border-radius:3px;background:var(--c-extra)} .k-short{background:var(--c-short)}
 @media (max-width:860px){.tr-last-body{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-last-body > div{border-left:0 !important;border-top:1px solid var(--line)}#trCmp{width:100%}.tr-pace{grid-template-columns:minmax(0,1fr)}.tr-pace > div + div{border-left:0;border-top:1px solid var(--line)}}
@@ -511,6 +508,7 @@ a.code-chip .ic{width:12px;height:12px}
 .tr-glance .panel-body{flex:1}
 .g-big{font-size:26px;font-weight:600;letter-spacing:-.6px;line-height:1.2;font-variant-numeric:tabular-nums}
 .g-big small{font-size:15px;font-weight:500;letter-spacing:0;color:var(--ink-2);margin-left:4px}
+.kpi-sub em.vs,.g-sub em.vs{font-style:normal;color:var(--ink-3)}
 .g-note{margin:14px 0 0;font-size:13px;color:var(--ink-3)}
 .g-note b{color:var(--ink-2);font-weight:600}
 .g-donut{display:grid;grid-template-columns:148px minmax(0,1fr);gap:28px;align-items:center}
@@ -3207,7 +3205,7 @@ function gapBar(parent, attrs, col, part, v, u, r, ru){   // ru: the rounding in
   const g = el('g', attrs, parent);
   if (u == null || v === u) { el('path', {d: col(v, r)}, g); return g; }
   if (v < u) { el('path', {d: part(Math.max(0, v - ru * 1.5), u), class: 'b-short'}, g); el('path', {d: col(v, r)}, g); return g; }   // short: blue keeps its rounded end, red behind it (only around that end) up to the line
-  const id = 'gap' + (++gapN), lo = u, hi = v;
+  const id = 'gap' + (++gapN), lo = u, hi = Math.max(v, u + ru * 1.2);   // at least a full rounded cap of green
   el('path', {d: col(hi, r)}, el('clipPath', {id}, g));
   const c = el('g', {'clip-path': `url(#${id})`}, g);
   el('path', {d: part(0, lo)}, c);
@@ -3470,19 +3468,21 @@ const overWords = v => Math.abs(v) < 0.005 ? 'Spot on' : moneyP(Math.abs(v)) + (
 // within this it's "about the same": no red or green, ≈ instead of ▲▼
 const isFlat = (v, base, m) => m.pts ? Math.abs(v - base) < 0.5 : Math.abs(pct(v, base) || 0) < 2;
 // a number against its comparison: "▲ 9%" on the page, "9% more than a usual Mon–Thu (£x)" on hover
-function vsWords(v, base, m, name){
+function vsWords(v, base, m, name, tag){   // tag: also name it after the short words, "▲ 4% vs a usual Mon–Sat" / "Same as …"
   const d = v - base, p = pct(v, base), flat = isFlat(v, base, m), amt = m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(p)) + '%';
   const words = (flat ? 'About the same as ' + name : amt + (d > 0 ? ' more than ' : ' less than ') + name) + ' (' + m.fmt(base) + ')';
-  return arrowHTML(flat ? 'flat' : d > 0 ? 'up' : 'down') + `<span title="${esc(words)}">${flat ? 'Same' : esc(m.pts ? Math.abs(d).toFixed(1) + ' pts' : amt)}</span>`;
+  return arrowHTML(flat ? 'flat' : d > 0 ? 'up' : 'down') + `<span title="${esc(words)}">${flat ? 'Same' : esc(m.pts ? Math.abs(d).toFixed(1) + ' pts' : amt)}${tag ? ` <em class="vs">${flat ? 'as' : 'vs'} ${esc(name)}</em>` : ''}</span>`;
 }
 // small bars (`.mb`): the black line is what it's compared with, on a scale from 0; the bar is blue up to the lower of the two, then green on to this (more) or red up to the line (short), as one bar
 const pc = (a, b) => (b ? Math.max(0, Math.min(100, a / b * 100)) : 0).toFixed(1) + '%';
 function miniBar(v, base, flat){
   if (v == null) return '<div class="mb empty"></div>';
   const max = Math.max(v, base || 0) * 1.15 || 1;
-  if (base == null || v === base || flat) return `<div class="mb"><i style="width:${pc(v, max)}"></i>${base != null ? `<b style="left:${pc(base, max)}"></b>` : ''}</div>`;
-  const lo = Math.min(v, base), hi = Math.max(v, base);
-  return `<div class="mb"><span class="mb-col${v < base ? ' short' : ''}" style="width:${pc(hi, max)}"><s style="left:${v < base ? `calc(${pc(lo, hi)} - 8px)` : pc(lo, hi)}"></s><i style="width:${pc(lo, hi)}"></i></span><b style="left:${pc(base, max)}"></b></div>`;
+  if (base == null) return `<div class="mb"><i style="width:${pc(v, max)}"></i></div>`;
+  // about the same: the bar ends exactly at the line, flat under it, so the two never nearly-but-not-quite meet
+  if (v === base || flat) return `<div class="mb"><i class="to-line" style="width:${pc(base, max)}"></i><b style="left:${pc(base, max)}"></b></div>`;
+  if (v > base) return `<div class="mb"><i class="to-line" style="width:${pc(base, max)}"></i><s class="mb-more" style="left:${pc(base, max)};width:max(calc(${pc(v, max)} - ${pc(base, max)}), 10px)"></s><b style="left:${pc(base, max)}"></b></div>`;
+  return `<div class="mb"><s class="mb-short" style="left:calc(${pc(v, max)} - 10px);width:calc(${pc(base, max)} - ${pc(v, max)} + 10px)"></s><i style="width:${pc(v, max)}"></i><b style="left:${pc(base, max)}"></b></div>`;
 }
 // overs and unders: a dot on a line, the grey band is within £5 either way
 function miniOver(o){
@@ -3494,7 +3494,7 @@ function vsWeek(m){
   if (v == null) return { v, html: isPartial(wk) ? 'Nothing in yet this week' : 'No figures this week' };
   const b = baseOf(m, wi, ks); if (b.v == null) return { v, html: esc(cmpNone(wi)) };
   const name = cmpName(ks, b.n);
-  return { v, base: b.v, name, html: vsWords(v, b.v, m, name), title: cap(name) + ': ' + m.fmt(b.v) };
+  return { v, base: b.v, name, html: vsWords(v, b.v, m, name, true), title: cap(name) + ': ' + m.fmt(b.v) };
 }
 function renderKpis(){
   const so = isPartial(weeks[wi]) ? ' so far' : '', card = (label, m) => {
@@ -3555,9 +3555,9 @@ function renderEachNight(){
     if (r.v != null) {
       const x0 = cx - bw / 2;
       const flat = b.v != null && isFlat(r.v, b.v, M.gross);
-      gapBar(svg, Object.assign({class: 'b-bar'}, delay), (t, rr) => vbar(x0, bw, y(0), y(t), rr), (a, c) => `M${x0},${y(a)}V${y(c)}H${x0 + bw}V${y(a)}Z`, r.v, flat ? null : b.v, 6, 6 / (y(0) - y(1)));
+      gapBar(svg, Object.assign({class: 'b-bar'}, delay), (t, rr) => vbar(x0, bw, y(0), y(t), rr), (a, c) => `M${x0},${y(a)}V${y(c)}H${x0 + bw}V${y(a)}Z`, flat ? b.v : r.v, flat ? null : b.v, flat ? 0 : 6, 6 / (y(0) - y(1)));   // about the same: flat top right under the line
       if (b.v != null) { anyB = true; if (!flat) (r.v > b.v ? anyUp = true : anyDn = true); el('rect', {x: x0 - 7, y: y(b.v) - 1, width: bw + 14, height: 2, rx: 1, class: 'b-tick'}, svg); }
-      txt(svg, cx, Math.min(y(r.v), b.v != null ? y(b.v) : Infinity) - 9, m0(r.v), 'cap-t', 'middle');
+      txt(svg, cx, Math.min(y(r.v), b.v != null ? y(b.v) - (r.v > b.v && !flat ? 8 : 0) : Infinity) - 9, m0(r.v), 'cap-t', 'middle');
       if (b.v != null) { const d = r.v - b.v; txt(svg, cx, H - 7, flat ? '≈ Same' : (d > 0 ? '▲ ' : '▼ ') + m0(Math.abs(Math.round(d))), 'dt' + (flat ? '' : d > 0 ? ' up' : ' dn'), 'middle'); }
       rowsT.push(['Gross takings', m0(r.v)]);
       if (b.v != null) rowsT.push([nightShort(b), m0(b.v)]);
@@ -3728,7 +3728,7 @@ function chartNights(host, m, wk, out){
     const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': s.dayName + ': ' + m.fmt(r.v) + '. ' + w.l1}, s.row.querySelector('.cw'));
     grid(svg);
     const flat = b.v != null && isFlat(r.v, b.v, m);
-    if (!dot) gapBar(svg, {class: 'b-bar'}, (t, rr) => hbar(0, x(t), 13, 8, rr), (a, c) => `M${a ? x(a) : 0},13H${x(c)}V21H${a ? x(a) : 0}Z`, r.v, flat ? null : b.v, 4, 4 / (x(1) - x(0)));
+    if (!dot) gapBar(svg, {class: 'b-bar'}, (t, rr) => hbar(0, x(t), 13, 8, rr), (a, c) => `M${a ? x(a) : 0},13H${x(c)}V21H${a ? x(a) : 0}Z`, flat ? b.v : r.v, flat ? null : b.v, flat ? 0 : 4, 4 / (x(1) - x(0)));
     if (b.v != null) { anyB = true; if (!dot && !flat) (r.v > b.v ? anyUp = true : anyDn = true); el('rect', {x: x(b.v) - 1, y: 4, width: 2, height: 26, rx: 1, class: 'b-tick'}, svg); }
     if (dot) el('circle', {cx: x(r.v), cy: 17, r: 5.5, class: 'b-dot'}, svg);
     s.row.addEventListener('mousemove', ev => tip(ev, s.dayName, [[m.name, m.fmt(r.v)], ...(b.v != null ? [[nightShort(b), m.fmt(b.v)]] : []), ...(b.n > 1 ? [['Lowest to highest', m.fmt(b.lo) + ' – ' + m.fmt(b.hi)]] : [])], b.v != null ? nightNote(b) : null));
