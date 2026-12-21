@@ -1325,6 +1325,21 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <div class="tid-grid" id="cuTidRows"></div>
           </div>
         </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Old weeks from Excel</h2></div>
+          <div class="panel-body">
+            <p class="muted-text">Brings the nights from the TAKINGS and DAILY TIPS sheets into Voucher Desk, so Trends and History have the past. Pick both workbooks (and any older years). They're read on this laptop only. Nothing is saved until you've checked the preview, and a night cashed up here is never changed. Do it again any time to bring in new weeks.</p>
+            <p class="help" id="xlInfo" style="margin:8px 0"></p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <label class="btn sm" style="width:fit-content;cursor:pointer"><svg class="ic"><use href="#i-upload"/></svg>Choose the Excel files<input type="file" id="xlFiles" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>
+              <button type="button" class="btn sm" id="xlRemove" hidden>Remove what came from Excel</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel" id="xlPanel" hidden>
+          <div class="panel-head"><h2>Nights to bring in</h2><span class="sub">Check these against the sheets, then press Bring in</span></div>
+          <div class="panel-body" id="xlOut"></div>
+        </div>
         </div>
       </div>
       <div class="set-sec" data-sec="backup" hidden>
@@ -1655,6 +1670,12 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           </ol>
           <h3>A card machine was swapped</h3>
           <p>Click <b>Cash-up</b>. Under <b>Card machines</b>, type the new machine's <b>TID</b> from the top of its slip.</p>
+          <h3>Bring in old weeks from Excel</h3>
+          <ol class="g-steps">
+            <li><div>Click <b>Cash-up</b>. Under <b>Old weeks from Excel</b>, press <span class="ui">Choose the Excel files</span>.</div></li>
+            <li><div>Pick the TAKINGS and DAILY TIPS files. Older years too, if you have them.</div></li>
+            <li><div>Check a few weeks in the list against the sheets. Press <span class="ui blue">Bring in</span> twice.<small>The old weeks show in Trends and in History → Cash-ups. Do it again any time to add new weeks.</small></div></li>
+          </ol>
         </div></section>
 
         <section class="panel" id="g-help"><div class="panel-body">
@@ -2984,9 +3005,10 @@ function renderCuPast(){   // History → Cash-ups
   let gross = 0;
   $('cuBody').innerHTML = nights.map(n => {
     const r = cu.nights[n], c = cuCalc(r.f); gross += c.gross || 0;
-    return `<tr data-cunight="${n}"><td>${niceNight(n)}</td><td class="r num">${moneyP(c.gross)}</td><td class="r num">${moneyP(c.pdqTotal)}</td><td class="r num">${c.v('cash') == null ? '–' : moneyP(c.v('cash'))}</td>
+    const hasG = c.v('foodNet') != null || c.v('drinksNet') != null;
+    return `<tr data-cunight="${n}"><td>${niceNight(n)}</td><td class="r num">${hasG ? moneyP(c.gross) : '–'}</td><td class="r num">${hasG ? moneyP(c.pdqTotal) : '–'}</td><td class="r num">${c.v('cash') == null ? '–' : moneyP(c.v('cash'))}</td>
       <td class="r num ov-${overCls(c.over)}">${overText(c.over)}</td><td class="r num">${moneyP(c.tips)}</td><td class="r num">${c.covers ?? '–'}</td><td>${esc(r.by || '–')}</td>
-      <td>${r.saved && r.at <= r.saved ? '<span class="pill ok">Saved</span>' : '<span class="pill mute">Not saved</span>'}</td></tr>`;
+      <td>${r.imported ? '<span class="pill">From Excel</span>' : r.saved && r.at <= r.saved ? '<span class="pill ok">Saved</span>' : '<span class="pill mute">Not saved</span>'}</td></tr>`;
   }).join('') || `<tr><td colspan="9" class="help">${all.length ? 'No cash-ups match.' : 'No cash-ups on this laptop yet.'}</td></tr>`;
   $('cuSummary').textContent = nights.length ? `${nights.length} ${plural(nights.length, 'night')} on this laptop` + (nights.length < all.length ? ` (of ${all.length})` : '') : '';
   $('cuHistTotal').textContent = nights.length ? moneyP(gross) + ' gross' : '';
@@ -3260,7 +3282,7 @@ function realNights(){
     if (c.over != null) o.over = c.over;
     const lunch = cuLunch(r.am); if (lunch != null && o.gross != null) { o.lunch = lunch; o.evening = cents(o.gross - lunch); }
     const pay = {}; ['visa', 'mastercard', 'amex', 'offline', 'giftRedeemed', 'tillCash'].forEach(k => { if (z(k) != null) pay[k] = z(k); });
-    if (Object.keys(pay).length) o.pay = pay;
+    if (['visa', 'mastercard', 'offline', 'tillCash'].some(k => pay[k] != null)) o.pay = pay;   // from the reading; nights from Excel don't have its payment lines
   });
   live().forEach(v => { const o = get(v.night); o.itCount = (o.itCount || 0) + 1; o.itValue = cents((o.itValue || 0) + (v.value || 0)); (o.itDeals = o.itDeals || {})[v.deal || 'Other'] = (o.itDeals[v.deal || 'Other'] || 0) + 1; });
   state.gifts.filter(g => !g.cancelled && g.night).forEach(g => { const o = get(g.night); o.giftCount = (o.giftCount || 0) + 1; o.giftValue = cents((o.giftValue || 0) + (g.amount || 0)); });
@@ -3392,7 +3414,8 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 // the nights of a week that are in: all of them for a past week; this week only up to last night (and tonight once it's cashed up)
 const daysOf = w => isPartial(w) ? K7.filter(k => w.nights[k].night < tonight() || w.nights[k].gross != null) : K7;
 const onDays = (w, ks) => ks.map(k => w.nights[k]).filter(n => !n.empty);
-const dayRange = ks => ks.length === 7 ? 'week' : ks.length === 1 ? WKN[ks[0]] : WK[ks[0]] + '–' + WK[ks[ks.length - 1]];
+const dayRange = ks => ks.length === 7 ? 'week' : ks.length === 1 ? WKN[ks[0]] : ks.every((k, j) => !j || k === ks[j - 1] + 1) ? WK[ks[0]] + '–' + WK[ks[ks.length - 1]]
+  : ks.slice(0, -1).map(k => WK[k]).join(', ') + ' and ' + WK[ks[ks.length - 1]];   // "Wed, Thu and Sun" when only those have it
 const wkVal = (m, w) => m.f(onDays(w, daysOf(w)));
 const yearIdx = i => weeks.findIndex(w => w.end === addD(weeks[i].end, -364));
 const pickedEnd = () => cmpSel.startsWith('w:') ? cmpSel.slice(2) : null;
@@ -3401,10 +3424,17 @@ function cmpWeeks(i, ok){
   const j = cmpSel === 'prev' ? i - 1 : cmpSel === 'year' ? yearIdx(i) : weeks.findIndex(w => w.end === pickedEnd());
   return j >= 0 && j !== i && ok(weeks[j]) ? [weeks[j]] : [];
 }
-function baseOf(m, i, ks){
+// Like for like: a night cashed up without this measure (covers not typed) is left out, and only weeks that have it on
+// every night this week has it are used, so a night missing from the weeks compared with never makes "usual" look low. whole: a whole week, as it was.
+function baseOf(m, i, ks, whole){
+  const has = n => !n.empty && m.f([n]) != null;
   ks = ks || daysOf(weeks[i]);
-  const f = w => m.f(onDays(w, ks)), ws = cmpWeeks(i, w => f(w) != null);
-  return { v: ws.length ? avg(ws.map(f)) : null, n: ws.length, ks, ws };
+  const shut = k => weeks[i].nights[k].empty;   // no cash-up that night: shut (Mondays), as it is in the weeks compared with
+  const all = ks;
+  if (!whole) ks = ks.filter(k => shut(k) || has(weeks[i].nights[k]));
+  const f = w => whole || ks.every(k => shut(k) || has(w.nights[k])) ? m.f(onDays(w, ks)) : null, ws = ks.some(k => !shut(k)) ? cmpWeeks(i, w => f(w) != null) : [];
+  const named = ks.length < all.length ? ks.filter(k => !shut(k)) : ks;   // some nights left out: name the ones used ("Wed, Thu and Sun")
+  return { v: ws.length ? avg(ws.map(f)) : null, n: ws.length, ks: named, ws };
 }
 // "a usual week", "a usual Mon–Thu", "the week before", "Mon–Thu of the same week last year", "the week ending 6 Dec"
 function cmpName(ks, n){
@@ -3495,11 +3525,11 @@ function miniOver(o){
   return `<div class="mb over"><s style="left:${x(-5)};width:${(500 / L).toFixed(1)}%"></s><u></u><em class="${Math.abs(o) > 5 ? 'out' : ''}" style="left:${x(o)}"></em></div>`;
 }
 function vsWeek(m){
-  const wk = weeks[wi], ks = daysOf(wk), v = m.f(onDays(wk, ks));
+  const wk = weeks[wi], v = m.f(onDays(wk, daysOf(wk)));
   if (v == null) return { v, html: isPartial(wk) ? 'Nothing in yet this week' : 'No figures this week' };
-  const b = baseOf(m, wi, ks); if (b.v == null) return { v, html: esc(cmpNone(wi)) };
-  const name = cmpName(ks, b.n);
-  return { v, base: b.v, name, html: vsWords(v, b.v, m, name, true), title: cap(name) + ': ' + m.fmt(b.v) };
+  const b = baseOf(m, wi), ks = b.ks; if (b.v == null) return { v, html: esc(cmpNone(wi)) };
+  const name = cmpName(ks, b.n), vv = m.f(onDays(wk, ks));
+  return { v: vv, base: b.v, name, html: vsWords(vv, b.v, m, name, true), title: cap(name) + ': ' + m.fmt(b.v) };   // on the same nights as what it's compared with
 }
 function renderKpis(){
   const so = isPartial(weeks[wi]) ? ' so far' : '', card = (label, m) => {
@@ -3813,7 +3843,7 @@ function chartWeeks(host, m, range, out){
 
   const vals = ws.map(w => wkVal(m, w)), have = vals.filter(v => v != null); if (!have.length) return empty(host, box);
   const sumK = m.kind === 'sum', rat = !sumK;
-  const ub = baseOf(m, wi, K7), u = ub.v, hd = heading(m, wi);   // the line: a whole week of what it's compared with
+  const ub = baseOf(m, wi, K7, true), u = ub.v, hd = heading(m, wi);   // the line: a whole week of what it's compared with
   const est = hd && hd.est != null ? hd.est : null;
   let min = 0, max = niceMax(Math.max(...have, u || 0, est || 0) * 1.08), step = niceStep(max, 4);
   if (rat) { const [lo, hi] = spanFix(Math.min(...have, u ?? Infinity), Math.max(...have, u ?? -Infinity), m); step = niceStep((hi - lo) || 1, 4); min = Math.floor(lo / step) * step; max = Math.ceil(hi / step) * step; if (max === min) max += step; }
@@ -3862,7 +3892,7 @@ function answer(m){
   const v = m.f(o); if (v == null) return noFig;
   const b = baseOf(m, wi, ks), h = heading(m, wi), head = h && h.est != null ? ` Heading for about <b>${about(m, h.est)}</b>.` : '';
   if (b.v == null) return `${esc(m.name)}, ${say}: <b>${m.fmt(v)}</b>. ${esc(cmpNone(wi))}.` + head;
-  const name = esc(cmpName(ks, b.n)), d = v - b.v, flat = m.pts ? Math.abs(d) < 0.5 : Math.abs(pct(v, b.v)) < 2;
+  const name = esc(cmpName(b.ks, b.n)), d = v - b.v, flat = m.pts ? Math.abs(d) < 0.5 : Math.abs(pct(v, b.v)) < 2;
   return `${esc(m.name)}, ${say}: <b>${m.fmt(v)}</b>, ` + (flat ? `about the same as ${name} (${m.fmt(b.v)}).` : `${m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(pct(v, b.v))) + '%'} ${d > 0 ? 'higher' : 'lower'} than ${name} (${m.fmt(b.v)}).`) + head;
 }
 
@@ -4867,8 +4897,216 @@ document.addEventListener('change', e => {
   if (new Set(ends).size < ends.length) toast(`PDQ ${+i + 1} saved, but two machines end in the same 3 numbers. Type every machine's whole TID.`, 'warn');
   else toast(`PDQ ${+i + 1} saved.`);
 });
+/* ---------- Old weeks from the Excel sheets (Settings → Cash-up) ----------
+   Reads the TAKINGS and DAILY TIPS workbooks on this laptop and turns each night into a cash-up, so Trends and History
+   have the past. An .xlsx is a zip of XML files: it's unzipped here (DecompressionStream) and read with no library.
+   Only the week tabs' figures are read: never staff names (the tips sheet's lower half), and nothing is uploaded or kept
+   but the numbers. Imported nights are marked (imported, by 'Excel'); a night cashed up in Voucher Desk is never replaced. */
+const XL_DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const XL_RULES = {   // TAKINGS line names (column B, or A in some tabs), as Fill Excel matches them
+  foodNet: /FOOD NET/, drinksNet: /DRINKS NET/, discount: /^WS ?1 DISCOUNT$/, itDisc: /^ITISON.*DISC/,
+  charity: /CHARITY|COMMUNITY/, giftSold: /VOUCHER SALE/, staffProduce: /STAFF PRODUCE/, depositsPaid: /DEPOSITS? PAID/,
+  paidOut: /PAID OUT/, itRev: /^ITISON( REVENUE)?$/, pdq1: /^LESS PDQ 1\b/, pdq2: /^LESS PDQ 2\b/, pdq3: /^LESS PDQ 3\b/,
+  pdq4: /^LESS PDQ 4\b/, pdq5: /^LESS PDQ 5\b/, pdq6: /^LESS PDQ 6\b/, pdqRefund: /PDQ REFUND/, pdqTips: /^PDQ TIPS/,
+  amex: /^AMEX/, comped: /VOUCHERS.*(COMP|INHOUSE|IN-HOUSE)/, giftRedeemed: /VOUCHERS REDEEMED/, depositRedeemed: /DEPOSIT REDEEMED/,
+  cash: /CASH LODGEMENT/, covers: /^COVERS/, _sub: /DAILY SUB TOTAL/
+};
+const xlDec = s => s.replace(/&(lt|gt|quot|apos|amp|#\d+|#x[\da-f]+);/gi, (m, e) => ({ lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' })[e.toLowerCase()]
+  ?? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)));
+async function xlsxOpen(buf){
+  const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), files = {};
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("isn't an Excel file (.xlsx)");
+  let p = dv.getUint32(eocd + 16, true);
+  for (let n = dv.getUint16(eocd + 10, true); n > 0 && dv.getUint32(p, true) === 0x02014b50; n--) {
+    const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+    files[name.replace(/^\//, '')] = { method, size, off };
+    p += 46 + nl + el + cl;
+  }
+  const text = async name => {
+    const f = files[name]; if (!f) return null;
+    const start = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true), raw = u8.subarray(start, start + f.size);
+    if (f.method === 0) return new TextDecoder().decode(raw);
+    const out = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new TextDecoder().decode(await new Response(out).arrayBuffer());
+  };
+  const wbx = await text('xl/workbook.xml'), rels = await text('xl/_rels/workbook.xml.rels');
+  if (!wbx || !rels) throw new Error("isn't an Excel workbook");
+  const target = {}; for (const m of rels.matchAll(/<Relationship\b[^>]*>/g)) { const id = /\bId="([^"]+)"/.exec(m[0]), t = /\bTarget="([^"]+)"/.exec(m[0]); if (id && t) target[id[1]] = t[1].startsWith('/') ? t[1].slice(1) : 'xl/' + t[1]; }
+  const sheets = [...wbx.matchAll(/<sheet\b[^>]*>/g)].map(m => ({ name: xlDec((/\bname="([^"]*)"/.exec(m[0]) || [])[1] || ''), path: target[(/\br:id="([^"]+)"/.exec(m[0]) || [])[1]] })).filter(s => s.path);
+  const ss = await text('xl/sharedStrings.xml'), strings = ss ? [...ss.matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => xlDec([...m[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(t => t[1]).join(''))) : [];
+  // A tab's top rows as a grid of values (numbers, text, or null), as Excel last worked them out.
+  async function grid(sheet, maxRow, maxCol = 16){
+    let x = await text(sheet.path); if (!x) return [];
+    const cut = x.search(new RegExp(`<row\\b[^>]*\\br="${maxRow + 1}"`)); if (cut > 0) x = x.slice(0, cut);
+    const g = [];
+    for (const m of x.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const ref = /\br="([A-Z]+)(\d+)"/.exec(m[1]); if (!ref) continue;
+      const r = +ref[2] - 1; let c = 0; for (const ch of ref[1]) c = c * 26 + ch.charCodeAt(0) - 64; c--;
+      if (r >= maxRow || c >= maxCol) continue;
+      const t = (/\bt="([^"]+)"/.exec(m[1]) || [])[1], body = m[2] || '', v = (/<v>([\s\S]*?)<\/v>/.exec(body) || [])[1];
+      let val = null;
+      if (t === 's') val = v != null ? strings[+v] ?? null : null;
+      else if (t === 'inlineStr') val = xlDec([...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(t => t[1]).join(''));
+      else if (t === 'str') val = v != null ? xlDec(v) : null;
+      else if (t === 'e' || t === 'b') val = null;
+      else if (v != null && v !== '') val = Number(v);
+      (g[r] = g[r] || [])[c] = val;
+    }
+    return g;
+  }
+  return { sheets, grid };
+}
+// "13.9.26", "01.03.26 ", "6.12.2026" → the Sunday it names, as a night key; null if it isn't a date.
+function xlTabDate(name){
+  const m = String(name).trim().match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{2}|\d{4})$/); if (!m) return null;
+  const y = m[3].length === 2 ? 2000 + +m[3] : +m[3], d = new Date(y, +m[2] - 1, +m[1]);
+  return d.getMonth() === +m[2] - 1 ? xlKey(d) : null;
+}
+const xlKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const xlSerial = n => { if (typeof n !== 'number' || n < 30000 || n > 80000) return null; const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 864e5); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); };   // Excel's day numbers
+const xlShift = (k, n) => { const [y, m, d] = k.split('-').map(Number); return xlKey(new Date(y, m - 1, d + n)); };
+const xlNum = v => typeof v === 'number' && isFinite(v) ? Math.round(v * 100) / 100 : typeof v === 'string' && /^\s*-?£?[\d,]*\.?\d+\s*$/.test(v) ? Math.round(parseFloat(v.replace(/[£,\s]/g, '')) * 100) / 100 : null;
+const xlDay = v => typeof v === 'string' ? XL_DAYS.indexOf(v.trim().slice(0, 3).toUpperCase()) : -1;
+// The night for weekday i (0 = Monday) of a tab: the date typed on the sheet when it's in that tab's week, else from the tab's name.
+function xlNight(i, cell, sunday, flags){
+  const typed = xlSerial(cell), named = sunday && xlShift(sunday, i - 6);
+  if (typed && named && typed !== named) { if (!flags.includes('dates')) flags.push('dates'); return named; }
+  return named || typed;
+}
+
+// TAKINGS: a column per day, a row per line.
+async function xlTakings(book, tab, sunday){
+  const g = await book.grid(tab, 80), flags = [], nights = {};
+  let lab = -1;
+  for (let r = 0; r < 20 && lab < 0; r++) for (let c = 0; c < 4; c++) if (typeof g[r]?.[c] === 'string' && /FOOD NET/i.test(g[r][c])) { lab = c; break; }
+  if (lab < 0) return null;
+  const dayRow = g.findIndex((row, i) => i < 10 && row && row.filter((v, j) => j > lab && xlDay(v) >= 0).length >= 5);
+  if (dayRow < 0) return { flags: ['no day names'], nights };
+  const label = r => typeof g[r]?.[lab] === 'string' ? g[r][lab].trim().toUpperCase().replace(/\s+/g, ' ') : '';
+  const rowOf = {}; for (const [k, re] of Object.entries(XL_RULES)) { for (let r = dayRow + 1; r < g.length; r++) if (re.test(label(r))) { rowOf[k] = r; break; } }
+  g[dayRow].forEach((v, c) => {
+    const i = xlDay(v); if (c <= lab || i < 0) return;
+    const night = xlNight(i, g[dayRow + 1]?.[c], sunday, flags); if (!night) return;
+    const f = {}; let sub = null;
+    for (const [k, r] of Object.entries(rowOf)) { const n = xlNum(g[r]?.[c]); if (n == null) continue; if (k === '_sub') sub = n; else f[k] = n; }
+    if (!f.foodNet && !f.drinksNet) return;   // shut, or not typed
+    nights[night] = { f, sub };
+  });
+  return { flags, nights };
+}
+// DAILY TIPS: a row per day under CASH (AM, PM) and CARD (AM, PM).
+async function xlTips(book, tab, sunday){
+  const g = await book.grid(tab, 20), flags = [], nights = {};
+  const head = g.findIndex(row => row && row.some(v => typeof v === 'string' && v.trim() === 'CASH') && row.some(v => typeof v === 'string' && v.trim() === 'CARD'));
+  if (head < 0) return null;
+  const cashC = g[head].findIndex(v => typeof v === 'string' && v.trim() === 'CASH'), cardC = g[head].findIndex(v => typeof v === 'string' && v.trim() === 'CARD');
+  for (let r = head + 1; r < Math.min(g.length, head + 12); r++) {
+    const row = g[r] || [], lc = row.findIndex((v, j) => j < cashC && xlDay(v) >= 0); if (lc < 0) continue;
+    const night = xlNight(xlDay(row[lc]), row[lc + 1], sunday, flags); if (!night || nights[night]) continue;
+    const t = { amCash: xlNum(row[cashC]), pmCash: xlNum(row[cashC + 1]), amCard: xlNum(row[cardC]), pmCard: xlNum(row[cardC + 1]) };
+    if (Object.values(t).some(n => n)) nights[night] = t;
+  }
+  return { flags, nights };
+}
+let xlImport = null;   // what the chosen files hold, until imported or cancelled
+async function xlRead(files){
+  const out = { nights: {}, books: [], errors: [], weeks: {} };
+  for (const file of files) {
+    let book; try { book = await xlsxOpen(await file.arrayBuffer()); } catch(e){ out.errors.push(`${file.name}: ${e.message}`); continue; }
+    const info = { file: file.name, kind: '', weeks: 0, nights: 0, from: null, to: null, skipped: [] };
+    for (const tab of book.sheets) {
+      const sunday = xlTabDate(tab.name);
+      if (!sunday) continue;   // TRONC tabs and anything else that isn't a week
+      let got = null, kind = '';
+      try { got = await xlTakings(book, tab, sunday); kind = 'takings'; if (!got) { got = await xlTips(book, tab, sunday); kind = 'tips'; } }
+      catch(e){ info.skipped.push(tab.name.trim()); continue; }
+      if (!got) { info.skipped.push(tab.name.trim()); continue; }
+      info.kind = info.kind || kind; info.weeks++;
+      const wk = out.weeks[sunday] = out.weeks[sunday] || { sunday, tabs: [], flags: new Set() };
+      wk.tabs.push(`${kind === 'takings' ? 'TAKINGS' : 'TIPS'} ${tab.name.trim()}`);
+      got.flags.forEach(f => wk.flags.add(f));
+      for (const [n, v] of Object.entries(got.nights)) {
+        const o = out.nights[n] = out.nights[n] || { f: {}, sub: null };
+        if (kind === 'takings') { if (o.hadTakings) wk.flags.add('twice'); o.hadTakings = true; Object.assign(o.f, v.f); o.sub = v.sub; }
+        else { if (o.hadTips) wk.flags.add('twice'); o.hadTips = true; o.tips = v; }
+        info.nights++; if (!info.from || n < info.from) info.from = n; if (!info.to || n > info.to) info.to = n;
+      }
+    }
+    if (!info.weeks) out.errors.push(`${file.name}: no week tabs found (they're named by the week-ending Sunday, like 13.12.26)`);
+    else out.books.push(info);
+  }
+  // Each night as a cash-up: the tips sheet gives the tips boxes, TAKINGS everything else. Card tips come from TAKINGS (PDQ TIPS) when it has them.
+  const rows = [];
+  for (const [n, o] of Object.entries(out.nights).sort()) {
+    const f = { ...o.f }, t = o.tips;
+    if (t) { if (t.amCash != null) f.amCash = t.amCash; if (t.pmCash != null) f.pmCash = t.pmCash; if (t.amCard != null) f.amCard = t.amCard;
+      if (f.pdqTips == null && (t.amCard != null || t.pmCard != null)) f.pdqTips = cents((t.amCard || 0) + (t.pmCard || 0)); }
+    const fx = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, String(v)]));
+    const c = cuCalc(fx), had = cu.nights[n], flags = [];
+    if (o.hadTakings && o.sub != null && Math.abs(c.expected - o.sub) > 0.02) flags.push(`sheet's sub total ${moneyP(o.sub)}, worked out ${moneyP(c.expected)}`);
+    const skip = had && !had.imported && Object.values(had.f || {}).some(v => String(v).trim() !== '') ? 'cashed up in Voucher Desk' : '';
+    rows.push({ night: n, f: fx, c, takings: !!o.hadTakings, tips: !!t, flags, skip, again: !!(had && had.imported) });
+  }
+  out.rows = rows;
+  return out;
+}
+$('xlFiles').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  if (!files.length) return;
+  $('xlOut').innerHTML = '<p class="help">Reading the files… a big workbook takes a few seconds.</p>'; $('xlPanel').hidden = false;
+  try { xlImport = await xlRead(files); } catch(err){ xlImport = { rows: [], books: [], errors: [String(err.message || err)], weeks: {} }; }
+  renderXlImport();
+  $('xlPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+const xlRange = (a, b) => a && b ? `${niceNight(a)} to ${niceNight(b)}` : '';
+function renderXlImport(){
+  const box = $('xlOut');
+  $('xlPanel').hidden = !xlImport;
+  if (!xlImport) { box.innerHTML = ''; return; }
+  const { rows, books, errors, weeks } = xlImport, ok = rows.filter(r => !r.skip), again = ok.filter(r => r.again).length;
+  const odd = Object.values(weeks).filter(w => w.flags.size).sort((a, b) => a.sunday < b.sunday ? 1 : -1);
+  const sums = rows.filter(r => r.flags.length);
+  const FLAG = { dates: "the dates typed on the sheet aren't the week in the tab's name, so the tab's name was used", twice: 'two tabs for the same week, so the later one was used', 'no day names': "couldn't find the day names, so nothing was read" };
+  // Week by week, newest first, so the preview can be checked against the sheets.
+  const wk = {}; ok.forEach(r => { const s = xlShift(r.night, (7 - pd0(r.night).getDay()) % 7); const w = wk[s] = wk[s] || { n: 0, gross: 0, hasG: false, tips: 0, over: 0, hasO: false }; w.n++; if (r.takings) { w.gross += r.c.gross; w.hasG = true; } w.tips += r.c.tips; if (r.c.over != null) { w.over += r.c.over; w.hasO = true; } });
+  const wkRows = Object.entries(wk).sort((a, b) => a[0] < b[0] ? 1 : -1);
+  box.innerHTML = (errors.length ? resultHTML('warn', "Some files couldn't be read", errors.map(esc).join('<br>')) : '')
+    + books.map(b => `<p class="help" style="margin:0 0 6px;font-size:14px"><b>${esc(b.file)}</b>: ${b.kind === 'tips' ? 'tips' : 'takings'}, ${b.weeks} ${plural(b.weeks, 'week')}, ${xlRange(b.from, b.to)}.${b.skipped.length ? ` Couldn't read ${b.skipped.length} ${plural(b.skipped.length, 'tab')}: ${esc(b.skipped.slice(0, 6).join(', '))}${b.skipped.length > 6 ? '…' : ''}.` : ''}</p>`).join('')
+    + (rows.length ? `<p class="help" style="margin:10px 0;font-size:14px"><b>${ok.length}</b> ${plural(ok.length, 'night')} to bring in${again ? ` (${again} already imported before: they're updated)` : ''}${rows.length - ok.length ? `. ${rows.length - ok.length} ${plural(rows.length - ok.length, 'night was', 'nights were')} cashed up in Voucher Desk, so ${rows.length - ok.length === 1 ? "it's" : "they're"} left as they are` : ''}.</p>` : '')
+    + Object.keys(FLAG).map(f => { const ws = odd.filter(w => w.flags.has(f)); return ws.length ? `<div class="banner warn">${icon('alert')}<span>${ws.length} ${plural(ws.length, 'week')}: ${FLAG[f]}. Week ending ${ws.slice(0, 8).map(w => niceNight(w.sunday)).map(esc).join(', ')}${ws.length > 8 ? '…' : ''}.</span></div>` : ''; }).join('')
+    + (sums.length ? `<div class="banner warn">${icon('alert')}<span>On ${sums.length} ${plural(sums.length, 'night')} the sheet's sub total isn't what Voucher Desk works out from the same lines, so its overs/unders may differ from the sheet: ${sums.slice(0, 5).map(r => `${niceNight(r.night)} (${r.flags[0]})`).map(esc).join(', ')}${sums.length > 5 ? '…' : ''}</span></div>` : '')
+    + (wkRows.length ? `<div class="table-wrap" style="max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:var(--r-sm)"><table>
+        <thead><tr><th>Week ending</th><th class="r">Nights</th><th class="r">Gross</th><th class="r">Tips</th><th class="r">Overs/unders</th></tr></thead>
+        <tbody>${wkRows.map(([s, w]) => `<tr><td>${niceNight(s)}</td><td class="r num">${w.n}</td><td class="r num">${w.hasG ? moneyP(cents(w.gross)) : '–'}</td><td class="r num">${moneyP(cents(w.tips))}</td><td class="r num ov-${w.hasO ? overCls(cents(w.over), w.n) : 'mute'}">${w.hasO ? overText(cents(w.over)) : '–'}</td></tr>`).join('')}</tbody>
+      </table></div>` : '')
+    + `<div style="display:flex;gap:8px;margin-top:10px">${ok.length ? `<button type="button" class="btn sm primary" id="xlGo">Bring in ${ok.length} ${plural(ok.length, 'night')}</button>` : ''}<button type="button" class="btn sm" id="xlCancel">Cancel</button></div>`;
+}
+const pd0 = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+$('xlOut').addEventListener('click', e => {
+  if (e.target.id === 'xlCancel') { xlImport = null; renderXlImport(); return; }
+  if (e.target.id !== 'xlGo') return;
+  armedClick(e.target, e.target.textContent, () => {
+    const ok = xlImport.rows.filter(r => !r.skip);
+    for (const r of ok) { const had = cu.nights[r.night]; cu.nights[r.night] = { f: r.f, by: 'Excel', at: 1, saved: 1, imported: 1, ...(had && had.am ? { am: had.am } : {}) }; }
+    cuStore(); xlImport = null; renderXlImport(); renderXlInfo(); renderCuPast();
+    toast(`Brought in ${ok.length} ${plural(ok.length, 'night')} from Excel. They're in History → Cash-ups and Trends.`);
+  });
+});
+function renderXlInfo(){
+  const n = Object.values(cu.nights).filter(r => r.imported).length, keys = Object.keys(cu.nights).filter(k => cu.nights[k].imported).sort();
+  $('xlInfo').textContent = n ? `${n} ${plural(n, 'night')} from Excel on this laptop, ${xlRange(keys[0], keys[keys.length - 1])}.` : 'Nothing brought in yet.';
+  $('xlRemove').hidden = !n;
+}
+$('xlRemove').addEventListener('click', e => armedClick(e.target, e.target.textContent, () => {
+  let n = 0; for (const k of Object.keys(cu.nights)) if (cu.nights[k].imported) { delete cu.nights[k]; n++; }
+  cuStore(); renderXlInfo(); renderCuPast();
+  toast(`Removed ${n} ${plural(n, 'night')} brought in from Excel.`);
+}));
 function showSettingsSec(k){
-  if (k === 'cashup') { renderCuSettings(); if (sync && sync.pass) renderCuQr().then(renderCuSettings); }
+  if (k === 'cashup') { renderCuSettings(); renderXlInfo(); if (sync && sync.pass) renderCuQr().then(renderCuSettings); }
   document.querySelectorAll('#setNav button').forEach(b => b.setAttribute('aria-current', String(b.dataset.sec === k)));
   document.querySelectorAll('.set-sec').forEach(x => { const was = x.hidden; x.hidden = x.dataset.sec !== k; if (was && !x.hidden) fadeIn(x); });
 }
