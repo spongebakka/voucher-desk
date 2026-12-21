@@ -26,13 +26,14 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 const digest = s => createHash('sha256').update(String(s)).digest();
 const env = k => (globalThis.Netlify?.env?.get(k)) ?? process.env[k];
 
-const nullable = t => ({ anyOf: [t, { type: 'null' }] });
-const num = nullable({ type: 'number' });
+// No "number or null" (anyOf) anywhere: Claude refuses a schema with more than a few of those (19/12–21/12 every photo failed
+// with "too many parameters with union types"). A number that can't be read is left out instead, and tidy() puts the nulls back.
+const num = { type: 'number' };
 const slipSchema = {
   type: 'object', additionalProperties: false,
-  required: ['tid', 'report', 'sale', 'refund'],
+  required: ['tid', 'report'],
   properties: {
-    tid: nullable({ type: 'string' }),
+    tid: { type: 'string' },
     report: { type: 'string', enum: ['x-report', 'end-of-day', 'other'] },
     sale: num, refund: num
   }
@@ -40,9 +41,9 @@ const slipSchema = {
 const lines = { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'amount'], properties: { name: { type: 'string' }, amount: { type: 'number' } } } };
 const readingSchema = {
   type: 'object', additionalProperties: false,
-  required: ['time', 'food', 'drinks', 'misc', 'netSales', 'discounts', 'total', 'payments', 'subTotal', 'tipsDue'],
+  required: ['discounts', 'payments'],
   properties: {
-    time: nullable({ type: 'string' }),
+    time: { type: 'string' },
     food: num, drinks: num, misc: num, netSales: num,
     discounts: lines,
     total: num,
@@ -53,21 +54,21 @@ const readingSchema = {
 // "reading" is the latest till reading in the photo (the final one), "earlier" a second one if the photo has two (the 5pm one).
 export const SCHEMA = {
   type: 'object', additionalProperties: false,
-  required: ['sharp', 'reading', 'earlier', 'slips', 'unsure', 'note'],
+  required: ['sharp', 'slips', 'unsure', 'note'],
   properties: {
     sharp: { type: 'boolean' },
-    reading: nullable(readingSchema),
-    earlier: nullable(readingSchema),
+    reading: readingSchema,
+    earlier: readingSchema,
     slips: { type: 'array', items: slipSchema },
     unsure: { type: 'array', items: { type: 'string' } },
     note: { type: 'string' }
   }
 };
 
-export const PROMPT = `This is a photo taken at a restaurant's end-of-day cash-up. It may show one piece of paper or several laid out together: the till reading and any number of card machine slips. Read every one. Read the numbers exactly as printed. Never work a number out, round it or guess it: if a line is cut off, blurred or not in the photo, give null (or leave it out of a list).
+export const PROMPT = `This is a photo taken at a restaurant's end-of-day cash-up. It may show one piece of paper or several laid out together: the till reading and any number of card machine slips. Read every one. Read the numbers exactly as printed. Never work a number out, round it or guess it: if a line is cut off, blurred or not in the photo, leave that number out.
 
-"reading": the till's (Maitre'D) report, a long paper strip, or null if it isn't in the photo. The photo may show only part of it.
-- time: the time printed at the top of the reading, 24-hour "HH:MM" (e.g. "17:02" or "23:48"). null if it can't be read.
+"reading": the till's (Maitre'D) report, a long paper strip. Leave "reading" out if it isn't in the photo. The photo may show only part of it.
+- time: the time printed at the top of the reading, 24-hour "HH:MM" (e.g. "17:02" or "23:48"). Leave it out if it can't be read.
 - food, drinks, misc: the department totals near the top ("Food", "Drinks", "Misc"), not item lines.
 - netSales: NET SALES.
 - discounts: each discount line printed between VAT and the first TOTAL (e.g. "Staff 25%"), with its amount as a positive number. Not VAT.
@@ -76,10 +77,10 @@ export const PROMPT = `This is a photo taken at a restaurant's end-of-day cash-u
 - subTotal: SUB-TOTAL. tipsDue: TIPS DUE, as a positive number.
 Ignore NET DEPOSIT, CUSTOMERS, counts, and anything after the second TOTAL.
 Till print makes some digits look alike (6 and 8, 0 and 9, 3 and 8, 1 and 7, 5 and 6). Before you answer, check the reading's own sums: the payments (with their minus signs) add up to SUB-TOTAL, and SUB-TOTAL less TIPS DUE is the TOTAL. If they don't, look again at each digit of those lines. Still give each number as printed: never change one just to make a sum work.
-If the photo has two different till readings (usually the 5pm one and the final one), put the one printed latest in "reading" and the other in "earlier", read the same way. "earlier" is null when there is only one reading.
+If the photo has two different till readings (usually the 5pm one and the final one), put the one printed latest in "reading" and the other in "earlier", read the same way. Leave "earlier" out when there is only one reading.
 
 "slips": one entry for each card machine (PayFacto) slip in the photo, in any order; [] if there are none.
-- tid: the terminal number printed after "TID", digits only (e.g. "37173612"). null if it can't be read.
+- tid: the terminal number printed after "TID", digits only (e.g. "37173612"). "" if it can't be read.
 - report: "x-report" for an X REPORT, "end-of-day" for an End of day receipt, "other" for anything else.
 - sale: the amount of SALE in the totals ("Total Sales" on an X REPORT, "Totals" on an End of day receipt). This is all the sales, tips included. Not the lines per card type, and not "Total tips".
 - refund: the amount of REFUND in the same totals, 0 if it is printed as 0 or no REFUND line is printed there.
@@ -131,6 +132,21 @@ export function whyRead(e){
   return 'read';
 }
 
+// Puts back the nulls the answer leaves out, so the rest (and the laptop) sees the same shape as before.
+const READ_KEYS = ['time', 'food', 'drinks', 'misc', 'netSales', 'total', 'subTotal', 'tipsDue'];
+export function tidy(r){
+  if (!r || r.error) return r;
+  const rd = d => {
+    if (!d || typeof d !== 'object') return null;
+    const o = { ...d, discounts: d.discounts || [], payments: d.payments || [] };
+    for (const k of READ_KEYS) if (o[k] === undefined || o[k] === '') o[k] = null;
+    return READ_KEYS.some(k => o[k] != null) || o.discounts.length || o.payments.length ? o : null;
+  };
+  return { ...r, reading: rd(r.reading), earlier: rd(r.earlier),
+    slips: (r.slips || []).map(x => ({ tid: x.tid ? String(x.tid) : null, report: x.report || 'other', sale: x.sale ?? null, refund: x.refund ?? null })),
+    unsure: r.unsure || [], note: r.note || '' };
+}
+
 // Which service reads the photos: whichever key is in Netlify (Claude if both, unless VD_READER=gemini).
 export function pickReader(){
   const claude = env('ANTHROPIC_API_KEY'), gemini = env('GEMINI_API_KEY');
@@ -147,7 +163,7 @@ export async function readGemini(apiKey, photo, type){
   });
   const text = res.text;
   if (!text) return { error: 'refused', why: String(res.promptFeedback?.blockReason || res.candidates?.[0]?.finishReason || 'no answer') };
-  try { return JSON.parse(text); } catch { return { error: 'bad-answer' }; }
+  try { return tidy(JSON.parse(text)); } catch { return { error: 'bad-answer' }; }
 }
 
 export async function readPhoto(client, photo, type){
@@ -165,7 +181,7 @@ export async function readPhoto(client, photo, type){
   if (res.stop_reason === 'refusal') return { error: 'refused' };
   if (res.stop_reason === 'max_tokens') return { error: 'too-long' };
   const text = (res.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
-  try { return JSON.parse(text); } catch { return { error: 'bad-answer' }; }
+  try { return tidy(JSON.parse(text)); } catch { return { error: 'bad-answer' }; }
 }
 
 const money = n => n == null ? '?' : '£' + Number(n).toFixed(2);
