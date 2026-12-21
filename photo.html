@@ -291,6 +291,13 @@ input[type=password]:focus{outline:2px solid var(--accent);outline-offset:-1px}
     type: "That isn't a photo this can read. Use a JPEG or PNG.",
     full: 'The laptop has not picked up the last photos. Open the Cash-up page on the laptop.',
     refused: "Couldn't read this photo. Try again, or type the numbers by hand.",
+    'too-long': "Couldn't read this photo. Try again, or type the numbers by hand.",
+    'bad-answer': "Couldn't read this photo. Try again, or type the numbers by hand.",
+    credit: "Photo reading has run out of credit. The manager needs to top up the account (Anthropic or Google).",
+    'bad-key': "Photo reading's key was refused. The manager needs to check the key in Netlify.",
+    busy: 'The photo reader is busy right now. Wait a minute and try again.',
+    slow: 'The photo reader took too long. Try again.',
+    model: "Photo reading is set up wrong (the model wasn't found). Tell the manager.",
     read: "Couldn't read this photo. Try again, or type the numbers by hand."
   };
   const NET = "Couldn't send the photo. Check the phone's internet and try again.";
@@ -313,7 +320,7 @@ input[type=password]:focus{outline:2px solid var(--accent);outline-offset:-1px}
         const res = await fetch('/api/photo', { method: 'POST', headers, body: blob });
         const d = await res.json().catch(() => ({}));
         if (res.status === 401) { const why = WHY[d.error]; forget(); throw new Error(why); }
-        if (!res.ok) throw new Error(WHY[d.error] || NET);
+        if (!res.ok) { const e = new Error(WHY[d.error] || NET); e.why = d.why || d.error || ('error ' + res.status); throw e; }
         li.className = d.retake ? 'redo' : 'ok';
         b.textContent = d.retake ? 'Take this one again' : (d.summary || 'Sent');
         small.textContent = d.retake || 'On the laptop now';
@@ -322,7 +329,7 @@ input[type=password]:focus{outline:2px solid var(--accent);outline-offset:-1px}
       } catch(e){
         li.className = 'bad';
         b.textContent = e.message && !/fetch|network|load/i.test(e.message) ? e.message : NET;
-        small.textContent = '';
+        small.textContent = e.why ? 'Reason: ' + e.why : '';
         if (tell) tell('bad', b.textContent);
       }
     });

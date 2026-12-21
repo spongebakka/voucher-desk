@@ -2764,7 +2764,12 @@ const CU_UP_WHY = {
   'not-set-up': "Photo reading isn't switched on yet (the manager adds it in Netlify).",
   'too-big': 'The photo is too big.', type: "That isn't a photo this can read. Use a JPEG or PNG.",
   full: 'Too many photos waiting. Wait a few seconds and try again.',
-  read: "Couldn't read this photo. Try another, or type the numbers by hand.", refused: "Couldn't read this photo. Try another, or type the numbers by hand."
+  read: "Couldn't read this photo. Try another, or type the numbers by hand.", refused: "Couldn't read this photo. Try another, or type the numbers by hand.",
+  'too-long': "Couldn't read this photo. Try another, or type the numbers by hand.", 'bad-answer': "Couldn't read this photo. Try another, or type the numbers by hand.",
+  credit: 'Photo reading has run out of credit. Top up the account (Anthropic or Google).',
+  'bad-key': "Photo reading's key was refused. Check the key in Netlify.",
+  busy: 'The photo reader is busy right now. Wait a minute and try again.', slow: 'The photo reader took too long. Try again.',
+  model: "Photo reading is set up wrong (the model wasn't found)."
 };
 let cuUpQueue = Promise.resolve();
 function cuUpload(files){
@@ -2783,7 +2788,7 @@ function cuUpload(files){
         let blob; try { blob = await cuShrinkPhoto(f); } catch(e){ throw new Error("Couldn't open this photo. On a Mac, export it as JPEG first."); }
         const res = await fetch('/api/photo', { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-vd-passcode': sync.pass }, body: blob });
         const d = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(CU_UP_WHY[d.error] || "Couldn't send the photo. Check the internet.");
+        if (!res.ok) throw new Error((CU_UP_WHY[d.error] || "Couldn't send the photo. Check the internet.") + (d.why || d.error ? ` (Reason: ${d.why || d.error})` : ''));
         li.className = d.retake ? 'redo' : 'ok';
         b.textContent = d.retake ? 'Use a clearer photo' : 'Read';
         span.textContent = `${f.name}: ${d.retake || d.summary || 'sent'}`;

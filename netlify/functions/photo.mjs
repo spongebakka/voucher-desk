@@ -112,13 +112,24 @@ export default async (req, context) => {
 
   let read;
   try { read = reader.name === 'gemini' ? await readGemini(reader.key, photo, type) : await readPhoto(new Anthropic({ apiKey: reader.key, timeout: 25e3, maxRetries: 0 }), photo, type); }
-  catch (e) { return json({ error: 'read', why: String(e?.status || e?.message || e).slice(0, 120) }, 502); }
-  if (read.error) return json(read, 502);
+  catch (e) { console.error('photo read failed', reader.name, e?.status, e?.message); return json({ error: whyRead(e), why: String(e?.status || '') + ' ' + String(e?.message || e).slice(0, 160) }, 502); }
+  if (read.error) { console.error('photo answer', reader.name, read.error, read.why || ''); return json(read, 502); }
 
   const now = Date.now();
   await store.set(`${String(now).padStart(15, '0')}-${Math.random().toString(36).slice(2, 8)}`, JSON.stringify({ kind: 'vd-photo', v: 2, by: reader.name, read }));
   return json({ ok: true, by: reader.name, summary: summary(read), retake: retake(read) });
 };
+
+// Why a call to Claude or Gemini failed, in a word the phone and laptop turn into plain English.
+export function whyRead(e){
+  const st = Number(e?.status) || 0, m = String(e?.message || e || '').toLowerCase();
+  if (/credit|billing|quota|resource.?exhausted|spend limit/.test(m)) return 'credit';
+  if (st === 401 || st === 403 || /api.?key|permission|unauthori[sz]ed/.test(m)) return 'bad-key';
+  if (st === 429 || st === 529 || st === 503 || /overload|rate.?limit|unavailable/.test(m)) return 'busy';
+  if (/timed? ?out|timeout|abort/.test(m) || e?.name === 'APIConnectionTimeoutError') return 'slow';
+  if (st === 404 || /model/.test(m) && /not.?found|does not exist|unknown/.test(m)) return 'model';
+  return 'read';
+}
 
 // Which service reads the photos: whichever key is in Netlify (Claude if both, unless VD_READER=gemini).
 export function pickReader(){
