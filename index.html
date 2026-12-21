@@ -422,51 +422,54 @@ a.code-chip .ic{width:12px;height:12px}
 .wk-label b{display:block;font-size:16px;font-weight:600;letter-spacing:-.2px}
 .wk-label span{font-size:12px;color:var(--ink-3)}
 #trCmp{width:290px}
-.tr-last-body{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.tr-last-body > div{padding:14px 20px 16px;min-width:0}
-.tr-last-body > div + div{border-left:1px solid var(--line)}
-.ls-val{font-size:22px;font-weight:600;letter-spacing:-.4px;line-height:1.25;margin-top:4px;font-variant-numeric:tabular-nums}
-.ls-val.good{color:var(--ok)} .ls-val.warnc{color:var(--warn)} .ls-val.badc{color:var(--bad)} .ls-val.mute{color:var(--ink-3);font-weight:500}
-.tr-last-body .kpi-sub{display:flex;align-items:baseline;gap:5px;white-space:normal}
-.tr-pace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}
-.tr-pace[hidden]{display:none}
-.tr-pace > div{padding:14px 20px 16px;min-width:0}
-.tr-pace > div + div{border-left:1px solid var(--line)}
-.pace-bar{height:6px;border-radius:3px;background:var(--surface-2);margin:8px 0 6px;overflow:hidden}
-.pace-bar i{display:block;height:100%;border-radius:3px;background:var(--c1)}
-.tr-pace .kpi-sub{white-space:normal}
-/* a small bar against what it's compared with: the bar is this, the black line is the comparison */
-.mb{position:relative;height:10px;border-radius:5px;background:var(--surface-2);margin:10px 0 8px}
-.mb i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--c1);transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
-.mb b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
-.mb i.to-line{border-radius:5px 0 0 5px}
-.mb s.mb-more,.mb s.mb-short{position:absolute;top:0;bottom:0;background:var(--c-extra);border-radius:0 5px 5px 0;transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
-.mb s.mb-short{background:var(--c-short);border-radius:0}
-.mb.empty{opacity:.6}
-.mb.pace i{border-radius:4px 0 0 4px}
-.mb.pace u{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--c1) 26%,transparent);border-radius:0 4px 4px 0}
-.mb.over{background:none}
-.mb.over::before{content:"";position:absolute;left:0;right:0;top:3.5px;height:1px;background:var(--line-2)}
-.mb.over s{position:absolute;top:0;bottom:0;background:var(--band-2);border-radius:2px}
-.mb.over u{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink-3)}
-.mb.over em{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--c1);border:2px solid var(--surface);box-sizing:content-box}
-.mb.over em.out{background:var(--c-neg)}
-.mb-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-2)}
-.mb-key span{display:inline-flex;align-items:center;gap:7px}
-#trKpis .mb{margin:8px 0 6px}
+/* the numbers along the top are tabs for the chart under them: the picked one opens into it */
+.tr-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surface-2)}
+.tr-main .panel-head{border-bottom-color:var(--line)}
+.tr-tiles button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;min-width:0;padding:16px 8px 14px 20px;border-bottom:1px solid var(--line);transition:background .2s}
+.tr-tiles button + button{border-left:1px solid var(--line)}
+.tr-tiles button:hover{background:color-mix(in srgb,var(--surface) 55%,var(--surface-2))}
+.tr-tiles button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:6px}
+.tr-tiles button::before{content:"";position:absolute;left:0;right:0;top:-1px;height:3px;background:var(--accent);transform:scaleX(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.tr-tiles button[aria-pressed="true"]{background:var(--surface);border-bottom-color:var(--surface)}
+.tr-tiles button[aria-pressed="true"]::before{transform:none}
+.tr-tiles button[aria-pressed="true"] .t-lab{color:var(--accent-text);font-weight:600}
+.t-lab,.t-val,.t-sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-lab{font-size:13px;color:var(--ink-2)}
+.t-val{font-size:25px;font-weight:600;letter-spacing:-.6px;line-height:1.3;font-variant-numeric:tabular-nums}
+.t-val.mute{color:var(--ink-3);font-weight:500} .t-val.warnc{color:var(--warn)} .t-val.badc{color:var(--bad)}
+.t-sub{font-size:13px;color:var(--ink-3)} .t-sub .arr{margin-right:4px} .t-sub em{font-style:normal}
+.t-sub b{font-weight:600} .t-sub b.up{color:var(--ok)} .t-sub b.dn{color:var(--bad)}
+.tr-seg#trWhen button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.tr-say{display:flex;justify-content:space-between;align-items:center;gap:10px 24px;flex-wrap:wrap;padding:18px 20px 6px}
+.tr-say p{margin:0} .tr-say b{display:block;font-size:19px;font-weight:600;letter-spacing:-.3px;line-height:1.35} .tr-say p span{font-size:14px;color:var(--ink-3)}
+.tr-say .keyrow{border:0;padding:0;font-size:13px}
+.tr-mix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tr-mix > div{padding:18px 20px 20px;min-width:0} .tr-mix > div + div{border-left:1px solid var(--line)}
+.tr-mix h3{margin:0 0 12px;font-size:14px;font-weight:500;color:var(--ink-2)} .tr-mix h3 small{font-size:12px;font-weight:400;color:var(--ink-3)}
+.tr-mix .g-leg{margin-top:12px} .tr-mix .g-leg .na{font-weight:400}
+.tr-stack{display:flex;gap:2px;height:16px;border-radius:5px;overflow:hidden} .tr-stack i{min-width:3px;transition:opacity .15s} .tr-stack:hover i:not(:hover){opacity:.45}
+#cuEst{grid-column:1 / -1} #cuEst:empty{display:none} #cuEst .help,#cuEst .banner{margin:0} #cuEst .btn{margin-left:4px;vertical-align:middle}
+.en-sel{fill:var(--accent-soft)} .en-band{fill:var(--c-extra);fill-opacity:.14}
+.en-hl{fill:var(--surface-2);opacity:0} .en-night.can:hover .en-hl{opacity:1} .en-night.can .en-hit{cursor:pointer}
+.en-hit:focus{outline:none} .en-hit:focus-visible{stroke:var(--accent);stroke-width:2}
+.b-over.good{fill:var(--c-extra)} .b-over.warnc{fill:var(--c4)} .b-over.badc{fill:var(--c-short)}
+.en-chart .cap-t{font-size:15px} .en-chart .x-t{font-size:14px} .en-chart .ax-t,.en-chart .dt{font-size:13px} .en-chart .dt:not(.up):not(.dn){font-weight:400}
+.en-chart .dt.warnc{fill:var(--warn)} .en-chart .dt.badc{fill:var(--bad)} .en-chart .dt.dn{fill:var(--bad)}
+@media (max-width:860px){#trCmp{width:100%}.tr-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-tiles button{border-left:0 !important}.tr-mix{grid-template-columns:minmax(0,1fr)}.tr-mix > div + div{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:640px){.en-chart .cap-t,.en-chart .ax-t{font-size:11px}.en-chart .dt{font-size:10px}.en-chart .x-t{font-size:12px}.t-val{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.tr-tiles button,.tr-tiles button::before,.tr-stack i{transition:none}}
 .b-ghost,.col-est{fill:var(--c1);fill-opacity:.18}
 .b-extra{fill:var(--c-extra)} .b-short{fill:var(--c-short)}
 .dt{font-size:11px;font-weight:600;font-family:var(--sans);fill:var(--ink-3)} .dt.up{fill:var(--ok)} .dt.dn{fill:var(--c-neg)}
-.en-now{fill:var(--c1);fill-opacity:.06}
 .x-t.now,.ax-t.now{fill:var(--accent-text,var(--c1));font-weight:600}
 @keyframes tr-grow{from{transform:scaleY(0)}}
 @keyframes tr-growx{from{transform:scaleX(0)}}
-.en-chart .b-bar,.en-chart .b-ghost,.wk-chart .col,.wk-chart .col-est{transform-box:fill-box;transform-origin:50% 100%;animation:tr-grow .6s cubic-bezier(.2,.8,.2,1) both}
+.en-chart .b-bar,.en-chart .b-ghost{transform-box:fill-box;transform-origin:50% 100%}
+.en-chart.grow .b-bar,.en-chart.grow .b-ghost,.wk-chart .col,.wk-chart .col-est{transform-box:fill-box;transform-origin:50% 100%;animation:tr-grow .6s cubic-bezier(.2,.8,.2,1) both}
 .nights .b-bar,.nights path.b-ghost{transform-box:fill-box;transform-origin:0 50%;animation:tr-growx .6s cubic-bezier(.2,.8,.2,1) both}
-@media (prefers-reduced-motion:reduce){.mb i,.mb s,.en-chart .b-bar,.en-chart .b-ghost,.wk-chart .col,.wk-chart .col-est,.nights .b-bar,.nights path.b-ghost{animation:none}}
+@media (prefers-reduced-motion:reduce){.en-chart.grow .b-bar,.en-chart.grow .b-ghost,.wk-chart .col,.wk-chart .col-est,.nights .b-bar,.nights path.b-ghost{animation:none}}
 .k-ghost{width:12px;height:12px;border-radius:3px;background:color-mix(in srgb,var(--c1) 18%,transparent)}
 .k-extra,.k-short{width:12px;height:12px;border-radius:3px;background:var(--c-extra)} .k-short{background:var(--c-short)}
-@media (max-width:860px){.tr-last-body{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-last-body > div{border-left:0 !important;border-top:1px solid var(--line)}#trCmp{width:100%}.tr-pace{grid-template-columns:minmax(0,1fr)}.tr-pace > div + div{border-left:0;border-top:1px solid var(--line)}}
 #tab-trends .panel-head .hgroup{display:flex;flex-direction:column;gap:2px}
 #tab-trends .panel-head .hgroup .sub{font-size:13px;color:var(--ink-3)}
 #tab-trends .arr{font-size:10px;line-height:1}
@@ -495,41 +498,13 @@ a.code-chip .ic{width:12px;height:12px}
 .k-sw{width:12px;height:12px;border-radius:3px;display:inline-block}
 /* dashboard */
 .kpi-sub{font-size:12px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#trKpis .kpi-sub{display:flex;align-items:center;gap:5px}
-.en-chart{padding:8px 20px 4px}
+.en-chart{padding:8px 20px 14px}
 .en-chart svg{display:block;overflow:visible}
 .en-hit{fill:transparent}
-.en-hl{fill:var(--surface-2)}
-.tr-glance{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
-.tr-glance .g3{grid-column:span 2} .tr-glance .g2{grid-column:span 3}
-.g3 .g-donut{grid-template-columns:minmax(0,1fr);justify-items:center;gap:18px}
-.g3 .g-donut .g-leg{width:100%}
-.tr-glance .panel{display:flex;flex-direction:column}
-.tr-glance .panel-body{flex:1}
-.g-big{font-size:26px;font-weight:600;letter-spacing:-.6px;line-height:1.2;font-variant-numeric:tabular-nums}
-.g-big small{font-size:15px;font-weight:500;letter-spacing:0;color:var(--ink-2);margin-left:4px}
-.kpi-sub em.vs,.g-sub em.vs{font-style:normal;color:var(--ink-3)}
-.g-note{margin:14px 0 0;font-size:13px;color:var(--ink-3)}
-.g-note b{color:var(--ink-2);font-weight:600}
-.g-donut{display:grid;grid-template-columns:148px minmax(0,1fr);gap:28px;align-items:center}
-.g-donut svg{display:block;overflow:visible}
-.g-donut .g-leg{margin-top:0}
-.dn-seg{transition:opacity .15s}
-.g-donut.hov .dn-seg:not(.on){opacity:.35}
-.dn-big{font-size:17px;font-weight:600;fill:var(--ink);font-family:var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.3px}
-.dn-sm{font-size:12px;fill:var(--ink-3);font-family:var(--sans)}
-@media (prefers-reduced-motion:reduce){.dn-seg{transition:none}}
 .g-leg{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:6px 14px;margin-top:14px;font-size:14px;font-variant-numeric:tabular-nums;align-items:center}
 .g-leg span{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .g-leg b{font-weight:600;text-align:right}
 .g-leg em{font-style:normal;color:var(--ink-3);text-align:right}
-.g-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
-.g-day{border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 4px;text-align:center;line-height:1.25;min-width:0}
-.g-day span{display:block;font-size:12px;color:var(--ink-3)}
-.g-day b{display:block;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.g-day b.good{color:var(--ok)} .g-day b.warnc{color:var(--warn)} .g-day b.badc{color:var(--bad)} .g-day b.mute{color:var(--ink-3);font-weight:400}
-.g-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.g-two .g-sub{font-size:13px;color:var(--ink-3);margin-top:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 /* dig deeper (closed until opened) */
 .tr-deep .panel-head .hgroup .sub{font-weight:400}
 .tr-deep-body{padding:20px}
@@ -595,8 +570,8 @@ a.code-chip .ic{width:12px;height:12px}
 .tr-ftip .rw span{display:inline-flex;align-items:center;gap:7px}
 .tr-ftip .rw b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .tr-ftip .nt{color:var(--ink-3);margin-top:4px;font-size:12px;white-space:normal;max-width:260px}
-@media (max-width:860px){.closer{grid-template-columns:minmax(0,1fr)}.closer .set-nav{position:static;flex-direction:row;flex-wrap:wrap}.tr-glance{grid-template-columns:minmax(0,1fr)}.tr-glance .g3,.tr-glance .g2{grid-column:1 / -1}}
-@media (max-width:640px){.nrow{grid-template-columns:72px 70px minmax(0,1fr);gap:0 10px}.nrow .lab{grid-column:2 / -1;padding:0 0 8px}.nrow.axis > div:last-child{display:none}.nrow .day{padding-left:4px;font-size:13px}.nights.parts .nrow{grid-template-columns:120px 70px minmax(0,1fr)}.wk-label{min-width:0}.g-day b{font-size:11px}.g-days{gap:3px}.g-donut{grid-template-columns:minmax(0,1fr);justify-items:center;gap:16px}.g-donut .g-leg{width:100%}}
+@media (max-width:860px){.closer{grid-template-columns:minmax(0,1fr)}.closer .set-nav{position:static;flex-direction:row;flex-wrap:wrap}}
+@media (max-width:640px){.nrow{grid-template-columns:72px 70px minmax(0,1fr);gap:0 10px}.nrow .lab{grid-column:2 / -1;padding:0 0 8px}.nrow.axis > div:last-child{display:none}.nrow .day{padding-left:4px;font-size:13px}.nights.parts .nrow{grid-template-columns:120px 70px minmax(0,1fr)}.wk-label{min-width:0}}
 #cuBody tr.on td{background:var(--accent-soft)}
 /* ---------- history ---------- */
 .toolbar{display:grid;grid-template-columns:160px 160px minmax(0,1fr) auto auto;gap:12px;align-items:end;padding:16px 20px;border-bottom:1px solid var(--line)}
@@ -1075,20 +1050,18 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
     <div class="banner warn" id="trDemoNote" hidden><svg class="ic"><use href="#i-alert"/></svg><span><b>Example numbers:</b> made up, never saved.</span></div>
     <div id="trNone" class="panel" hidden><div class="empty"><strong>Nothing to show yet</strong><p>Trends fills in from the cash-ups saved on this laptop, and the itison and gift vouchers logged here.</p></div></div>
     <div id="trBody">
-      <div class="panel tr-last" id="trLast" hidden>
-        <div class="panel-head"><div class="hgroup"><h2 id="trLastName">Last night</h2><span class="sub" id="trLastSub"></span></div><div class="mb-key" id="trLastKey"></div></div>
-        <div class="tr-last-body" id="trLastBody"></div>
+      <div class="panel tr-main" id="trMain">
+        <div class="panel-head"><div class="hgroup"><h2 id="trName"></h2><span class="sub" id="trSub"></span></div><div class="tr-seg" id="trWhen" role="group" aria-label="One night or the week"></div></div>
+        <div class="tr-tiles" id="trTiles" role="group" aria-label="Pick a number to see it for the week"></div>
+        <div class="tr-say"><p aria-live="polite"><b id="trSayBig"></b><span id="trSaySmall"></span></p><div class="keyrow" id="trEnKey"></div></div>
+        <div id="trEnChart"></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><div class="hgroup"><h2>Takings each night</h2><span class="sub" id="trEnSub"></span></div><button class="btn sm" type="button" data-look="takings">Look closer</button></div>
-        <div class="tr-pace" id="trPace" hidden></div>
-        <div id="trEnChart"></div>
-        <div class="keyrow" id="trEnKey"></div>
+        <div class="panel-head"><h2>Where it came from</h2><span class="sub" id="trMixSub"></span></div>
+        <div class="tr-mix" id="trMixBody"></div>
       </div>
-      <div class="kpis" id="trKpis"></div>
-      <div class="tr-glance" id="trGlance"></div>
       <details class="panel cu-all-wrap tr-deep" id="trDeep">
-        <summary class="panel-head"><div class="hgroup"><h2>Dig deeper</h2></div></summary>
+        <summary class="panel-head"><div class="hgroup"><h2>Dig deeper</h2><span class="sub">Week by week, lunch and evening, staff hours, itison and gift vouchers</span></div></summary>
         <div class="tr-deep-body">
           <div class="closer" id="trCloser">
             <nav class="set-nav" id="trTopicNav" aria-label="Topics"></nav>
@@ -1328,7 +1301,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
         <div class="panel">
           <div class="panel-head"><h2>Old weeks from Excel</h2></div>
           <div class="panel-body">
-            <p class="muted-text">Brings the nights from the TAKINGS and DAILY TIPS sheets into Voucher Desk, so Trends and History have the past. Pick both workbooks (and any older years). They're read on this laptop only. Nothing is saved until you've checked the preview, and a night cashed up here is never changed. Do it again any time to bring in new weeks.</p>
+            <p class="muted-text">Brings the nights from the TAKINGS and DAILY TIPS sheets into Voucher Desk, so Trends and History have the past. Pick both workbooks (and any older years). They're read on this laptop only. Nothing is saved until you've checked the preview. A night cashed up here keeps its own numbers: only the staff hours are added, from the tips sheet. Do it again any time to bring in new weeks.</p>
             <p class="help" id="xlInfo" style="margin:8px 0"></p>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <label class="btn sm" style="width:fit-content;cursor:pointer"><svg class="ic"><use href="#i-upload"/></svg>Choose the Excel files<input type="file" id="xlFiles" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>
@@ -1590,6 +1563,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <li><div>Or do the 5pm reading at 5pm. Open Cash-up on the laptop. Photo the 5pm reading on its own. <b>Card tips at 5pm</b> fills itself in.<small>Its <b>TIPS DUE</b> goes in Card tips at 5pm. The rest is kept, so Trends can show lunch against evening. Keep Cash-up open on the laptop until it's in. Photos taken earlier? On the phone, press <span class="ui">Upload from the phone's photos</span> and pick them (several at once is fine). Photos on the laptop? Press <span class="ui">Upload photos</span> under the QR code, or drag them onto it.</small></div></li>
             <li><div>The numbers show up on the laptop. Lines marked <b>check</b> might be wrong. It says why under each one, sometimes with the number it should be. Look at those on the paper. Then press <span class="ui blue">Fill these in</span>.</div></li>
             <li><div><b>2 Type the rest:</b> the cash tips at 5pm and at close, the cash takings and the covers.<small>Cash takings is <b>WS1 CASH LODGEMENT</b> on the sheet. Covers come from SevenRooms on the iPad. Card tips at close works itself out.</small></div></li>
+            <li><div>Forgot the 5pm reading? Do the photos first. Then press <span class="ui">Estimate it</span> under <b>Card tips at 5pm</b>.<small>It uses what that weekday usually has by 5pm. It's only a good guess, so tell the manager. If you find the reading, type the real number over it.</small></div></li>
             <li><div>Took itison vouchers tonight? Under <b>To look at</b>, press <span class="ui blue">Check with itison</span>. Green means all good.<small>It needs the itison helper on this laptop. If it says it can't, ask the manager.</small></div></li>
             <li><div>Look at <b>To look at</b>, on the right. Green means all good. Fix anything orange or red first.<small>To correct a number, click it under <b>All the numbers</b> and type. Orange doesn't always mean a typo. If it says a gap is the same as a line, like Staff Produce, the till was told the wrong payment. Excel is still right.</small></div></li>
             <li><div><b>3</b> Open the TAKINGS and DAILY TIPS files in Excel. Press <span class="ui blue">Save and fill Excel</span>.<small>The first time, Chrome asks to open Shortcuts. Tick <b>Always allow</b>, then press <b>Open</b>.</small></div></li>
@@ -1611,16 +1585,16 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <h2>Trends</h2>
           <p>Click <span class="ui blue">Trends</span> at the top to see how we're doing.</p>
           <ol class="g-steps">
-            <li><div><b>Last night</b> at the top shows the last cash-up: takings, covers, spend a head, tips and the cash.</div></li>
-            <li><div>Each number has a small bar. The line on it is what we're comparing with.<small>Green past the line: better than usual. Red up to the line: short. ≈ Same: about the same.</small></div></li>
-            <li><div>Point at a number like <b>▲ 4%</b> to see what it's compared with.</div></li>
-            <li><div>Next, <b>Takings each night</b> for this week so far. It has a bar for each night. Pale bars are nights still to come.</div></li>
-            <li><div>On top of it, <b>Heading for about</b> guesses the week's takings.<small>So far, plus the rest of the week as it usually goes.</small></div></li>
-            <li><div>The four boxes under it add up the week so far.<small>It compares the same days. On a Thursday, Mon–Thu against a usual Mon–Thu.</small></div></li>
+            <li><div>The six numbers along the top are for the last night cashed up. Under each one: up, down or about the same as usual.</div></li>
+            <li><div>Click a number. The chart under it shows that number for every night of the week.</div></li>
+            <li><div>Click a night's bar. The numbers at the top change to that night.</div></li>
+            <li><div>Press <span class="ui">Week so far</span> to add up the week instead.<small>It compares the same days. On a Thursday, Mon–Thu against a usual Mon–Thu.</small></div></li>
+            <li><div>The line on each bar is what that night usually is.<small>Green past the line: more than usual. Red up to the line: short. Pale bars are nights still to come.</small></div></li>
+            <li><div><b>Per staff hour</b> is the takings shared out over every hour staff worked.<small>£4,000 with 80 staff hours is £50 an hour. High: a busy night for the staff on. Low: a quiet night for the staff on. The hours come from the DAILY TIPS sheet.</small></div></li>
+            <li><div><b>Where it came from</b> shows food and drinks, how people paid, and the tips.</div></li>
             <li><div>Press the left arrow for <b>Last week</b>. Press again for the weeks before.</div></li>
             <li><div>Change what it compares with in <b>Compared with</b> at the top.<small>A usual week (4 weeks to 6 months), the week before, the same week last year, or any week you pick.</small></div></li>
-            <li><div>Press <span class="ui">Look closer</span> on any box to see more.</div></li>
-            <li><div>Or open <b>Dig deeper</b> at the bottom. Pick a topic, then <b>Night by night</b> or <b>Week by week</b>.</div></li>
+            <li><div>Want more? Open <b>Dig deeper</b> at the bottom. Pick a topic, then <b>Night by night</b> or <b>Week by week</b>.</div></li>
             <li><div>Point at a bar or dot to see its numbers.</div></li>
           </ol>
           <div class="g-box tip"><b>Example numbers</b> at the bottom shows made-up numbers to try the page. Switch it off to see this laptop's own.</div>
@@ -1674,7 +1648,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
           <ol class="g-steps">
             <li><div>Click <b>Cash-up</b>. Under <b>Old weeks from Excel</b>, press <span class="ui">Choose the Excel files</span>.</div></li>
             <li><div>Pick the TAKINGS and DAILY TIPS files. Older years too, if you have them.</div></li>
-            <li><div>Check a few weeks in the list against the sheets. Press <span class="ui blue">Bring in</span> twice.<small>The old weeks show in Trends and in History → Cash-ups. Do it again any time to add new weeks.</small></div></li>
+            <li><div>Check a few weeks in the list against the sheets. Press <span class="ui blue">Bring in</span> twice.<small>The old weeks show in Trends and in History → Cash-ups. Do it again any time to add new weeks. It also adds the staff hours to nights cashed up here.</small></div></li>
           </ol>
         </div></section>
 
@@ -2497,7 +2471,7 @@ function cuCalc(f){
   return { v, gross, pdqTotal, expected, sheet, over: sheet == null ? null : -sheet, pmCard, tips, covers: v('covers'), avg: v('covers') ? gross / v('covers') : null, missing };
 }
 const overText = o => o == null ? '–' : o === 0 ? 'Spot on' : moneyP(Math.abs(o)) + (o > 0 ? ' over' : ' under');
-const overCls = (o, nights = 1) => o == null ? 'mute' : Math.abs(o) < 5 * nights ? 'good' : Math.abs(o) < 20 * nights ? 'warnc' : 'badc';
+const overCls = (o, nights = 1) => o == null ? 'mute' : Math.abs(o) <= 5 * nights ? 'good' : Math.abs(o) <= 20 * nights ? 'warnc' : 'badc';
 const OV_COLOUR = { good: 'var(--ok)', warnc: 'var(--warn)', badc: 'var(--bad)', mute: 'var(--ink-3)' };
 
 /* ---------- Cash-up: photos from a phone, read by Claude ----------
@@ -2671,12 +2645,55 @@ function cu5pmSave(r){
   const x = r.found.length === 1 && r.found[0].field === 'amCard' && !r.unknown.length && !r.problems.length ? r.found[0] : null;
   if (!x || cuOn !== tonight()) return null;
   const rec = cu.nights[cuOn] = cuRec(cuOn), had = cuNum(rec.f.amCard);
-  if (had != null && cents(had - x.v) !== 0) return null;
+  if (had != null && !rec.amEst && cents(had - x.v) !== 0) return null;
+  delete rec.amEst;   // the real reading beats an estimate
   rec.f.amCard = String(x.v); rec.at = Date.now(); if (r.am) rec.am = { ...r.am, at: rec.at };
   if (x.doubt) { cuDoubt.add('amCard'); cuWhy.amCard = x.why || 'The photo might be wrong here'; }
   cuStore();
   return x;
 }
+// No 5pm reading? Card tips at 5pm can be worked out from the whole day's: the usual share in by 5pm on that weekday
+// (the middle one of its last 8 nights, at least 5). Estimated nights are left out, so an estimate never feeds the next one.
+// rec.amEst = { v, share, n } marks the number as an estimate until it's typed over or a photo of the reading comes in.
+const CU_EST_MIN = 5;
+function cuEstimate(night, whole){
+  const wd = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
+  const past = Object.keys(cu.nights).filter(k => k < night && wd(k) === wd(night) && !cu.nights[k].amEst).sort().reverse()
+    .map(k => [cuNum(cu.nights[k].f.amCard), cuNum(cu.nights[k].f.pdqTips)]).filter(([a, t]) => a > 0 && t > a).slice(0, 8).map(([a, t]) => a / t).sort((a, b) => a - b);
+  const n = past.length; if (n < CU_EST_MIN || !(whole > 0)) return { n };
+  const share = n % 2 ? past[(n - 1) / 2] : (past[n / 2 - 1] + past[n / 2]) / 2;
+  return { n, share, v: cents(share * whole), lo: cents(past[0] * whole), hi: cents(past[n - 1] * whole) };
+}
+const cuWeekday = night => { const [y, m, d] = night.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long' }); };
+// The estimate follows TIPS DUE if that changes; anything else in the box means it's a real number now.
+function cuEstKeep(r){
+  if (!r.amEst) return;
+  const e = cuNum(r.f.amCard) === r.amEst.v ? cuEstimate(cuOn, cuNum(r.f.pdqTips)) : {};
+  if (e.v == null) { if (cuNum(r.f.amCard) === r.amEst.v) r.f.amCard = ''; delete r.amEst; }
+  else { r.f.amCard = String(e.v); r.amEst = { v: e.v, share: e.share, n: e.n }; }
+  const i = $('cu-amCard'); if (i && i !== document.activeElement) i.value = cuShow('amCard', r.f.amCard);
+}
+function renderCuEst(){
+  const box = $('cuEst'), r = cuRec(cuOn), whole = cuNum(r.f.pdqTips), day = cuWeekday(cuOn); if (!box) return;
+  let html = '';
+  if (r.amEst) {
+    const e = cuEstimate(cuOn, whole);
+    html = `<div class="banner warn">${icon('alert')}<span><b>Estimate, not a reading.</b> ${Math.round(r.amEst.share * 100)}% of the day's card tips, what a ${day} usually has by 5pm.${e.v != null ? ` The last ${e.n} ran from ${money(e.lo)} to ${money(e.hi)}.` : ''} <button class="btn sm" type="button" id="cuEstOff">Take it out</button></span></div>`;
+  } else if (cuNum(r.f.amCard) == null) {
+    const e = cuEstimate(cuOn, whole);
+    html = `<p class="help">Missed the 5pm reading? ${!(whole > 0) ? 'Do the final reading first, then it can be estimated.' : e.v == null ? `An estimate needs ${CU_EST_MIN} past ${day}s with both tips figures. There ${e.n === 1 ? 'is' : 'are'} ${e.n} so far.` : '<button class="btn sm" type="button" id="cuEstGo">Estimate it</button>'}</p>`;
+  }
+  if (box.innerHTML !== html) box.innerHTML = html;
+}
+document.addEventListener('click', e => {
+  const go = e.target.closest('#cuEstGo'), off = e.target.closest('#cuEstOff'); if (!go && !off) return;
+  const r = cu.nights[cuOn] = cuRec(cuOn);
+  if (go) { const x = cuEstimate(cuOn, cuNum(r.f.pdqTips)); if (x.v == null) return; r.f.amCard = String(x.v); r.amEst = { v: x.v, share: x.share, n: x.n }; }
+  else { r.f.amCard = ''; delete r.amEst; }
+  r.at = Date.now(); if (!r.by) r.by = $('cuBy').value;
+  $('cu-amCard').value = cuShow('amCard', r.f.amCard);
+  cuStore(); renderCuSide(); renderCuPast();
+});
 function renderCuPaste(){
   const box = $('cuPasteOut'), f = cuRec(cuOn).f;
   cuSteps();
@@ -2704,6 +2721,7 @@ $('cuPasteOut').addEventListener('click', e => {
   cuOpenStep = null;
   r.at = Date.now(); if (!r.by) r.by = $('cuBy').value;
   if (cuRead.am) r.am = { ...cuRead.am, at: r.at };
+  if (cuRead.found.amCard) delete r.amEst; else cuEstKeep(r);
   cuRead = null; renderCuPaste(); cuStore(); renderCuSide(); renderCuPast();
   toast(`Filled in ${found.length} ${plural(found.length, 'box', 'boxes')} from the photos. Check them against the paper.`, 'ok');
 });
@@ -2888,7 +2906,7 @@ function renderCashup(){
   put('cuReport', 'report'); put('cuMore', 'more'); put('cuPdq', 'pdq');
   $('cuPdq').insertAdjacentHTML('beforeend', `<div class="cu-line total"><span>Card machines</span><span id="cuPdqTotal">–</span></div>`);
   const field = id => cuFieldHTML(CU_FIELDS.find(f => f[0] === id).slice(0, 3)).replace('</label>', CU_REST_HINT[id] ? ` <small>${CU_REST_HINT[id]}</small></label>` : '</label>');
-  $('cuRest').innerHTML = field('amCard')
+  $('cuRest').innerHTML = field('amCard') + '<div id="cuEst"></div>'
     + `<div class="f"><span class="lbl">Card tips at close <small>worked out</small></span><div class="worked num" id="cuPmCard">–</div></div>`
     + field('amCash') + field('pmCash') + field('cash') + field('covers');
   renderItisonSource();
@@ -2914,6 +2932,7 @@ const cuLunch = am => am && am.food != null && am.drinks != null ? cents(am.food
 function renderCuSide(){
   const r = cuRec(cuOn), c = cuCalc(r.f);
   $('cuPmCard').textContent = c.pmCard == null ? '–' : money(c.pmCard);
+  renderCuEst();
   $('cuPdqTotal').textContent = c.pdqTotal ? money(c.pdqTotal) : '–';
   const kpi = (label, val, sub, cls = '') => `<div class="kpi ${cls}"><div class="kpi-label">${label}</div><div class="kpi-val num${val === '–' ? ' mute' : ''}">${val}</div><div class="kpi-sub">${sub}</div></div>`;
   const has = c.v('foodNet') != null || c.v('drinksNet') != null;
@@ -2926,6 +2945,7 @@ function renderCuSide(){
 
   const out = [];
   if (c.missing.length) out.push(resultHTML('warn', 'Still to fill in', esc(c.missing.map(k => k === 'pdq' ? 'the card machines' : CU_LABEL[k]).join(', ')) + '.'));
+  if (r.amEst) out.push(resultHTML('warn', 'Card tips at 5pm is an estimate', `${money(r.amEst.v)}, worked out because there was no 5pm reading. Tell the manager before the tips are shared out.`));
   if (c.pmCard != null && c.pmCard < 0) out.push(resultHTML('bad', 'Card tips at 5pm are more than the whole day', 'One of the two card tips figures is typed wrong.'));
   // The 5pm reading, if its photo was sent: the final one can only be higher. Also says how lunch and the evening went.
   const am = r.am, lunch = cuLunch(am);
@@ -2978,8 +2998,8 @@ function renderCuSide(){
     : resultHTML('warn', 'Gift voucher sales differ from Voucher Desk', `The report says ${money(gs)}, Voucher Desk sold ${money(gifts)}.`));
   if (!c.missing.length && c.over != null) {
     const a = Math.abs(c.over);
-    out.push(a < 5 ? resultHTML('ok', a === 0 ? 'Cash is spot on' : `Cash is ${overText(c.over)}`, 'Within £5.')
-      : resultHTML(a < 20 ? 'warn' : 'bad', `Cash is ${overText(c.over)}`, 'Check the slips and the report lines above before counting again.'));
+    out.push(a <= 5 ? resultHTML('ok', a === 0 ? 'Cash is spot on' : `Cash is ${overText(c.over)}`, 'Within £5.')
+      : resultHTML(a <= 20 ? 'warn' : 'bad', `Cash is ${overText(c.over)}`, 'Check the slips and the report lines above before counting again.'));
   }
   if (!Object.values(r.f).some(x => cuNum(x) != null)) out.length = 0;   // nothing in yet: no warnings, just the line below
   // Anything to look at is shown in full; what's fine folds into one line that opens to show what was checked.
@@ -3018,6 +3038,7 @@ document.addEventListener('input', e => {
   const id = e.target.dataset && e.target.dataset.cu; if (!id) return;
   const r = cu.nights[cuOn] = cuRec(cuOn);
   r.f[id] = e.target.value; r.at = Date.now(); if (!r.by) r.by = $('cuBy').value;
+  if (id === 'amCard') delete r.amEst; else if (id === 'pdqTips') cuEstKeep(r);
   if (cuDoubt.delete(id)) { const l = e.target.closest('.cu-line'); if (l) { l.classList.remove('doubt'); const w = l.querySelector('.why'); if (w) w.remove(); } }
   cuStore(); renderCuSide(); renderCuPast();
 });
@@ -3280,6 +3301,7 @@ function realNights(){
     if (z('pdqTips') != null) o.tipsCard = z('pdqTips');
     if (z('amCash') != null || z('pmCash') != null) o.tipsCash = cents((z('amCash') || 0) + (z('pmCash') || 0));
     if (c.over != null) o.over = c.over;
+    if (z('amHours') != null || z('pmHours') != null) o.hours = (z('amHours') || 0) + (z('pmHours') || 0);   // from the DAILY TIPS sheet
     const lunch = cuLunch(r.am); if (lunch != null && o.gross != null) { o.lunch = lunch; o.evening = cents(o.gross - lunch); }
     const pay = {}; ['visa', 'mastercard', 'amex', 'offline', 'giftRedeemed', 'tillCash'].forEach(k => { if (z(k) != null) pay[k] = z(k); });
     if (['visa', 'mastercard', 'offline', 'tillCash'].some(k => pay[k] != null)) o.pay = pay;   // from the reading; nights from Excel don't have its payment lines
@@ -3314,7 +3336,7 @@ function demoNights(){
     for (let k = 0; k < itCount; k++) { const r = rnd(), dl = rnd() < (wd === 0 || wd === 6 ? 0.35 : 0.2) ? DEMO_DEALS[2] : r < 0.5 ? DEMO_DEALS[0] : r < 0.72 ? DEMO_DEALS[3] : DEMO_DEALS[1]; itDeals[dl] = (itDeals[dl] || 0) + 1; itValue += vals[dl]; }
     const giftCount = rnd() < 0.35 ? (rnd() < 0.8 ? 1 : 2) : 0, giftValue = giftCount * [25, 50, 50, 100][Math.floor(rnd() * 4)];
     const lunch = cents(gross * Math.max(0.12, (wd === 0 ? 0.42 : wd === 6 ? 0.36 : wd === 5 ? 0.24 : 0.2) + gauss() * 0.03)), evening = cents(gross - lunch);
-    out.set(d, { night: d, gross, food, drinks, covers, tips, tipsCard, tipsCash, over, pay, itCount, itValue, itDeals, giftCount, giftValue, lunch, evening });
+    out.set(d, { night: d, gross, food, drinks, covers, tips, tipsCard, tipsCash, over, pay, itCount, itValue, itDeals, giftCount, giftValue, lunch, evening, hours: Math.round(gross * 0.0105 + 32 + Math.sin(i * 7) * 4) });
   }
   return out;
 }
@@ -3350,6 +3372,8 @@ const M = {
                { name: 'Our gift vouchers', f: n => (n.pay && n.pay.giftRedeemed) || 0, c: '--c4' }], fmt: m0, tick: T },
   cashShare: { topic: 'pay', name: 'Paid in cash', kind: 'ratio', pts: true, f: o => { const ok = o.filter(n => n.pay && n.pay.tillCash != null); const t = sum(ok, payTot); return t ? share(sum(ok, n => n.pay.tillCash), t) : null; }, fmt: pct1, help: () => 'Cash ÷ everything paid, tips included', tick: v => v + '%' },
   over:      { topic: 'cash', name: 'Overs and unders', kind: 'over' },
+  hour:      { topic: 'staff', name: 'Takings per staff hour', kind: 'ratio', f: o => ratio(o, 'gross', 'hours'), fmt: moneyP, help: () => 'Takings ÷ all the hours staff worked', tick: v => '£' + v.toFixed(2) },
+  hours:     { topic: 'staff', name: 'Staff hours', kind: 'sum', f: o => tv(o, 'hours'), fmt: comma, help: () => 'From the DAILY TIPS sheet', tick: comma },
   itCount:   { topic: 'vouch', name: 'itison vouchers', kind: 'sum', f: o => cnt(o, 'itCount'), fmt: comma, help: o => m0(sum(o, n => n.itValue || 0)) + ' in vouchers', tick: comma },
   itSplit:   { topic: 'vouch', name: 'itison by deal', kind: 'split', count: true, parts: () => deals, fmt: comma, tick: comma },
   itValue:   { topic: 'vouch', name: 'itison value', kind: 'sum', f: o => cnt(o, 'itValue'), fmt: m0, help: o => { const r = ratio(o, 'itValue', 'gross', 100); return r == null ? '' : r.toFixed(1) + '% of takings'; }, tick: T },
@@ -3361,6 +3385,7 @@ const TOPICS = [
   { id: 'covers', name: 'Covers', ms: ['covers', 'spend'] },
   { id: 'sell', name: 'What we sell', ms: ['sellSplit', 'food', 'drinks'] },
   { id: 'tips', name: 'Tips', ms: ['tips', 'tipsSplit', 'tipsHead', 'tipsPct'] },
+  { id: 'staff', name: 'Staff hours', ms: ['hour', 'hours'] },
   { id: 'pay', name: 'How people pay', ms: ['paySplit'] },
   { id: 'cash', name: 'Is the cash right?', ms: ['over'] },
   { id: 'vouch', name: 'itison and gift vouchers', ms: ['itCount', 'itSplit', 'itValue', 'gift'] },
@@ -3440,8 +3465,8 @@ function baseOf(m, i, ks, whole){
 function cmpName(ks, n){
   const whole = ks.length === 7, r = dayRange(ks);
   if (AVGS[cmpSel] && n >= 3) return 'a usual ' + r;
-  if (AVGS[cmpSel] && n === 2) return whole ? 'the 2 weeks before' : r + ' of the 2 weeks before';
-  if (AVGS[cmpSel] || cmpSel === 'prev') return whole ? 'the week before' : r + ' the week before';
+  if (AVGS[cmpSel]) return whole ? (n === 2 ? '2 earlier weeks' : 'one earlier week') : r + (n === 2 ? ' of 2 earlier weeks' : ' of one earlier week');   // too few to call usual, and not always the ones just before
+  if (cmpSel === 'prev') return whole ? 'the week before' : r + ' the week before';
   if (cmpSel === 'year') return whole ? 'the same week last year' : r + ' of the same week last year';
   return (whole ? '' : r + ' of ') + 'the week ending ' + dm(pickedEnd());
 }
@@ -3471,7 +3496,7 @@ function baseNight(i, k, f){
 function nightName(b){
   const d = WKN[b.k];
   if (AVGS[cmpSel] && b.n >= 3) return 'a usual ' + d;
-  if (AVGS[cmpSel] && b.n === 2) return 'the 2 ' + d + 's before';
+  if (AVGS[cmpSel]) return b.n === 2 ? '2 earlier ' + d + 's' : ddm(b.w.nights[b.k].night);
   if (cmpSel === 'year') return d + ' last year';
   if (cmpSel.startsWith('w:')) return ddm(b.w.nights[b.k].night);
   return 'the ' + d + ' before';
@@ -3488,7 +3513,9 @@ function heading(m, i){
   const w = weeks[i]; if (!isPartial(w) || m.kind !== 'sum') return null;
   const done = daysOf(w), left = K7.filter(k => !done.includes(k)); if (!left.length) return null;
   const so = m.f(onDays(w, done)); if (so == null) return null;
-  const ws = cmpWeeks(i, x => m.f(x.open) != null); if (!ws.length) return { so, left, done };
+  // a week with nights missing from this laptop would make the rest of the week look small: only weeks with as many nights as most have
+  const count = x => x.open.filter(n => m.f([n]) != null).length, typical = quant(weeks.slice(Math.max(0, i - 13), i).map(count).filter(Boolean), .5) || 1;
+  const ws = cmpWeeks(i, x => count(x) >= typical); if (!ws.length) return { so, left, done };
   const rest = avg(ws.map(x => m.f(onDays(x, left)) || 0)), whole = avg(ws.map(x => m.f(x.open))), by = avg(ws.map(x => m.f(onDays(x, done)) || 0));
   return { so, rest, est: so + rest, whole, inBy: share(by, whole), left, done, n: ws.length };
 }
@@ -3498,166 +3525,166 @@ const about = (m, v) => m.fmt === m0 ? m0(Math.round(v / 100) * 100) : m.fmt(Mat
 const wkHead = i => { const w = weeks[i]; return isPartial(w) ? 'This week so far' : w.end >= addD(tonight(), -7) ? 'Last week' : 'Week ending ' + ddm(w.end); };
 const wkSay = i => { const h = wkHead(i); return h.startsWith('Week') ? 'the week ending ' + ddm(weeks[i].end) : h.toLowerCase(); };
 
-/* ---------- the dashboard ---------- */
+/* ---------- the dashboard: pick a number, pick a night ---------- */
 const overWords = v => Math.abs(v) < 0.005 ? 'Spot on' : moneyP(Math.abs(v)) + (v > 0 ? ' over' : ' under');
 // within this it's "about the same": no red or green, ≈ instead of ▲▼
 const isFlat = (v, base, m) => m.pts ? Math.abs(v - base) < 0.5 : Math.abs(pct(v, base) || 0) < 2;
 // a number against its comparison: "▲ 9%" on the page, "9% more than a usual Mon–Thu (£x)" on hover
-function vsWords(v, base, m, name, tag){   // tag: also name it after the short words, "▲ 4% vs a usual Mon–Sat" / "Same as …"
+function vsWords(v, base, m, name, tag){   // tag: also name it after the short words, when it isn't what the heading says
   const d = v - base, p = pct(v, base), flat = isFlat(v, base, m), amt = m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(p)) + '%';
   const words = (flat ? 'About the same as ' + name : amt + (d > 0 ? ' more than ' : ' less than ') + name) + ' (' + m.fmt(base) + ')';
-  return arrowHTML(flat ? 'flat' : d > 0 ? 'up' : 'down') + `<span title="${esc(words)}">${flat ? 'Same' : esc(m.pts ? Math.abs(d).toFixed(1) + ' pts' : amt)}${tag ? ` <em class="vs">${flat ? 'as' : 'vs'} ${esc(name)}</em>` : ''}</span>`;
-}
-// small bars (`.mb`): the black line is what it's compared with, on a scale from 0; the bar is blue up to the lower of the two, then green on to this (more) or red up to the line (short), as one bar
-const pc = (a, b) => (b ? Math.max(0, Math.min(100, a / b * 100)) : 0).toFixed(1) + '%';
-function miniBar(v, base, flat){
-  if (v == null) return '<div class="mb empty"></div>';
-  const max = Math.max(v, base || 0) * 1.15 || 1;
-  if (base == null) return `<div class="mb"><i style="width:${pc(v, max)}"></i></div>`;
-  // about the same: the bar ends exactly at the line, flat under it, so the two never nearly-but-not-quite meet
-  if (v === base || flat) return `<div class="mb"><i class="to-line" style="width:${pc(base, max)}"></i><b style="left:${pc(base, max)}"></b></div>`;
-  if (v > base) return `<div class="mb"><i class="to-line" style="width:${pc(base, max)}"></i><s class="mb-more" style="left:${pc(base, max)};width:max(calc(${pc(v, max)} - ${pc(base, max)}), 10px)"></s><b style="left:${pc(base, max)}"></b></div>`;
-  return `<div class="mb"><s class="mb-short" style="left:calc(${pc(v, max)} - 10px);width:calc(${pc(base, max)} - ${pc(v, max)} + 10px)"></s><i style="width:${pc(v, max)}"></i><b style="left:${pc(base, max)}"></b></div>`;
-}
-// overs and unders: a dot on a line, the grey band is within £5 either way
-function miniOver(o){
-  const L = Math.max(25, Math.ceil(Math.abs(o) / 5) * 5), x = v => (50 + v / L * 50).toFixed(1) + '%';
-  return `<div class="mb over"><s style="left:${x(-5)};width:${(500 / L).toFixed(1)}%"></s><u></u><em class="${Math.abs(o) > 5 ? 'out' : ''}" style="left:${x(o)}"></em></div>`;
+  return arrowHTML(flat ? 'flat' : d > 0 ? 'up' : 'down') + `<span title="${esc(words)}">${flat ? 'Same' : `<b class="${d > 0 ? 'up' : 'dn'}">${esc(m.pts ? Math.abs(d).toFixed(1) + ' pts' : amt)}</b>`}${tag ? ` <em>${flat ? 'as' : 'vs'} ${esc(name)}</em>` : ''}</span>`;
 }
 function vsWeek(m){
   const wk = weeks[wi], v = m.f(onDays(wk, daysOf(wk)));
-  if (v == null) return { v, html: isPartial(wk) ? 'Nothing in yet this week' : 'No figures this week' };
-  const b = baseOf(m, wi), ks = b.ks; if (b.v == null) return { v, html: esc(cmpNone(wi)) };
-  const name = cmpName(ks, b.n), vv = m.f(onDays(wk, ks));
-  return { v: vv, base: b.v, name, html: vsWords(vv, b.v, m, name, true), title: cap(name) + ': ' + m.fmt(b.v) };   // on the same nights as what it's compared with
+  if (v == null) return { v };
+  const b = baseOf(m, wi), ks = b.ks; if (b.v == null) return { v, none: cmpNone(wi) };
+  return { v: m.f(onDays(wk, ks)), base: b.v, n: b.n, ks, name: cmpName(ks, b.n) };   // on the same nights as what it's compared with
 }
-function renderKpis(){
-  const so = isPartial(weeks[wi]) ? ' so far' : '', card = (label, m) => {
-    const r = vsWeek(m);
-    return `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-val num${r.v == null ? ' mute' : ''}">${r.v == null ? '–' : m.fmt(r.v)}</div>${miniBar(r.v, r.base, r.base != null && isFlat(r.v, r.base, m))}<div class="kpi-sub">${r.html}</div></div>`;
-  };
-  $('trKpis').innerHTML = card('Gross takings' + so, M.gross) + card('Covers' + so, M.covers) + card('Spend a head' + so, M.spend) + card('Tips' + so, M.tips);
+// The numbers along the top. Clicking one charts it for the week; clicking a night's bar shows that night's numbers.
+const PICKS = [['gross', 'Takings'], ['covers', 'Covers'], ['spend', 'Spend a head'], ['tips', 'Tips'], ['hour', 'Per staff hour'], ['over', 'Cash']];
+const CHART_NAME = { gross: 'Takings', hour: 'Takings per staff hour', over: 'Cash over or under' };
+let pickM = 'gross', pickK = null;   // pickK: a night (0 = Monday), -1 = the whole week, null = the latest night cashed up
+const hasCu = n => !n.empty && ['gross', 'covers', 'tips', 'over', 'hours'].some(k => n[k] != null);
+const latestK = w => w.nights.findLastIndex(hasCu);
+const shownK = () => { const w = weeks[wi]; return pickK === -1 ? -1 : pickK != null && hasCu(w.nights[pickK]) ? pickK : latestK(w); };
+const shownNights = () => { const w = weeks[wi], k = shownK(); return k < 0 ? onDays(w, daysOf(w)) : [w.nights[k]]; };
+const calledNight = n => n.night === tonight() ? 'Tonight' : n.night === addD(tonight(), -1) ? 'Last night' : WKN[(n.weekday + 6) % 7];
+const calledWeek = () => isPartial(weeks[wi]) ? 'Week so far' : 'Whole week';
+const goWeek = i => { wi = i; if (pickK !== -1) pickK = null; renderAll(); };
+const hourSum = o => { const ok = o.filter(n => n.gross != null && n.hours != null); return ok.length ? m0(sum(ok, n => n.gross)) + ' ÷ ' + comma(sum(ok, n => n.hours)) + ' staff hours' : ''; };
+
+function renderTiles(){
+  const wk = weeks[wi], k = shownK(), n = k < 0 ? null : wk.nights[k], o = shownNights(), done = daysOf(wk), base = baseOf(M.gross, wi);
+  $('trName').textContent = n ? calledNight(n) : calledWeek();
+  const nb = n && baseNight(wi, k, x => x.empty ? null : x.gross), open = done.filter(j => !wk.nights[j].empty), dates = open.length ? ddm(wk.nights[open[0]].night) + ' – ' + ddm(wk.nights[open[open.length - 1]].night) : '';
+  $('trSub').textContent = n ? ddm(n.night) + (nb.v != null ? ', against ' + nightName(nb) : '') : open.length ? (open.length > 1 ? dates : ddm(wk.nights[open[0]].night)) + (base.v != null ? ', against ' + cmpName(base.ks, base.n) : '') : 'Nothing in yet';
+  const lk = latestK(wk), night = n || (lk >= 0 ? wk.nights[lk] : null);
+  $('trWhen').innerHTML = night ? `<button type="button" data-when="${wk.nights.indexOf(night)}" aria-pressed="${!!n}">${esc(calledNight(night))}</button><button type="button" data-when="-1" aria-pressed="${!n}">${calledWeek()}</button>` : '';
+  $('trWhen').hidden = !night;
+  $('trTiles').innerHTML = PICKS.map(([id, label]) => {
+    const m = M[id]; let val = '–', sub = '', cls = ' mute', title = '';
+    if (id === 'over') {
+      const ns = withOver(o);
+      if (!ns.length) sub = 'Not typed';
+      else { const net = cents(sum(ns, x => x.over)); val = Math.abs(net) < 0.005 && n ? 'Spot on' : overWords(net); cls = n && Math.abs(net) > 5 ? ' ' + overCls(net) : ''; sub = n ? (Math.abs(net) <= 5 ? 'Within £5' : Math.abs(net) <= 20 ? 'Out by more than £5' : 'Out by more than £20') : within(ns) + ' of ' + ns.length + ' within £5'; }
+    } else {
+      const f = x => x.empty ? null : m.f([x]), r = n ? (() => { const b = baseNight(wi, k, f); return { v: f(n), base: b.v, name: b.v != null ? nightName(b) : '' }; })() : vsWeek(m);
+      if (r.v == null) sub = id === 'hour' ? 'No staff hours yet' : 'Not typed';
+      else { val = m.fmt(r.v); cls = ''; sub = r.base == null ? '' : vsWords(r.v, r.base, m, r.name, !n && base.v != null && dayRange(r.ks) !== dayRange(base.ks)); }
+      if (id === 'hour') title = r.v != null ? hourSum(o) : 'Staff hours come from the DAILY TIPS sheet: Settings → Cash-up → Old weeks from Excel';
+    }
+    return `<button type="button" data-pick="${id}" aria-pressed="${id === pickM}"${title ? ` title="${esc(title)}"` : ''}><span class="t-lab">${label}</span><span class="t-val${cls}">${esc(val)}</span><span class="t-sub">${sub || '&nbsp;'}</span></button>`;
+  }).join('');
 }
-// the latest night cashed up (tonight, last night, or within the week), against the same night of what it's compared with
-function renderLast(){
-  const t = tonight(), n = open.filter(x => x.gross != null && x.night >= addD(t, -6)).pop();
-  $('trLast').hidden = !n; if (!n) return;
-  const i = weeks.findIndex(w => w.nights.includes(n)), k = weeks[i].nights.indexOf(n);
-  $('trLastName').textContent = n.night === t ? 'Tonight' : n.night === addD(t, -1) ? 'Last night' : 'Latest cash-up';
-  const bg = baseNight(i, k, x => x.empty ? null : x.gross);
-  $('trLastSub').textContent = ddm(n.night) + (bg.v != null ? ', against ' + nightName(bg) : '');
-  $('trLastKey').innerHTML = bg.v != null ? `<span><i class="k-sw" style="background:var(--c1)"></i>${esc($('trLastName').textContent)}</span><span><i class="k-tick"></i>${esc(cap(nightName(bg)))}</span><span><i class="k-short"></i>Short</span><span><i class="k-extra"></i>More</span>` : '';
-  const cell = (label, m, extra) => {
-    const f = x => x.empty ? null : m.f([x]), v = f(n), b = baseNight(i, k, f);
-    const sub = v == null ? 'Not typed' : b.v == null ? '' : vsWords(v, b.v, m, nightName(b));
-    return `<div><div class="kpi-label">${label}</div><div class="ls-val${v == null ? ' mute' : ''}">${v == null ? '–' : m.fmt(v)}</div>${miniBar(v, b.v, v != null && b.v != null && isFlat(v, b.v, m))}<div class="kpi-sub">${sub}</div>${extra || ''}</div>`;
-  };
-  const lunch = n.lunch != null ? `<div class="kpi-sub">Lunch ${m0(n.lunch)} · evening ${m0(n.evening)}</div>` : '';
-  const cash = n.over == null ? '<div><div class="kpi-label">Cash</div><div class="ls-val mute">–</div><div class="mb empty"></div><div class="kpi-sub">Not typed</div></div>'
-    : `<div><div class="kpi-label">Cash</div><div class="ls-val ${overCls(n.over)}">${esc(overWords(n.over))}</div>${miniOver(n.over)}<div class="kpi-sub">${Math.abs(n.over) <= 5 ? 'Within £5' : Math.abs(n.over) <= 20 ? 'Out by more than £5' : 'Out by more than £20'}</div></div>`;
-  $('trLastBody').innerHTML = cell('Gross takings', M.gross, lunch) + cell('Covers', M.covers) + cell('Spend a head', M.spend) + cell('Tips', M.tips) + cash;
+// one plain line for the picked number over the week, and a smaller one with what it's compared with
+function weekSay(m){
+  const wk = weeks[wi], part = isPartial(wk), so = part ? ' so far' : '', o = onDays(wk, daysOf(wk));
+  if (m.kind === 'over') {
+    const ns = withOver(o); if (!ns.length) return [part ? 'No cash counted yet this week' : 'No cash counted this week', ''];
+    const net = cents(sum(ns, n => n.over));
+    return [`Cash within £5 on ${within(ns)} of ${ns.length} ${ns.length === 1 ? 'night' : 'nights'}`, Math.abs(net) < 0.005 ? 'Spot on in all' : overWords(net) + ' in all'];
+  }
+  const r = vsWeek(m), unit = { covers: ' covers', spend: ' a head', tips: ' in tips', hour: ' for every staff hour' }[m.id] || '';
+  if (r.v == null) return m.id === 'hour' ? ['No staff hours for this week', 'They come from the DAILY TIPS sheet. Settings → Cash-up → Old weeks from Excel'] : [part ? 'Nothing in yet this week' : 'No figures this week', ''];
+  const how = m.id === 'hour' ? hourSum(o) + '. ' : '';
+  if (r.base == null) return [m.fmt(r.v) + unit + so, how + r.none];
+  const usual = AVGS[cmpSel] && r.n >= 3 ? 'usual' : cmpSel === 'year' ? 'last year' : cmpSel === 'prev' ? 'the week before' : AVGS[cmpSel] ? 'before' : 'that week';
+  const d = r.v - r.base, h = m.id === 'gross' ? heading(m, wi) : null;
+  return [m.fmt(r.v) + unit + so + (isFlat(r.v, r.base, m) ? ', about the same as ' + usual : ', ' + m.fmt(Math.abs(d)) + (d > 0 ? ' up on ' : ' down on ') + usual),
+    how + (h && h.est != null ? 'Heading for about ' + about(m, h.est) + '. ' + cap(cmpName(K7, h.n)) + ': ' + m0(h.whole) : cap(r.name) + ': ' + m.fmt(r.base))];
 }
-// a week still going: where it's heading, and how much of a week is usually in by now
-function renderPace(){
-  const h = heading(M.gross, wi), box = $('trPace');
-  if (!h || h.est == null) { box.hidden = true; return; }
-  const nm = cmpName(h.left, h.n), whole = cmpName(K7, h.n), lastDay = WKN[h.done[h.done.length - 1]];
-  box.hidden = false;
-  box.innerHTML = `<div><div class="kpi-label">Heading for about</div><div class="ls-val">${about(M.gross, h.est)}</div>${(() => { const mx = Math.max(h.est, h.whole) * 1.08; return `<div class="mb pace" title="${esc(m0(h.so) + ' so far (blue), plus ' + nm + ' (' + m0(h.rest) + ', pale blue). The line: ' + whole + ', ' + m0(h.whole))}"><i style="width:${pc(h.so, mx)}"></i><u style="left:${pc(h.so, mx)};width:${pc(h.rest, mx)}"></u><b style="left:${pc(h.whole, mx)}"></b></div>`; })()}<div class="kpi-sub">${esc(cap(whole))}: ${m0(h.whole)}</div></div>`
-    + `<div><div class="kpi-label">How far through the week</div><div class="ls-val" title="${esc('In ' + whole + ', ' + Math.round(h.inBy) + '% of the takings were in by ' + lastDay + ' night.')}">${Math.round(h.inBy)}%</div><div class="pace-bar"><i style="width:${Math.min(100, Math.round(h.inBy))}%"></i></div></div>`;
-}
-// takings each night: a column per night (`gapBar`), the line is the same night of what it's compared with; nights to come are pale
-function renderEachNight(){
-  renderPace();
-  const host = $('trEnChart'), wk = weeks[wi], f = n => n.empty ? null : M.gross.f([n]), done = daysOf(wk);
+// The picked number, a column per night (`gapBar`): the line is the same night of what it's compared with, nights to come are pale.
+// Cash is different: bars go up (over) or down (under) from the middle, with a band for within £5.
+let drawn = null;   // where the bars were, so picking another number slides them instead of starting again
+function renderChart(){
+  const host = $('trEnChart'), wk = weeks[wi], m = M[pickM], cash = m.kind === 'over', done = daysOf(wk), sel = shownK(), f = n => n.empty ? null : cash ? (n.over ?? null) : m.f([n]);
+  const [big, small] = weekSay(m);
+  $('trSayBig').textContent = big; $('trSaySmall').textContent = small;
+  const info = wk.nights.map((n, k) => ({ n, k, v: f(n), b: cash ? { v: null } : baseNight(wi, k, f), todo: !done.includes(k) }));
   host.replaceChildren();
-  $('trEnSub').textContent = 'Mon ' + dm(wk.nights[0].night) + ' – Sun ' + dm(wk.end);
-  const info = wk.nights.map((n, k) => ({ n, k, v: f(n), b: baseNight(wi, k, f), todo: !done.includes(k) }));
-  if (!info.some(r => r.v != null || (r.todo && r.b.v != null))) { host.innerHTML = '<div class="tr-empty">No cash-ups this week yet.</div>'; $('trEnKey').hidden = true; return; }
-  const box = document.createElement('div'); box.className = 'en-chart'; host.appendChild(box);
-  const W = Math.max(320, box.clientWidth - 40), H = 260, Tp = 24, B = 46, ph = H - Tp - B, slot = W / 7, bw = Math.min(48, slot * .38);
-  const max = niceMax(Math.max(...info.flatMap(r => [r.v || 0, r.b.v || 0])) * 1.1), y = v => Tp + ph - v / max * ph;
-  const svg = el('svg', {width: W, height: H, role: 'img', 'aria-label': 'Takings each night'}, box);
-  el('line', {x1: 0, x2: W, y1: y(0) + .5, y2: y(0) + .5, class: 'tr-base'}, svg);
+  if (!info.some(r => r.v != null || (r.todo && r.b.v != null))) { host.innerHTML = `<div class="tr-empty">${isPartial(wk) ? 'Nothing in yet this week.' : 'No figures for this week.'}</div>`; $('trEnKey').innerHTML = ''; drawn = null; return; }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, slide = !still && drawn && !cash && !drawn.cash ? drawn : null, same = drawn && drawn.m === pickM && drawn.wi === wi;
+  const box = document.createElement('div'); box.className = 'en-chart' + (slide || same ? '' : ' grow'); host.appendChild(box);
+  const W = Math.max(300, host.clientWidth - 40), H = 316, Tp = 34, B = 52, ph = H - Tp - B, slot = W / 7, bw = 2 * Math.round(Math.min(58, slot * .5) / 2), now = {};
+  const max = cash ? Math.max(8, ...info.map(r => Math.abs(r.v || 0))) * 1.25 : (Math.max(...info.flatMap(r => [r.v || 0, r.b.v || 0])) || 1), mid = Tp + ph / 2;
+  const y = v => cash ? mid - v / max * ph / 2 : Math.round(Tp + ph - v / max * ph);
+  const svg = el('svg', {width: W, height: H, role: 'group', 'aria-label': (CHART_NAME[pickM] || m.name) + ' each night'}, box);
+  if (sel >= 0) el('rect', {x: Math.round(slot * sel) + 4, y: 0, width: Math.round(slot) - 8, height: H, rx: 10, class: 'en-sel'}, svg);
+  if (cash) { el('rect', {x: 0, y: y(5), width: W, height: y(-5) - y(5), rx: 4, class: 'en-band'}, svg); txt(svg, 8, y(5) - 7, 'Within £5', 'ax-t'); }
+  el('line', {x1: 0, x2: W, y1: Math.round(y(0)) + .5, y2: Math.round(y(0)) + .5, class: 'tr-base'}, svg);
   let anyB = false, anyG = false, anyUp = false, anyDn = false;
   info.forEach(r => {
-    const cx = slot * (r.k + .5), n = r.n, b = r.b, now = n.night === tonight() && r.v == null, hl = el('rect', {x: cx - slot / 2 + 3, y: 4, width: slot - 6, height: H - 4, rx: 8, class: 'en-hl', opacity: 0}, svg);
-    svg.insertBefore(hl, svg.firstChild);
-    if (now) svg.insertBefore(el('rect', {x: cx - slot / 2 + 3, y: 4, width: slot - 6, height: H - 4, rx: 8, class: 'en-now'}), svg.firstChild);
-    const delay = {style: 'animation-delay:' + r.k * 45 + 'ms'};
-    txt(svg, cx, H - 24, DY[n.weekday] + ' ' + pd(n.night).getDate(), 'x-t' + (r.v != null ? ' on' : now ? ' now' : ''), 'middle');
-    const rowsT = [];
-    if (r.v != null) {
-      const x0 = cx - bw / 2;
-      const flat = b.v != null && isFlat(r.v, b.v, M.gross);
-      gapBar(svg, Object.assign({class: 'b-bar'}, delay), (t, rr) => vbar(x0, bw, y(0), y(t), rr), (a, c) => `M${x0},${y(a)}V${y(c)}H${x0 + bw}V${y(a)}Z`, flat ? b.v : r.v, flat ? null : b.v, flat ? 0 : 6, 6 / (y(0) - y(1)));   // about the same: flat top right under the line
-      if (b.v != null) { anyB = true; if (!flat) (r.v > b.v ? anyUp = true : anyDn = true); el('rect', {x: x0 - 7, y: y(b.v) - 1, width: bw + 14, height: 2, rx: 1, class: 'b-tick'}, svg); }
-      txt(svg, cx, Math.min(y(r.v), b.v != null ? y(b.v) - (r.v > b.v && !flat ? 8 : 0) : Infinity) - 9, m0(r.v), 'cap-t', 'middle');
-      if (b.v != null) { const d = r.v - b.v; txt(svg, cx, H - 7, flat ? '≈ Same' : (d > 0 ? '▲ ' : '▼ ') + m0(Math.abs(Math.round(d))), 'dt' + (flat ? '' : d > 0 ? ' up' : ' dn'), 'middle'); }
-      rowsT.push(['Gross takings', m0(r.v)]);
-      if (b.v != null) rowsT.push([nightShort(b), m0(b.v)]);
-      if (n.lunch != null) rowsT.push(['Lunch (to 5pm)', m0(n.lunch)], ['Evening', m0(n.evening)]);
-      if (n.covers != null) rowsT.push(['Covers', comma(n.covers)]);
+    const cx = Math.round(slot * (r.k + .5)), x0 = cx - bw / 2, n = r.n, b = r.b, isNow = n.night === tonight() && !hasCu(n), can = hasCu(n), rowsT = [];
+    const g = el('g', {class: 'en-night' + (can ? ' can' : '')}, svg), hl = el('rect', {x: Math.round(slot * r.k) + 4, y: 0, width: Math.round(slot) - 8, height: H, rx: 10, class: 'en-hl'}, g);
+    if (r.k === sel) hl.remove();
+    txt(g, cx, H - 28, DY[n.weekday] + (slot > 60 ? ' ' + pd(n.night).getDate() : ''), 'x-t' + (can ? ' on' : isNow ? ' now' : ''), 'middle');
+    const under = (s, cls) => txt(g, cx, H - 9, s, cls, 'middle');
+    if (cash && r.v != null) {
+      const up = r.v >= 0, h = Math.max(3, Math.abs(y(r.v) - y(0))), c = overCls(r.v);
+      el('rect', {x: x0, y: up ? y(0) - h : y(0), width: bw, height: h, rx: 4, class: 'b-over ' + c}, g);
+      txt(g, cx, up ? y(0) - h - 9 : y(0) + h + 18, Math.abs(r.v) < 0.005 ? '£0' : signed(r.v, moneyP), 'cap-t', 'middle');
+      under(Math.abs(r.v) <= 5 ? 'Fine' : 'Worth a look', 'dt' + (Math.abs(r.v) <= 5 ? '' : ' ' + c));
+      rowsT.push(['Cash', overWords(r.v)]);
+    } else if (r.v != null) {
+      const flat = b.v != null && isFlat(r.v, b.v, m), top = Math.max(flat ? b.v : r.v, b.v || 0);
+      const bar = gapBar(g, {class: 'b-bar'}, (t, rr) => vbar(x0, bw, y(0), y(t), rr), (a, c) => `M${x0},${y(a)}V${y(c)}H${x0 + bw}V${y(a)}Z`, flat ? b.v : r.v, flat ? null : b.v, flat ? 0 : 7, 7 / (ph / max));
+      now[r.k] = { h: y(0) - y(top), t: b.v != null ? y(b.v) : null };
+      const was = slide && slide.at[r.k], ease = { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' };
+      if (was && !same && now[r.k].h > 0) bar.animate([{ transform: `scaleY(${was.h / now[r.k].h})` }, { transform: 'none' }], ease);
+      if (b.v != null) {
+        anyB = true; if (!flat) (r.v > b.v ? anyUp = true : anyDn = true);
+        const tick = el('rect', {x: x0 - 7, y: y(b.v) - 1, width: bw + 14, height: 2, rx: 1, class: 'b-tick'}, g);
+        if (was && was.t != null && !same) tick.animate([{ transform: `translateY(${was.t - now[r.k].t}px)` }, { transform: 'none' }], ease);
+      }
+      txt(g, cx, y(top) - (b.v != null && r.v > b.v && !flat ? Math.max(0, 8 - (y(b.v) - y(r.v))) : 0) - 10, m.fmt(r.v), 'cap-t', 'middle');
+      if (b.v != null) { const d = r.v - b.v; under(flat ? '≈ Same' : (d > 0 ? '▲ ' : '▼ ') + m.fmt(Math.abs(m.fmt === m0 ? Math.round(d) : d)), 'dt' + (flat ? '' : d > 0 ? ' up' : ' dn')); }
+      rowsT.push([m.name, m.fmt(r.v)]); if (b.v != null) rowsT.push([nightShort(b), m.fmt(b.v)]);
+      if (pickM === 'gross' && n.lunch != null) rowsT.push(['Lunch (to 5pm)', m0(n.lunch)], ['Evening', m0(n.evening)]);
+      if (pickM === 'hour') rowsT.push(['Takings', m0(n.gross)], ['Staff hours', comma(n.hours)]);
     } else if (r.todo && b.v != null) {
       anyG = true;
-      el('path', Object.assign({d: vbar(cx - bw / 2, bw, y(0), y(b.v), 6), class: 'b-ghost'}, delay), svg);
-      txt(svg, cx, y(b.v) - 9, m0(b.v), 'ax-t', 'middle');
-      txt(svg, cx, H - 7, now ? 'Tonight' : 'To come', 'ax-t' + (now ? ' now' : ''), 'middle');
-      rowsT.push(['Gross takings', 'Not yet'], [nightShort(b), m0(b.v)]);
-    } else txt(svg, cx, y(0) - 10, r.todo ? 'Not yet' : demo ? 'Shut' : 'No cash-up', 'ax-t', 'middle');
-    const hit = el('rect', {x: cx - slot / 2, y: 0, width: slot, height: H, class: 'en-hit'}, svg);
-    hit.addEventListener('mousemove', ev => { hl.setAttribute('opacity', 1); tip(ev, ddm(n.night), rowsT.length ? rowsT : [['Takings', r.todo ? 'Not yet' : 'No cash-up']], b.v != null ? nightNote(b) : null); });
-    hit.addEventListener('mouseleave', () => { hl.setAttribute('opacity', 0); untip(); });
+      el('path', {d: vbar(x0, bw, y(0), y(b.v), 7), class: 'b-ghost'}, g);
+      txt(g, cx, y(b.v) - 10, m.fmt(b.v), 'ax-t', 'middle');
+      under(isNow ? 'Tonight' : 'To come', 'ax-t' + (isNow ? ' now' : ''));
+      rowsT.push([m.name, 'Not yet'], [nightShort(b), m.fmt(b.v)]);
+    } else txt(g, cx, y(0) - 10, r.todo ? 'Not yet' : can ? (pickM === 'hour' ? 'No hours' : 'Not typed') : demo ? 'Shut' : 'No cash-up', 'ax-t', 'middle');
+    const hit = el('rect', {x: slot * r.k, y: 0, width: slot, height: H, class: 'en-hit'}, g);
+    if (can) for (const [a, v] of Object.entries({ tabindex: 0, role: 'button', 'data-night': r.k, 'aria-pressed': r.k === sel, 'aria-label': ddm(n.night) + (rowsT.length ? ': ' + rowsT.map(t => t.join(' ')).join(', ') : '') })) hit.setAttribute(a, v);
+    hit.addEventListener('mousemove', ev => tip(ev, ddm(n.night), rowsT.length ? rowsT : [[CHART_NAME[pickM] || m.name, r.todo ? 'Not yet' : can ? 'Not typed' : 'No cash-up']], [b.v != null ? nightNote(b) : '', can && r.k !== sel ? "Click for this night's numbers." : ''].filter(Boolean).join(' ')));
+    hit.addEventListener('mouseleave', untip);
   });
-  $('trEnKey').hidden = false;
-  $('trEnKey').innerHTML = '<span><i class="k-sw" style="background:var(--c1)"></i>Takings</span>'
-    + (anyB || anyG ? `<span title="${esc(AVGS[cmpSel] ? 'A usual night for that weekday (average of ' + AVGS[cmpSel][1] + ')' : 'The same night, ' + cmpName(K7, 1))}"><i class="k-tick" style="width:14px;height:2px"></i>${esc(AVGS[cmpSel] ? 'Usual' : cmpShort())}</span>` : `<span class="na">${esc(cmpNone(wi))}</span>`)
-    + (anyDn ? '<span><i class="k-short"></i>Short</span>' : '') + (anyUp ? '<span><i class="k-extra"></i>More</span>' : '')
-    + (anyG ? '<span><i class="k-ghost"></i>To come</span>' : '');
+  drawn = { at: now, cash, m: pickM, wi };
+  const sw = (c, t) => `<span><i class="k-sw" style="background:var(${c})"></i>${t}</span>`, line = AVGS[cmpSel] ? 'Usual' : cmpShort();
+  $('trEnKey').innerHTML = cash ? sw('--c-extra', 'Within £5') + (info.some(r => overCls(r.v) === 'warnc') ? sw('--c4', 'Up to £20') : '') + (info.some(r => overCls(r.v) === 'badc') ? sw('--c-short', 'More than £20') : '')
+    : sw('--c1', 'This week') + (anyB || anyG ? `<span title="${esc(AVGS[cmpSel] ? 'What that night usually is (up to ' + AVGS[cmpSel][0] + ' weeks before, averaged)' : 'The same night, ' + cmpName(K7, 1))}"><i class="k-tick" style="width:14px;height:2px"></i>${esc(line)}</span>` : '')
+    + (anyDn ? '<span><i class="k-short"></i>Short</span>' : '') + (anyUp ? '<span><i class="k-extra"></i>More</span>' : '') + (anyG ? '<span><i class="k-ghost"></i>To come</span>' : '');
 }
-// the small panels
-// a donut for a share of the whole: one ring per part with a 2px gap, the total in the middle, the legend beside it
+// where it came from: one bar per question, split into its parts, for the night or week picked
 const pcOf = (v, t) => { const x = share(v, t); return x > 0 && x < 1 ? '<1%' : Math.round(x) + '%'; };
-function donutHTML(parts, fmt, word){
-  const tot = sum(parts, p => p.v); if (!tot) return null;
-  const S = 148, R = 60, Wd = 18, C = 2 * Math.PI * R, on = parts.filter(p => p.v > 0), gap = on.length > 1 ? 2 : 0;
-  let acc = 0;
-  const rings = on.map(p => {
-    const len = p.v / tot * C, d = Math.max(1.5, len - gap), off = -acc; acc += len;
-    return `<circle class="dn-seg" cx="${S / 2}" cy="${S / 2}" r="${R}" fill="none" stroke="var(${p.c})" stroke-width="${Wd}" stroke-dasharray="${d.toFixed(2)} ${(C - d).toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" data-n="${esc(p.name)}" data-v="${esc(fmt(p.v))}" data-p="${pcOf(p.v, tot)}"/>`;
-  }).join('');
-  const lab = esc(parts.map(p => p.name + ' ' + Math.round(share(p.v, tot)) + '%').join(', '));
-  return `<div class="g-donut"><svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" role="img" aria-label="${lab}"><circle cx="${S / 2}" cy="${S / 2}" r="${R}" fill="none" stroke="var(--surface-2)" stroke-width="${Wd}"/><g transform="rotate(-90 ${S / 2} ${S / 2})">${rings}</g>`
-    + `<text x="${S / 2}" y="${S / 2 + 2}" text-anchor="middle" class="dn-big">${esc(fmt(tot))}</text><text x="${S / 2}" y="${S / 2 + 20}" text-anchor="middle" class="dn-sm">${word}</text></svg>`
-    + '<div class="g-leg">' + parts.map(p => `<span><i class="k-sw" style="background:var(${p.c})"></i>${esc(p.name)}</span><b>${fmt(p.v)}</b><em>${pcOf(p.v, tot)}</em>`).join('') + '</div></div>';
+function renderMix(){
+  const o = shownNights(), k = shownK();
+  $('trMixSub').textContent = k < 0 ? calledWeek() : calledNight(weeks[wi].nights[k]);
+  const col = (title, note, m, miss, none) => {
+    const parts = m.parts().map(p => ({ name: p.name, c: p.c, v: sum(o, p.f) })), tot = sum(parts, p => p.v);
+    if (!tot) return `<div><h3>${title}</h3><p class="help">${none}</p></div>`;
+    const on = parts.filter(p => p.v > 0);
+    return `<div><h3>${title}${note ? ` <small>${note}</small>` : ''}</h3><div class="tr-stack" role="img" aria-label="${esc(on.map(p => p.name + ' ' + pcOf(p.v, tot)).join(', '))}">${on.map(p => `<i style="flex:${p.v};background:var(${p.c})" title="${esc(p.name + ': ' + m0(p.v) + ', ' + pcOf(p.v, tot))}"></i>`).join('')}</div>`
+      + '<div class="g-leg">' + parts.map(p => `<span><i class="k-sw" style="background:var(${p.c})"></i>${esc(p.name)}</span>` + (miss(p.name) ? '<b class="na">–</b><em></em>' : `<b>${m0(p.v)}</b><em>${pcOf(p.v, tot)}</em>`)).join('') + '</div></div>';
+  };
+  const no = () => false, any = o.some(hasCu), nothing = any ? 'Not typed.' : 'Nothing in yet.';
+  $('trMixBody').innerHTML = col('What we sold', '', M.sellSplit, no, nothing)
+    + col('How people paid', 'tips included', M.paySplit, no, any ? 'Not known. The Excel sheets don’t have it, only the reading does.' : nothing)
+    + col('Tips', '', M.tipsSplit, name => tv(o, name === 'Card tips' ? 'tipsCard' : 'tipsCash') == null, nothing);
 }
-function renderGlance(){
-  const wk = weeks[wi], o = onDays(wk, daysOf(wk)), so = isPartial(wk), none = w => `<div class="tr-empty" style="min-height:90px;padding:0">${w}</div>`, nothing = so ? 'Nothing in yet this week.' : 'No cash-ups this week.';
-  const panel = (id, title, body, cls) => `<div class="panel ${cls || ''}"><div class="panel-head"><h2>${title}</h2><button class="btn sm" type="button" data-look="${id}">Look closer</button></div><div class="panel-body">${body}</div></div>`;
-  const sell = donutHTML(M.sellSplit.parts().map(p => ({ name: p.name, c: p.c, v: sum(o, p.f) })), m0, 'sold');
-  const sellB = sell ? sell : none(nothing);
-  const pay = donutHTML(M.paySplit.parts().map(p => ({ name: p.name, c: p.c, v: sum(o, p.f) })), m0, 'paid');
-  const payB = pay ? pay : none(nothing);
-  const tip2 = donutHTML(M.tipsSplit.parts().map(p => ({ name: p.name, c: p.c, v: sum(o, p.f) })), m0, 'tips');
-  const tipsB = tip2 ? tip2 : none(so ? 'No tips typed yet this week.' : 'No tips typed this week.');
-  const ns = withOver(o);
-  const cashB = ns.length ? `<div class="g-big">${within(ns)} <small>of ${ns.length} ${ns.length === 1 ? 'night' : 'nights'} within £5</small></div>`
-    + '<div class="g-days">' + wk.nights.map(n => `<div class="g-day" title="${esc(ddm(n.night) + (n.over != null ? ': ' + overWords(n.over) : n.night >= tonight() ? ': not yet' : ''))}"><span>${DY[n.weekday]}</span><b class="${overCls(n.over)}">${n.over == null ? '–' : Math.abs(n.over) < 0.005 ? '£0' : signed(n.over, moneyP)}</b></div>`).join('') + '</div>'
-    + `<p class="g-note" title="Minus means more cash than expected.">Net <b>${signed(sum(ns, n => n.over), moneyP)}</b></p>` : none(nothing);
-  const it = vsWeek(M.itCount), gc = sum(o, n => n.giftCount || 0), gv = sum(o, n => n.giftValue || 0);
-  const tally = {}; for (const n of o) for (const [k, v] of Object.entries(n.itDeals || {})) tally[k] = (tally[k] || 0) + v;
-  const topDeal = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0];
-  const vouchB = `<div class="g-two"><div><div class="kpi-label">itison vouchers</div><div class="g-big">${it.v == null ? '–' : comma(it.v)}</div><div class="g-sub">${m0(sum(o, n => n.itValue || 0))} in vouchers</div><div class="g-sub"${it.title ? ` title="${esc(it.title)}"` : ''}>${it.html}</div></div>`
-    + `<div><div class="kpi-label">Gift vouchers sold</div><div class="g-big">${gc}</div><div class="g-sub">${m0(gv)} sold</div></div></div>`
-    + (topDeal ? `<p class="g-note">Most used: <b>${esc(topDeal)}</b> (${tally[topDeal]}).</p>` : '');
-  $('trGlance').innerHTML = panel('sell', 'What we sell', sellB, 'g3') + panel('pay', 'How people pay', payB, 'g3') + panel('tips', 'Tips: card and cash', tipsB, 'g3') + panel('cash', 'Is the cash right?', cashB, 'g2') + panel('vouch', 'itison and gift vouchers', vouchB, 'g2');
-}
-// "Look closer" opens Dig deeper at that topic
-function look(id){
-  topic = id; keep();
-  const d = $('trDeep');
-  if (d.open) renderTopic(); else d.open = true;   // the toggle event draws it once it has a width
-  requestAnimationFrame(() => d.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}));
+function renderBoard(){ renderTiles(); renderChart(); renderMix(); }
+// clicks: a number, a night, or night/week. Keeps the keyboard where it was
+function picked(e){
+  const t = e.target.closest('[data-pick],[data-night],[data-when]'); if (!t) return;
+  const [key, val] = Object.entries(t.dataset)[0];
+  if (key === 'pick') { pickM = val; pref('trPick', val); } else pickK = +val;
+  untip(); renderBoard();
+  const again = document.querySelector(`#trMain [data-${key}="${val}"]`); if (again) again.focus({ preventScroll: true });
 }
 
 /* ---------- highs and lows for one night (all the same weekdays on this laptop) ---------- */
@@ -3772,7 +3799,7 @@ function chartNights(host, m, wk, out){
     out.push([s.dayName, m.fmt(r.v), b.v != null ? m.fmt(b.v) : '–', b.v != null ? (m.pts ? signed(r.v - b.v, a => a.toFixed(1)) + ' points' : signed(r.v - b.v, m.fmt)) : '–']);
   }
   const what = AVGS[cmpSel] ? 'A usual night for that weekday (average of ' + AVGS[cmpSel][1] + ')' : 'The same night, ' + cmpName(K7, 1);
-  return { keys: `<span><i class="${dot ? 'k-dot' : 'k-bar'}"></i>This night</span>` + (anyB || anyG ? `<span><i class="k-tick"></i>${esc(what)}</span>` : `<span class="na">${esc(cmpNone(i))}</span>`) + (anyDn ? '<span><i class="k-short"></i>Short</span>' : '') + (anyUp ? '<span><i class="k-extra"></i>More</span>' : '') + (anyG ? '<span><i class="k-ghost"></i>Still to come: ' + (AVGS[cmpSel] ? 'what it usually is' : 'what it was then') + '</span>' : ''), head: ['Night', m.name, cmpShort(), 'Difference'] };
+  return { keys: `<span><i class="${dot ? 'k-dot' : 'k-bar'}"></i>This night</span>` + (anyB || anyG ? `<span><i class="k-tick"></i>${esc(what)}</span>` : `<span class="na">${esc(cmpNone(i))}</span>`) + (anyDn ? '<span><i class="k-short"></i>Short</span>' : '') + (anyUp ? '<span><i class="k-extra"></i>More</span>' : '') + (anyG ? '<span><i class="k-ghost"></i>Still to come: ' + (AVGS[cmpSel] ? 'what it usually is' : 'what it was then') + '</span>' : ''), head: ['Night', m.name, AVGS[cmpSel] ? 'Usual night' : cmpShort(), 'Difference'] };
 }
 function spanFix(lo, hi, m){ const need = m.pts ? 6 : Math.abs(hi) * 0.12; if (hi - lo < need) { const mid = (hi + lo) / 2; lo = mid - need / 2; hi = mid + need / 2; if (lo < 0) { hi -= lo; lo = 0; } } return [lo, hi]; }
 function empty(host, box){ box.remove(); host.innerHTML = `<div class="tr-empty">${isPartial(weeks[wi]) ? 'Nothing in yet this week.' : 'No figures for this week.'}</div>`; return { keys: '', head: [] }; }
@@ -3790,7 +3817,7 @@ function chartWeeks(host, m, range, out){
     const hit = el('rect', {x: cx(i) - slot / 2, y: Tp - 8, width: slot, height: ph + B + 8, class: 'colhit', tabindex: 0, role: 'button', 'aria-label': 'Week ending ' + ddm(w.end)}, svg);
     hit.addEventListener('mousemove', ev => { hl.setAttribute('opacity', 1); tip(ev, wkHead(idx) === 'This week so far' || wkHead(idx) === 'Last week' ? wkHead(idx) + ' (to ' + dm(w.end) + ')' : wkHead(idx), rowsT, w === chosen ? 'The week you are looking at' : 'Click to look at this week'); });
     hit.addEventListener('mouseleave', () => { hl.setAttribute('opacity', 0); untip(); });
-    const go = () => { untip(); wi = idx; renderAll(); };
+    const go = () => { untip(); goWeek(idx); };
     hit.addEventListener('click', go); hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   };
   const xLabels = () => ws.forEach((w, i) => { if ((n - 1 - i) % every === 0 || w === chosen) txt(svg, cx(i), H - 8, dm(w.end), 'x-t' + (w === chosen ? ' on' : ''), 'middle'); });
@@ -3948,24 +3975,22 @@ function renderHead(){
 function renderAll(){
   if (!weeks.length) { $('trBody').hidden = true; $('trNone').hidden = false; $('trDemo').checked = demo; $('trDemoNote').hidden = true; return; }
   $('trBody').hidden = false; $('trNone').hidden = true;
-  renderHead(); renderLast(); renderKpis(); renderEachNight(); renderGlance();
+  renderHead(); renderBoard();
   if ($('trDeep').open) renderTopic();
 }
-function render(){ if (!tset) loadPrefs(); build(); renderAll(); }
+function render(){ if (!tset) { loadPrefs(); if (PICKS.some(p => p[0] === pref('trPick'))) pickM = pref('trPick'); } build(); renderAll(); }
 
-$('trPrev').onclick = () => { if (wi > 0) { wi--; renderAll(); } };
-$('trNext').onclick = () => { if (wi < lastDone) { wi++; renderAll(); } };
+$('trPrev').onclick = () => { if (wi > 0) goWeek(wi - 1); };
+$('trNext').onclick = () => { if (wi < lastDone) goWeek(wi + 1); };
 $('trCmp').addEventListener('change', e => { cmpSel = e.target.value; pref('trCmp', cmpSel); renderAll(); });
-$('trDemo').addEventListener('change', () => { pref('trDemo', $('trDemo').checked ? '1' : '0'); wi = -1; render(); });
-$('trDeep').addEventListener('toggle', () => { if ($('trDeep').open && weeks.length) renderTopic(); else untip(); });
-$('trBody').addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (b) look(b.dataset.look); });
-$('trGlance').addEventListener('mousemove', e => { const c = e.target.closest('.dn-seg'), g = e.target.closest('.g-donut');
-  document.querySelectorAll('#trGlance .g-donut.hov').forEach(x => { if (x !== g || !c) x.classList.remove('hov'); });
-  document.querySelectorAll('#trGlance .dn-seg.on').forEach(x => { if (x !== c) x.classList.remove('on'); });
-  if (!c) return untip(); g.classList.add('hov'); c.classList.add('on'); tip(e, c.dataset.n, [[weeks.length ? wkHead(wi) : 'This week', c.dataset.v], ['Share', c.dataset.p]]); });
-$('trGlance').addEventListener('mouseleave', () => { untip(); document.querySelectorAll('#trGlance .hov, #trGlance .dn-seg.on').forEach(x => x.classList.remove('hov', 'on')); });
+$('trDemo').addEventListener('change', () => { pref('trDemo', $('trDemo').checked ? '1' : '0'); wi = -1; pickK = null; render(); });
+$('trDeep').addEventListener('toggle', () => { if (!$('trDeep').open || !weeks.length) return untip();
+  const t = TOPICS.find(x => x.ms.includes(pickM)); if (t && t.id !== topic) { topic = t.id; tset[t.id].m = pickM; keep(); }   // opens on the number picked above
+  renderTopic(); });
+$('trMain').addEventListener('click', picked);
+$('trMain').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-night]')) { e.preventDefault(); picked(e); } });
 let rt = 0;
-addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (tabOn === 'trends' && weeks.length) { renderEachNight(); if ($('trDeep').open) renderTopic(); } }, 150); });
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (tabOn === 'trends' && weeks.length) { drawn = null; renderChart(); if ($('trDeep').open) renderTopic(); } }, 150); });
 return { render };
 })();
 
@@ -4997,16 +5022,18 @@ async function xlTakings(book, tab, sunday){
   });
   return { flags, nights };
 }
-// DAILY TIPS: a row per day under CASH (AM, PM) and CARD (AM, PM).
+// DAILY TIPS: a row per day under CASH (AM, PM) and CARD (AM, PM), then the staff hours each pot is shared by (two HOURS columns, AM then PM).
 async function xlTips(book, tab, sunday){
   const g = await book.grid(tab, 20), flags = [], nights = {};
   const head = g.findIndex(row => row && row.some(v => typeof v === 'string' && v.trim() === 'CASH') && row.some(v => typeof v === 'string' && v.trim() === 'CARD'));
   if (head < 0) return null;
   const cashC = g[head].findIndex(v => typeof v === 'string' && v.trim() === 'CASH'), cardC = g[head].findIndex(v => typeof v === 'string' && v.trim() === 'CARD');
+  const hrs = (g[head + 1] || []).map((v, j) => typeof v === 'string' && /^HOURS$/i.test(v.trim()) ? j : -1).filter(j => j > cardC);
   for (let r = head + 1; r < Math.min(g.length, head + 12); r++) {
     const row = g[r] || [], lc = row.findIndex((v, j) => j < cashC && xlDay(v) >= 0); if (lc < 0) continue;
     const night = xlNight(xlDay(row[lc]), row[lc + 1], sunday, flags); if (!night || nights[night]) continue;
     const t = { amCash: xlNum(row[cashC]), pmCash: xlNum(row[cashC + 1]), amCard: xlNum(row[cardC]), pmCard: xlNum(row[cardC + 1]) };
+    if (hrs.length === 2) { const a = xlNum(row[hrs[0]]), p = xlNum(row[hrs[1]]); if (a > 0 && p > 0) { t.amHours = a; t.pmHours = p; } }   // one side missing would make the night look half staffed
     if (Object.values(t).some(n => n)) nights[night] = t;
   }
   return { flags, nights };
@@ -5043,12 +5070,15 @@ async function xlRead(files){
   for (const [n, o] of Object.entries(out.nights).sort()) {
     const f = { ...o.f }, t = o.tips;
     if (t) { if (t.amCash != null) f.amCash = t.amCash; if (t.pmCash != null) f.pmCash = t.pmCash; if (t.amCard != null) f.amCard = t.amCard;
+      if (t.amHours) { f.amHours = t.amHours; f.pmHours = t.pmHours; }
       if (f.pdqTips == null && (t.amCard != null || t.pmCard != null)) f.pdqTips = cents((t.amCard || 0) + (t.pmCard || 0)); }
     const fx = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, String(v)]));
     const c = cuCalc(fx), had = cu.nights[n], flags = [];
     if (o.hadTakings && o.sub != null && Math.abs(c.expected - o.sub) > 0.02) flags.push(`sheet's sub total ${moneyP(o.sub)}, worked out ${moneyP(c.expected)}`);
     const skip = had && !had.imported && Object.values(had.f || {}).some(v => String(v).trim() !== '') ? 'cashed up in Voucher Desk' : '';
-    rows.push({ night: n, f: fx, c, takings: !!o.hadTakings, tips: !!t, flags, skip, again: !!(had && had.imported) });
+    // a night cashed up here keeps its own numbers; only the staff hours, which Voucher Desk doesn't have, are added
+    const hours = skip && t && t.amHours && (cuNum(had.f.amHours) !== t.amHours || cuNum(had.f.pmHours) !== t.pmHours) ? { amHours: String(t.amHours), pmHours: String(t.pmHours) } : null;
+    rows.push({ night: n, f: fx, c, takings: !!o.hadTakings, tips: !!t, flags, skip, hours, again: !!(had && had.imported) });
   }
   out.rows = rows;
   return out;
@@ -5066,7 +5096,7 @@ function renderXlImport(){
   const box = $('xlOut');
   $('xlPanel').hidden = !xlImport;
   if (!xlImport) { box.innerHTML = ''; return; }
-  const { rows, books, errors, weeks } = xlImport, ok = rows.filter(r => !r.skip), again = ok.filter(r => r.again).length;
+  const { rows, books, errors, weeks } = xlImport, ok = rows.filter(r => !r.skip), nHours = rows.filter(r => r.hours).length, again = ok.filter(r => r.again).length;
   const odd = Object.values(weeks).filter(w => w.flags.size).sort((a, b) => a.sunday < b.sunday ? 1 : -1);
   const sums = rows.filter(r => r.flags.length);
   const FLAG = { dates: "the dates typed on the sheet aren't the week in the tab's name, so the tab's name was used", twice: 'two tabs for the same week, so the later one was used', 'no day names': "couldn't find the day names, so nothing was read" };
@@ -5075,14 +5105,14 @@ function renderXlImport(){
   const wkRows = Object.entries(wk).sort((a, b) => a[0] < b[0] ? 1 : -1);
   box.innerHTML = (errors.length ? resultHTML('warn', "Some files couldn't be read", errors.map(esc).join('<br>')) : '')
     + books.map(b => `<p class="help" style="margin:0 0 6px;font-size:14px"><b>${esc(b.file)}</b>: ${b.kind === 'tips' ? 'tips' : 'takings'}, ${b.weeks} ${plural(b.weeks, 'week')}, ${xlRange(b.from, b.to)}.${b.skipped.length ? ` Couldn't read ${b.skipped.length} ${plural(b.skipped.length, 'tab')}: ${esc(b.skipped.slice(0, 6).join(', '))}${b.skipped.length > 6 ? '…' : ''}.` : ''}</p>`).join('')
-    + (rows.length ? `<p class="help" style="margin:10px 0;font-size:14px"><b>${ok.length}</b> ${plural(ok.length, 'night')} to bring in${again ? ` (${again} already imported before: they're updated)` : ''}${rows.length - ok.length ? `. ${rows.length - ok.length} ${plural(rows.length - ok.length, 'night was', 'nights were')} cashed up in Voucher Desk, so ${rows.length - ok.length === 1 ? "it's" : "they're"} left as they are` : ''}.</p>` : '')
+    + (rows.length ? `<p class="help" style="margin:10px 0;font-size:14px"><b>${ok.length}</b> ${plural(ok.length, 'night')} to bring in${again ? ` (${again} already imported before: they're updated)` : ''}${rows.length - ok.length ? `. ${rows.length - ok.length} ${plural(rows.length - ok.length, 'night was', 'nights were')} cashed up in Voucher Desk, so ${rows.length - ok.length === 1 ? "its numbers are" : "their numbers are"} left alone${nHours ? ` (only the staff hours are added to ${nHours})` : ''}` : ''}.</p>` : '')
     + Object.keys(FLAG).map(f => { const ws = odd.filter(w => w.flags.has(f)); return ws.length ? `<div class="banner warn">${icon('alert')}<span>${ws.length} ${plural(ws.length, 'week')}: ${FLAG[f]}. Week ending ${ws.slice(0, 8).map(w => niceNight(w.sunday)).map(esc).join(', ')}${ws.length > 8 ? '…' : ''}.</span></div>` : ''; }).join('')
     + (sums.length ? `<div class="banner warn">${icon('alert')}<span>On ${sums.length} ${plural(sums.length, 'night')} the sheet's sub total isn't what Voucher Desk works out from the same lines, so its overs/unders may differ from the sheet: ${sums.slice(0, 5).map(r => `${niceNight(r.night)} (${r.flags[0]})`).map(esc).join(', ')}${sums.length > 5 ? '…' : ''}</span></div>` : '')
     + (wkRows.length ? `<div class="table-wrap" style="max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:var(--r-sm)"><table>
         <thead><tr><th>Week ending</th><th class="r">Nights</th><th class="r">Gross</th><th class="r">Tips</th><th class="r">Overs/unders</th></tr></thead>
         <tbody>${wkRows.map(([s, w]) => `<tr><td>${niceNight(s)}</td><td class="r num">${w.n}</td><td class="r num">${w.hasG ? moneyP(cents(w.gross)) : '–'}</td><td class="r num">${moneyP(cents(w.tips))}</td><td class="r num ov-${w.hasO ? overCls(cents(w.over), w.n) : 'mute'}">${w.hasO ? overText(cents(w.over)) : '–'}</td></tr>`).join('')}</tbody>
       </table></div>` : '')
-    + `<div style="display:flex;gap:8px;margin-top:10px">${ok.length ? `<button type="button" class="btn sm primary" id="xlGo">Bring in ${ok.length} ${plural(ok.length, 'night')}</button>` : ''}<button type="button" class="btn sm" id="xlCancel">Cancel</button></div>`;
+    + `<div style="display:flex;gap:8px;margin-top:10px">${ok.length || nHours ? `<button type="button" class="btn sm primary" id="xlGo">Bring in ${ok.length ? `${ok.length} ${plural(ok.length, 'night')}` : 'the staff hours'}</button>` : ''}<button type="button" class="btn sm" id="xlCancel">Cancel</button></div>`;
 }
 const pd0 = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 $('xlOut').addEventListener('click', e => {
@@ -5091,8 +5121,9 @@ $('xlOut').addEventListener('click', e => {
   armedClick(e.target, e.target.textContent, () => {
     const ok = xlImport.rows.filter(r => !r.skip);
     for (const r of ok) { const had = cu.nights[r.night]; cu.nights[r.night] = { f: r.f, by: 'Excel', at: 1, saved: 1, imported: 1, ...(had && had.am ? { am: had.am } : {}) }; }
+    const hrs = xlImport.rows.filter(r => r.hours); for (const r of hrs) Object.assign(cu.nights[r.night].f, r.hours);
     cuStore(); xlImport = null; renderXlImport(); renderXlInfo(); renderCuPast();
-    toast(`Brought in ${ok.length} ${plural(ok.length, 'night')} from Excel. They're in History → Cash-ups and Trends.`);
+    toast(ok.length ? `Brought in ${ok.length} ${plural(ok.length, 'night')} from Excel. They're in History → Cash-ups and Trends.` : `Staff hours added to ${hrs.length} ${plural(hrs.length, 'night')}.`);
   });
 });
 function renderXlInfo(){
@@ -5101,7 +5132,7 @@ function renderXlInfo(){
   $('xlRemove').hidden = !n;
 }
 $('xlRemove').addEventListener('click', e => armedClick(e.target, e.target.textContent, () => {
-  let n = 0; for (const k of Object.keys(cu.nights)) if (cu.nights[k].imported) { delete cu.nights[k]; n++; }
+  let n = 0; for (const k of Object.keys(cu.nights)) { const x = cu.nights[k]; if (x.imported) { delete cu.nights[k]; n++; } else { delete x.f.amHours; delete x.f.pmHours; } }
   cuStore(); renderXlInfo(); renderCuPast();
   toast(`Removed ${n} ${plural(n, 'night')} brought in from Excel.`);
 }));
