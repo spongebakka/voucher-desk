@@ -1645,7 +1645,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <li><div>From 5pm, a yellow reminder shows at the top of every page until the 5pm reading is in. Printed it, and doing the photo later? Press <span class="ui">Done</span>.<small>It stops at 7pm. By then the reading has too much of the evening in it.</small></div></li>
             <li><div>Forgot the 5pm reading? Do the photos first. Then press <span class="ui">Estimate it</span> under <b>Card tips at 5pm</b>.<small>It uses what that weekday usually has by 5pm. It's only a good guess, so tell the manager. If you find the reading, type the real number over it.</small></div></li>
             <li><div>Took itison vouchers tonight? Under <b>To look at</b>, press <span class="ui blue">Check with itison</span>. Green means all good.<small>It needs the itison helper on this laptop. If it says it can't, ask the manager.</small></div></li>
-            <li><div>Look at <b>To look at</b>, on the right. Green means all good. Fix anything orange or red first.<small>To correct a number, click it under <b>All the numbers</b> and type. Orange doesn't always mean a typo. If it says a gap is the same as a line, like Staff Produce, the till was told the wrong payment. Excel is still right.</small></div></li>
+            <li><div>Look at <b>To look at</b>, on the right. Green means all good. Fix anything orange or red first.<small>To correct a number, click it under <b>All the numbers</b> and type. If the cash is within £20, it says <b>All clear</b>. Press <b>Show</b> to see what was checked. If it says a card slip is wrong, check the slips against the paper.</small></div></li>
             <li><div><b>3</b> Open the TAKINGS and DAILY TIPS files in Excel. Press <span class="ui blue">Save and fill Excel</span>.<small>The first time, Chrome asks to open Shortcuts. Tick <b>Always allow</b>, then press <b>Open</b>.</small></div></li>
             <li><div>New week and no tab for it yet? Fill Excel asks to make it from last week's. Press <span class="ui">Make it</span>.<small>Check the staff list on the new tips tab. At the start of a month, still make last month's TRONC tab by hand.</small></div></li>
             <li><div>Fill Excel says what it will fill. Press <span class="ui">Fill</span>, check the sheet, then save it as usual.</div></li>
@@ -3082,19 +3082,25 @@ function renderCuSide(){
     slipOk = d === 0 || dr === 0; viaRefund = d !== 0 && dr === 0; slipGap = Math.abs(dr) < Math.abs(d) ? dr : d;
   }
   const cashGap = tc != null && has && c.pdqTotal ? cents(c.expected - tc) : null;
-  // The same gap both ways (slips over the reading, Maitre'D's Cash too high by as much) means a payment was put through the
-  // till as the wrong kind: Excel goes by the slips, so the sheet is still right.
+  // The same gap both ways (slips over the reading, Maitre'D's Cash too high by as much) is one thing, not two. The counted cash
+  // says which side is right: the slips (a payment put through the till as the wrong kind, nothing to do) or Maitre'D (a slip is wrong).
   const mirrored = !slipOk && slipGap != null && cashGap != null && Math.abs(slipGap) >= 1 && Math.abs(slipGap + cashGap) <= 0.5;
-  const mirrorHint = !mirrored ? '' : slipGap > 0
-    ? `Maitre'D's Cash is about ${money(Math.abs(slipGap))} too high as well. Either a customer added a ${money(Math.abs(slipGap))} tip on the offline card machine (PDQ 1) and it was paid out of the till, or ${money(Math.abs(slipGap))} was paid by card but put through the till as cash. Either way, the sheet is right.`
-    : `Maitre'D's Cash is about ${money(Math.abs(slipGap))} too low as well, so about ${money(Math.abs(slipGap))} was probably paid in cash but put through the till as card. If so, the sheet is right.`;
-  if (slipGap != null) {
-    out.push(slipOk ? resultHTML('ok', 'The slips match the reading', `${money(cards)} on Visa, Mastercard, Amex and Offline Card${viaRefund ? ', once the refunds are taken off' : ''}.`)
-      : resultHTML('warn', `The slips are ${money(Math.abs(slipGap))} ${slipGap < 0 ? 'short of' : 'more than'} the reading`, `Visa, Mastercard, Amex and Offline Card come to ${money(cards)}. ${cuGapHint(c, slipGap, true) || mirrorHint || 'A slip is probably typed wrong.'}`));
+  if (mirrored) {
+    const g = money(Math.abs(slipGap)), up = slipGap > 0, byTill = c.v('cash') == null ? null : Math.abs(cents(c.v('cash') - tc)), bySheet = byTill == null ? null : Math.abs(c.over);
+    const both = `The slips are ${g} ${up ? 'more than' : 'short of'} the cards on the reading, and Maitre'D's Cash is about ${g} too ${up ? 'high' : 'low'}.`;
+    out.push(byTill != null && bySheet <= 20 && (bySheet <= byTill / 2 || Math.abs(slipGap) <= 20)
+      ? resultHTML('ok', `The till has ${g} in the wrong place`, `${both} ${cuGapHint(c, slipGap, true) || (up ? 'Either a tip on the offline card machine (PDQ 1), paid out of the till, or a card payment put through as cash.' : 'It was probably paid in cash but put through as card.')} Your counted cash fits the slips, so there's nothing to fix.`)
+      : byTill != null && byTill <= 20 && byTill <= bySheet / 2
+      ? resultHTML('warn', `A card slip is probably ${g} too ${up ? 'high' : 'low'}`, `Your counted cash fits Maitre'D, not the slips. Check each slip against its box${up ? ", and that it's only tonight's" : ''}.`)
+      : resultHTML('warn', `The slips are ${g} ${up ? 'more than' : 'short of'} the reading`, `Maitre'D's Cash is about ${g} too ${up ? 'high' : 'low'} as well. ${byTill == null ? 'Count the cash: it shows which one is right.' : "The counted cash doesn't settle which one is right, so check the slips against the paper."}`));
   }
-  if (cashGap != null) {
+  if (slipGap != null && !mirrored) {
+    out.push(slipOk ? resultHTML('ok', 'The slips match the reading', `${money(cards)} on Visa, Mastercard, Amex and Offline Card${viaRefund ? ', once the refunds are taken off' : ''}.`)
+      : resultHTML('warn', `The slips are ${money(Math.abs(slipGap))} ${slipGap < 0 ? 'short of' : 'more than'} the reading`, `Visa, Mastercard, Amex and Offline Card come to ${money(cards)}. ${cuGapHint(c, slipGap, true) || 'A slip is probably typed wrong.'}`));
+  }
+  if (cashGap != null && !mirrored) {
     out.push(Math.abs(cashGap) <= 1 ? resultHTML('ok', "The sheet's sums match Maitre'D", `Both expect about ${money(tc)} cash.`)
-      : resultHTML('warn', `The sheet's sums are ${money(Math.abs(cashGap))} away from Maitre'D's Cash`, `Maitre'D expects ${money(tc)} cash, the sheet ${c.expected < 0 ? '−' : ''}${money(Math.abs(c.expected))}. ${cuGapHint(c, cashGap, false) || (mirrored ? 'The slips are out by the same amount: see above.' : 'Often a line or slip typed wrong. Deposits or gift voucher sales can also explain it.')}`));
+      : resultHTML('warn', `The sheet's sums are ${money(Math.abs(cashGap))} away from Maitre'D's Cash`, `Maitre'D expects ${money(tc)} cash, the sheet ${c.expected < 0 ? '−' : ''}${money(Math.abs(c.expected))}. ${cuGapHint(c, cashGap, false) || 'Often a line or slip typed wrong. Deposits or gift voucher sales can also explain it.'}`));
   }
   // Which itison line the logged vouchers end up on isn't settled yet, so either one matching counts.
   const logged = cents(live().filter(v => v.night === cuOn).reduce((s,v) => s + v.value, 0)), itD = c.v('itDisc'), itR = c.v('itRev');
@@ -3110,8 +3116,8 @@ function renderCuSide(){
     : resultHTML('warn', 'Gift voucher sales differ from Voucher Desk', `The report says ${money(gs)}, Voucher Desk sold ${money(gifts)}.`));
   if (!c.missing.length && c.over != null) {
     const a = Math.abs(c.over);
-    out.push(a <= 5 ? resultHTML('ok', a === 0 ? 'Cash is spot on' : `Cash is ${overText(c.over)}`, 'Within £5.')
-      : resultHTML(a <= 20 ? 'warn' : 'bad', `Cash is ${overText(c.over)}`, 'Check the slips and the report lines above before counting again.'));
+    out.push(a <= 20 ? resultHTML('ok', a === 0 ? 'Cash is spot on' : `Cash is ${overText(c.over)}`, a <= 5 ? 'Within £5.' : 'Within £20, so nothing to chase.')
+      : resultHTML('bad', `Cash is ${overText(c.over)}`, 'Check the slips and the report lines above before counting again.'));
   }
   if (!Object.values(r.f).some(x => cuNum(x) != null)) out.length = 0;   // nothing in yet: no warnings, just the line below
   // Anything to look at is shown in full; what's fine folds into one line that opens to show what was checked.
