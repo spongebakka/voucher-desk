@@ -416,6 +416,8 @@ a.code-chip .ic{width:12px;height:12px}
 .wk-head{align-items:flex-end}
 .wk-ctl{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
 .wk-step{display:flex;align-items:center;gap:6px}
+.xl-diff{border:1px solid var(--line-2);border-radius:var(--r-sm);padding:14px 14px 4px;margin:12px 0} .xl-diff h4{margin:0;font-size:15px} .xl-diff .help{margin:2px 0 8px}
+.xl-diff td{vertical-align:middle} .xl-diff td b{display:block;font-weight:600} .xl-diff td small{display:block;font-size:12px} .xl-diff label{display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap} .xl-diff input{width:18px;height:18px;accent-color:var(--accent)}
 .wk-step{position:relative}
 .wk-step > .btn{width:var(--h);padding:0}
 .wk-step .btn:disabled{opacity:.4;cursor:default}
@@ -1378,7 +1380,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
         <div class="panel">
           <div class="panel-head"><h2>Old weeks from Excel</h2></div>
           <div class="panel-body">
-            <p class="muted-text">Brings the nights from the TAKINGS and DAILY TIPS sheets into Voucher Desk, so Trends and History have the past. Pick both workbooks (and any older years). They're read on this laptop only. Nothing is saved until you've checked the preview. A night cashed up here keeps its own numbers: only the staff hours are added, from the tips sheet. Do it again any time to bring in new weeks.</p>
+            <p class="muted-text">Brings the nights from the TAKINGS and DAILY TIPS sheets into Voucher Desk, so Trends and History have the past. Pick both workbooks (and any older years). They're read on this laptop only. Nothing is saved until you've checked the preview. A night cashed up here keeps its own numbers, unless you tick to use the sheet's. The staff hours are added from the tips sheet. Do it again any time to bring in new weeks.</p>
             <p class="help" id="xlInfo" style="margin:8px 0"></p>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <label class="btn sm" style="width:fit-content;cursor:pointer"><svg class="ic"><use href="#i-upload"/></svg>Choose the Excel files<input type="file" id="xlFiles" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>
@@ -1742,6 +1744,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <li><div>Click <b>Cash-up</b>. Under <b>Old weeks from Excel</b>, press <span class="ui">Choose the Excel files</span>.</div></li>
             <li><div>Pick the TAKINGS and DAILY TIPS files. Older years too, if you have them.</div></li>
             <li><div>Check a few weeks in the list against the sheets. Press <span class="ui blue">Bring in</span> twice.<small>The old weeks show in Trends and in History → Cash-ups. Do it again any time to add new weeks. It also adds the staff hours to nights cashed up here.</small></div></li>
+            <li><div>Is a night <b>different on the sheet</b>? Both are shown next to each other. Tick <b>Use the sheet's</b> if the sheet is right. Then press <span class="ui blue">Bring in</span> twice.<small>If you don't tick it, that night stays as it is.</small></div></li>
           </ol>
         </div></section>
 
@@ -3053,6 +3056,8 @@ function renderCuSide(){
   const out = [];
   if (c.missing.length) out.push(resultHTML('warn', 'Still to fill in', esc(c.missing.map(k => k === 'pdq' ? 'the card machines' : CU_LABEL[k]).join(', ')) + '.'));
   if (r.amEst) out.push(resultHTML('warn', 'Card tips at 5pm is an estimate', `${money(r.amEst.v)}, worked out because there was no 5pm reading. Tell the manager before the tips are shared out.`));
+  const twin = cuTwin(cuOn, r.f);
+  if (twin) out.push(resultHTML('bad', `These are the same numbers as ${niceNight(twin)}`, `One of the two nights has the other's numbers. Check both against the Excel sheet.`));
   if (c.pmCard != null && c.pmCard < 0) out.push(resultHTML('bad', 'Card tips at 5pm are more than the whole day', 'One of the two card tips figures is typed wrong.'));
   // The 5pm reading, if its photo was sent: the final one can only be higher. Also says how lunch and the evening went.
   const am = r.am, lunch = cuLunch(am);
@@ -3151,6 +3156,8 @@ document.addEventListener('input', e => {
   cuStore(); renderCuSide(); renderCuPast();
 });
 $('cuBy').addEventListener('change', () => { const r = cu.nights[cuOn] = cuRec(cuOn); r.by = $('cuBy').value; pref('lastStaff', r.by); cuStore(); renderCuPast(); });
+// Another night with the very same food, drinks and cash: one of the two was typed under the wrong night
+const cuTwin = (n, f = cuRec(n).f) => { const k = ['foodNet', 'drinksNet', 'cash'], a = k.map(x => cuNum(f[x])); return !a[0] || a[1] == null || a[2] == null ? null : Object.keys(cu.nights).find(m => m !== n && k.every((x, i) => cuNum((cu.nights[m].f || {})[x]) === a[i])) || null; };
 const cuForget = () => { cuRead = null; cuDoubt = new Set(); cuWhy = {}; cuOpenStep = null; };   // what the photos found belongs to the night on screen
 const cuHasNumbers = n => !!cu.nights[n] && Object.values(cu.nights[n].f || {}).some(v => cuNum(v) != null);
 function cuGoNight(n){ cuOn = n; cuPicked = n !== tonight(); cuForget(); $('cuOther').open = false; renderCashup(); }
@@ -5683,7 +5690,10 @@ async function xlRead(files){
     const skip = had && !had.imported && Object.values(had.f || {}).some(v => String(v).trim() !== '') ? 'cashed up in Voucher Desk' : '';
     // a night cashed up here keeps its own numbers; only the staff hours, which Voucher Desk doesn't have, are added
     const hours = skip && t && t.amHours && (cuNum(had.f.amHours) !== t.amHours || cuNum(had.f.pmHours) !== t.pmHours) ? { amHours: String(t.amHours), pmHours: String(t.pmHours) } : null;
-    rows.push({ night: n, f: fx, c, takings: !!o.hadTakings, tips: !!t, flags, skip, hours, again: !!(had && had.imported) });
+    // cashed up here, but the sheet says something else: shown side by side, and the sheet's numbers only go in if they're ticked
+    let diff = null;
+    if (skip && o.hadTakings) { const h = cuCalc(had.f), off = (a, b) => (a == null) !== (b == null) || a != null && Math.abs(a - b) > 0.05; if (off(h.gross, c.gross) || off(h.over, c.over)) diff = { h, twin: cuTwin(n) }; }
+    rows.push({ night: n, f: fx, c, takings: !!o.hadTakings, tips: !!t, flags, skip, hours, diff, use: false, again: !!(had && had.imported) });
   }
   out.rows = rows;
   return out;
@@ -5696,6 +5706,18 @@ $('xlFiles').addEventListener('change', async e => {
   renderXlImport();
   $('xlPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
+const xlTake = () => xlImport.rows.filter(r => !r.skip || r.use);
+const xlGoLabel = () => { const n = xlTake().length; return 'Bring in ' + (n ? `${n} ${plural(n, 'night')}` : 'the staff hours'); };
+function xlDiffHTML(ds){
+  const v = c => `<b class="num">${moneyP(c.gross)}</b><small class="ov-${overCls(c.over)}">${c.over == null ? 'No cash counted' : overText(c.over)}</small>`;
+  return `<div class="xl-diff"><h4>${ds.length === 1 ? 'One night is' : ds.length + ' nights are'} different on the sheet</h4><p class="help">Cashed up here, so nothing changes unless you tick it.</p>
+    <div class="table-wrap"><table><thead><tr><th>Night</th><th class="r">Voucher Desk</th><th class="r">Excel sheet</th><th>Change it?</th></tr></thead><tbody>${ds.map(r => `<tr><td><b>${niceNight(r.night)}</b>${r.diff.twin ? `<small class="ov-badc">Same numbers as ${niceNight(r.diff.twin)}, so probably typed under the wrong night</small>` : ''}</td><td class="r">${v(r.diff.h)}</td><td class="r">${v(r.c)}</td><td><label><input type="checkbox" data-xluse="${r.night}"${r.use ? ' checked' : ''}>Use the sheet's</label></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+$('xlOut').addEventListener('change', e => {
+  const k = e.target.dataset.xluse; if (!k) return;
+  xlImport.rows.find(r => r.night === k).use = e.target.checked;
+  const go = $('xlGo'); delete go.dataset.armed; go.textContent = xlGoLabel(); go.hidden = !xlTake().length && !xlImport.rows.some(r => r.hours);
+});
 const xlRange = (a, b) => a && b ? `${niceNight(a)} to ${niceNight(b)}` : '';
 function renderXlImport(){
   const box = $('xlOut');
@@ -5703,7 +5725,7 @@ function renderXlImport(){
   if (!xlImport) { box.innerHTML = ''; return; }
   const { rows, books, errors, weeks } = xlImport, ok = rows.filter(r => !r.skip), nHours = rows.filter(r => r.hours).length, again = ok.filter(r => r.again).length;
   const odd = Object.values(weeks).filter(w => w.flags.size).sort((a, b) => a.sunday < b.sunday ? 1 : -1);
-  const sums = rows.filter(r => r.flags.length);
+  const sums = rows.filter(r => r.flags.length), diffs = rows.filter(r => r.diff);
   const FLAG = { dates: "the dates typed on the sheet aren't the week in the tab's name, so the tab's name was used", twice: 'two tabs for the same week, so the later one was used', 'no day names': "couldn't find the day names, so nothing was read" };
   // Week by week, newest first, so the preview can be checked against the sheets.
   const wk = {}; ok.forEach(r => { const s = xlShift(r.night, (7 - pd0(r.night).getDay()) % 7); const w = wk[s] = wk[s] || { n: 0, gross: 0, hasG: false, tips: 0, over: 0, hasO: false }; w.n++; if (r.takings) { w.gross += r.c.gross; w.hasG = true; } w.tips += r.c.tips; if (r.c.over != null) { w.over += r.c.over; w.hasO = true; } });
@@ -5713,20 +5735,22 @@ function renderXlImport(){
     + (rows.length ? `<p class="help" style="margin:10px 0;font-size:14px"><b>${ok.length}</b> ${plural(ok.length, 'night')} to bring in${again ? ` (${again} already imported before: they're updated)` : ''}${rows.length - ok.length ? `. ${rows.length - ok.length} ${plural(rows.length - ok.length, 'night was', 'nights were')} cashed up in Voucher Desk, so ${rows.length - ok.length === 1 ? "its numbers are" : "their numbers are"} left alone${nHours ? ` (only the staff hours are added to ${nHours})` : ''}` : ''}.</p>` : '')
     + Object.keys(FLAG).map(f => { const ws = odd.filter(w => w.flags.has(f)); return ws.length ? `<div class="banner warn">${icon('alert')}<span>${ws.length} ${plural(ws.length, 'week')}: ${FLAG[f]}. Week ending ${ws.slice(0, 8).map(w => niceNight(w.sunday)).map(esc).join(', ')}${ws.length > 8 ? '…' : ''}.</span></div>` : ''; }).join('')
     + (sums.length ? `<div class="banner warn">${icon('alert')}<span>On ${sums.length} ${plural(sums.length, 'night')} the sheet's sub total isn't what Voucher Desk works out from the same lines, so its overs/unders may differ from the sheet: ${sums.slice(0, 5).map(r => `${niceNight(r.night)} (${r.flags[0]})`).map(esc).join(', ')}${sums.length > 5 ? '…' : ''}</span></div>` : '')
+    + (diffs.length ? xlDiffHTML(diffs) : '')
     + (wkRows.length ? `<div class="table-wrap" style="max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:var(--r-sm)"><table>
         <thead><tr><th>Week ending</th><th class="r">Nights</th><th class="r">Gross</th><th class="r">Tips</th><th class="r">Overs/unders</th></tr></thead>
         <tbody>${wkRows.map(([s, w]) => `<tr><td>${niceNight(s)}</td><td class="r num">${w.n}</td><td class="r num">${w.hasG ? moneyP(cents(w.gross)) : '–'}</td><td class="r num">${moneyP(cents(w.tips))}</td><td class="r num ov-${w.hasO ? overCls(cents(w.over), w.n) : 'mute'}">${w.hasO ? overText(cents(w.over)) : '–'}</td></tr>`).join('')}</tbody>
       </table></div>` : '')
-    + `<div style="display:flex;gap:8px;margin-top:10px">${ok.length || nHours ? `<button type="button" class="btn sm primary" id="xlGo">Bring in ${ok.length ? `${ok.length} ${plural(ok.length, 'night')}` : 'the staff hours'}</button>` : ''}<button type="button" class="btn sm" id="xlCancel">Cancel</button></div>`;
+    + `<div style="display:flex;gap:8px;margin-top:10px">${ok.length || nHours || diffs.length ? `<button type="button" class="btn sm primary" id="xlGo"${ok.length || nHours ? '' : ' hidden'}>${xlGoLabel()}</button>` : ''}<button type="button" class="btn sm" id="xlCancel">Cancel</button></div>`;
 }
 const pd0 = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 $('xlOut').addEventListener('click', e => {
   if (e.target.id === 'xlCancel') { xlImport = null; renderXlImport(); return; }
   if (e.target.id !== 'xlGo') return;
   armedClick(e.target, e.target.textContent, () => {
-    const ok = xlImport.rows.filter(r => !r.skip);
-    for (const r of ok) { const had = cu.nights[r.night]; cu.nights[r.night] = { f: r.f, by: 'Excel', at: 1, saved: 1, imported: 1, ...(had && had.am ? { am: had.am } : {}) }; }
-    const hrs = xlImport.rows.filter(r => r.hours); for (const r of hrs) Object.assign(cu.nights[r.night].f, r.hours);
+    const ok = xlTake();
+    // a ticked night replaces what was cashed up here, so it's newer than any backup of that; a copy of another night doesn't keep that night's 5pm reading
+    for (const r of ok) { const had = cu.nights[r.night], at = r.use ? Date.now() : 1; cu.nights[r.night] = { f: r.f, by: 'Excel', at, saved: at, imported: 1, ...(had && had.am && !(r.diff && r.diff.twin) ? { am: had.am } : {}) }; }
+    const hrs = xlImport.rows.filter(r => r.hours && !r.use); for (const r of hrs) Object.assign(cu.nights[r.night].f, r.hours);
     cuStore(); xlImport = null; renderXlImport(); renderXlInfo(); renderCuPast();
     toast(ok.length ? `Brought in ${ok.length} ${plural(ok.length, 'night')} from Excel. They're in History → Cash-ups and Trends.` : `Staff hours added to ${hrs.length} ${plural(hrs.length, 'night')}.`);
   });
