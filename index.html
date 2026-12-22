@@ -417,7 +417,7 @@ a.code-chip .ic{width:12px;height:12px}
 .wk-ctl{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
 .wk-step{display:flex;align-items:center;gap:6px}
 .xl-diff{border:1px solid var(--line-2);border-radius:var(--r-sm);padding:14px 14px 4px;margin:12px 0} .xl-diff h4{margin:0;font-size:15px} .xl-diff .help{margin:2px 0 8px}
-.xl-diff td{vertical-align:middle} .xl-diff td b{display:block;font-weight:600} .xl-diff td small{display:block;font-size:12px} .xl-diff label{display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap} .xl-diff input{width:18px;height:18px;accent-color:var(--accent)}
+.xl-diff table{min-width:0;width:100%} .xl-diff th,.xl-diff td{padding-left:10px;padding-right:10px} .xl-diff td:first-child{white-space:normal} .xl-diff td{vertical-align:middle} .xl-diff td b{display:block;font-weight:600} .xl-diff td small{display:block;font-size:12px} .xl-diff label{display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap} .xl-diff input{width:18px;height:18px;accent-color:var(--accent)}
 .wk-step{position:relative}
 .wk-step > .btn{width:var(--h);padding:0}
 .wk-step .btn:disabled{opacity:.4;cursor:default}
@@ -5711,7 +5711,7 @@ const xlGoLabel = () => { const n = xlTake().length; return 'Bring in ' + (n ? `
 function xlDiffHTML(ds){
   const v = c => `<b class="num">${moneyP(c.gross)}</b><small class="ov-${overCls(c.over)}">${c.over == null ? 'No cash counted' : overText(c.over)}</small>`;
   return `<div class="xl-diff"><h4>${ds.length === 1 ? 'One night is' : ds.length + ' nights are'} different on the sheet</h4><p class="help">Cashed up here, so nothing changes unless you tick it.</p>
-    <div class="table-wrap"><table><thead><tr><th>Night</th><th class="r">Voucher Desk</th><th class="r">Excel sheet</th><th>Change it?</th></tr></thead><tbody>${ds.map(r => `<tr><td><b>${niceNight(r.night)}</b>${r.diff.twin ? `<small class="ov-badc">Same numbers as ${niceNight(r.diff.twin)}, so probably typed under the wrong night</small>` : ''}</td><td class="r">${v(r.diff.h)}</td><td class="r">${v(r.c)}</td><td><label><input type="checkbox" data-xluse="${r.night}"${r.use ? ' checked' : ''}>Use the sheet's</label></td></tr>`).join('')}</tbody></table></div></div>`;
+    <div class="table-wrap"><table><thead><tr><th>Night</th><th class="r">Voucher Desk</th><th class="r">Excel sheet</th><th>Change it?</th></tr></thead><tbody>${ds.map(r => `<tr><td><b>${niceNight(r.night)}</b>${r.diff.twin ? `<small class="ov-badc">Same numbers as ${niceNight(r.diff.twin)}: probably typed under the wrong night</small>` : ''}</td><td class="r">${v(r.diff.h)}</td><td class="r">${v(r.c)}</td><td><label><input type="checkbox" data-xluse="${r.night}"${r.use ? ' checked' : ''}>Use the sheet's</label></td></tr>`).join('')}</tbody></table></div></div>`;
 }
 $('xlOut').addEventListener('change', e => {
   const k = e.target.dataset.xluse; if (!k) return;
