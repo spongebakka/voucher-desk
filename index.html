@@ -3311,7 +3311,9 @@ function realNights(){
   Object.entries(cu.nights).forEach(([n, r]) => {
     const c = cuCalc(r.f), z = k => cuNum(r.f[k]), o = get(n);
     if (z('foodNet') != null || z('drinksNet') != null) {
-      o.sold = cents(((z('foodNet') || 0) + (z('drinksNet') || 0)) * 1.2);   // before discounts: itison food is still cooked and served
+      // before discounts: itison food is still cooked and served. A £50/£100 voucher's food is on the till at full price, and what itison pays us for it
+      // (about 60% of the discount) is rung in as well, so that part comes off, or it counts twice. A set deal's dishes are £0, so its itison revenue stays in
+      o.sold = cents(((z('foodNet') || 0) + (z('drinksNet') || 0)) * 1.2 - Math.min(z('itRev') || 0, 0.6 * (z('itDisc') || 0)));
       o.gross = c.gross; o.food = cents((z('foodNet') || 0) * 1.2 - (z('discount') || 0) - (z('itDisc') || 0)); o.drinks = cents((z('drinksNet') || 0) * 1.2);
     }
     if (c.covers != null) o.covers = c.covers;
