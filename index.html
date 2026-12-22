@@ -706,7 +706,7 @@ td.c,th.c{text-align:center}
 .batch-add{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .batch-add .input{width:140px}
 .warn-text{color:var(--warn) !important;font-weight:600}
-.banner.warn{background:var(--warn-soft);color:var(--warn)}
+.banner.warn{background:var(--warn-soft);color:var(--warn)} .banner.ok{background:var(--ok-soft);color:var(--ok)}
 
 /* ---------- sync badge (app bar) ---------- */
 .sync-badge{appearance:none;border:1px solid var(--bar-line);background:none;color:var(--bar-ink-2);font:500 12px var(--sans);height:28px;padding:0 10px;border-radius:14px;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;margin-left:12px}
@@ -1640,7 +1640,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <li><div><b>1 Photos.</b> Point any phone's camera at the QR code on the left. Tap the link.</div></li>
             <li><div>Lay the 5pm and final readings side by side. Press <span class="ui blue">Take a photo</span>. Then lay the 6 card machine slips side by side and take a second photo. Fill each photo with the paper. Hold the phone straight over it.<small>All 7 in one photo works too, if every number is sharp. On Android the flash comes on by itself. On iPhone, tap ⚡ in the camera and choose <b>On</b>. If the phone says <b>Take this one again</b>, do that.</small></div></li>
             <li><div>Or do the 5pm reading at 5pm. Open Cash-up on the laptop. Photo the 5pm reading on its own. <b>Card tips at 5pm</b> fills itself in.<small>Its <b>TIPS DUE</b> goes in Card tips at 5pm. The rest is kept, so Trends can show lunch against evening. Keep Cash-up open on the laptop until it's in. Photos taken earlier? On the phone, press <span class="ui">Upload from the phone's photos</span> and pick them (several at once is fine). Photos on the laptop? Press <span class="ui">Upload photos</span> under the QR code, or drag them onto it.</small></div></li>
-            <li><div>The numbers show up on the laptop. Lines marked <b>check</b> might be wrong. It says why under each one, sometimes with the number it should be. Look at those on the paper. Then press <span class="ui blue">Fill these in</span>.</div></li>
+            <li><div>The numbers show up on the laptop. If it says <b>Everything adds up</b>, there's nothing to check. Lines marked <b>check</b> might be wrong: look at only those on the paper. It says why under each one, sometimes with the number it should be. Then press <span class="ui blue">Fill these in</span>.</div></li>
             <li><div><b>2 Type the rest:</b> the cash tips at 5pm and at close, the cash takings and the covers.<small>Cash takings is <b>WS1 CASH LODGEMENT</b> on the sheet. Covers come from SevenRooms on the iPad. Card tips at close works itself out.</small></div></li>
             <li><div>From 5pm, a yellow reminder shows at the top of every page until the 5pm reading is in. Printed it, and doing the photo later? Press <span class="ui">Done</span>.<small>It stops at 7pm. By then the reading has too much of the evening in it.</small></div></li>
             <li><div>Forgot the 5pm reading? Do the photos first. Then press <span class="ui">Estimate it</span> under <b>Card tips at 5pm</b>.<small>It uses what that weekday usually has by 5pm. It's only a good guess, so tell the manager. If you find the reading, type the real number over it.</small></div></li>
@@ -2590,13 +2590,41 @@ function cuMerge(r){
   Object.assign(cuRead.refunds, r.refunds || {});
   const refunds = Object.values(cuRead.refunds);
   if (refunds.length) r.found.push({ field: 'pdqRefund', label: 'Refunds', v: cents(refunds.reduce((a, b) => a + b, 0)), merged: true });
-  r.found.forEach(x => {   // each photo passed its own sums, so two should agree; if not, say so rather than pick one
+  r.found.forEach(x => {   // two photos should agree; if not, the one whose sums work wins, and if that doesn't settle it, say so rather than pick one
     const had = cuRead.found[x.field];
-    if (had && !x.merged && cents(had.v - x.v) !== 0) cuRead.problems.push(`The photos disagree on ${CU_LABEL[x.field]}: ${money(had.v)} and ${money(x.v)}. Check it on the paper.`);
+    if (had && !x.merged && had.proven && !x.proven) return;
+    if (had && !x.merged && had.proven === x.proven && cents(had.v - x.v) !== 0) cuRead.problems.push(`The photos disagree on ${CU_LABEL[x.field]}: ${money(had.v)} and ${money(x.v)}. Check it on the paper.`);
     cuRead.found[x.field] = x;
   });
   cuRead.problems.push(...r.problems); cuRead.unknown.push(...r.unknown); cuRead.info.push(...(r.info || []));
   if (r.am) cuRead.am = r.am;
+  if (r.fix) cuRead.fix = r.fix;
+  cuSettle(cuRead);
+}
+// Which numbers really need a look (22/12: 8 marked, 2 wrong, "it just makes my life harder than just typing all the numbers in").
+// A number the sums prove isn't marked, however unsure the reader was. When a sum is out, only the lines that could explain it
+// are marked; if the card slips leave just one explanation, that number goes in, marked.
+const CU_CARDS = ['visa', 'mastercard', 'amex', 'offline'];
+function cuSettle(R){
+  const F = R.found, fs = Object.values(F), val = f => F[f] ? F[f].v : 0;
+  fs.forEach(x => { if (x.base) Object.assign(x, x.base); x.base = { v: x.v, doubt: x.doubt, why: x.why, proven: x.proven }; });   // from the start each time: a later photo can settle an earlier one
+  const pdqs = CU_PDQ.filter(k => F[k]), cards = CU_CARDS.filter(k => F[k]);
+  const gap = (ch = {}) => { const v = f => ch[f] ?? val(f); return cents(pdqs.reduce((a, k) => a + v(k), 0) - val('pdqRefund') - cards.reduce((a, k) => a + v(k), 0)); };
+  const all = pdqs.length === CU_PDQ.length && cards.length > 0;
+  fs.forEach(x => x.fixed = false);
+  if (F.pdqRefund && pdqs.length && pdqs.every(k => F[k].proven)) F.pdqRefund.proven = true;
+  const opts = (R.fix || []).filter(o => Object.keys(o.ch).every(f => F[f] && !F[f].proven)).map(o => o.ch), alts = pdqs.filter(k => F[k].alt != null);
+  // every way it could be: each explanation of the payments, with either number on each strip whose two reports differ
+  let ways = opts.length ? opts : [{}]; const stuck = (R.fix || []).length === 0 && cards.some(k => !F[k].proven);   // the payments don't add up and nothing explains it
+  alts.forEach(k => { ways = [...ways, ...ways.map(w => ({ ...w, [k]: F[k].alt }))]; });
+  const fit = all && !stuck ? ways.filter(w => gap(w) === 0) : [];
+  if (fit.length === 1) {
+    for (const [f, v] of Object.entries(fit[0])) { const x = F[f]; if (cents(x.v - v) === 0) continue; x.why = `Read as ${moneyP(x.v)}, but the sums need ${moneyP(v)}`; x.v = v; x.doubt = x.fixed = true; }
+    [...pdqs, ...CU_CARDS, 'pdqRefund', ...(opts.length ? RD_TENDER.map(t => t[0]) : [])].forEach(k => { const x = F[k]; if (x && !x.fixed) { x.proven = true; x.doubt = false; x.why = ''; } });
+  } else if (opts.length) {
+    const maybe = {}; (fit.length ? fit : opts).forEach(w => Object.entries(w).forEach(([f, v]) => { if (!CU_PDQ.includes(f)) (maybe[f] = maybe[f] || new Set()).add(v); }));
+    Object.entries(maybe).forEach(([f, v]) => { const x = F[f]; x.doubt = true; x.why = v.size === 1 ? `Maybe ${moneyP([...v][0])}: the reading doesn't add up` : "The reading doesn't add up: this could be why"; });
+  }
 }
 
 /* What Claude read from a photo sent from the phone page (photo.html → /api/photo): the numbers as printed, next to their names.
@@ -2612,10 +2640,23 @@ function cuSlipBox(tid){
   if (i < 0) { const hit = ids.map((x, j) => x.slice(-3) === t.slice(-3) ? j : -1).filter(j => j >= 0); if (hit.length === 1) i = hit[0]; }
   return i < 0 ? null : 'pdq' + (i + 1);
 }
+// Digits the till's print makes look alike, and every number one such mix-up away from v.
+const CU_ALIKE = { 0: '689', 1: '7', 3: '58', 5: '36', 6: '058', 7: '1', 8: '0369', 9: '08' };
+const cuAlike = v => { const t = Math.abs(v).toFixed(2), o = []; [...t].forEach((c, i) => { for (const x of CU_ALIKE[c] || '') if (!(i === 0 && x === '0')) o.push(+(t.slice(0, i) + x + t.slice(i + 1))); }); return o; };
+// The ways to make the payments add up, each { ch: { field: number } }: one digit mixed up on one line, else a 6 and 8 mixed up on
+// two lines (tonight's mistake, 22/12), else any one digit on one line. need = what the sum is short by.
+function cuPayFixes(pays, need, oneDigit){
+  const moves = pays.flatMap(p => p.f ? cuAlike(p.v).map(v => ({ f: p.f, v, d: cents((v - p.v) * p.sign), was: p.v })) : []);
+  const one = moves.filter(m => m.d === need); if (one.length) return one.map(m => ({ ch: { [m.f]: m.v } }));
+  const six = moves.filter(m => { const a = m.v.toFixed(2), b = m.was.toFixed(2), i = [...a].findIndex((c, k) => c !== b[k]); return a[i] + b[i] === '68' || a[i] + b[i] === '86'; }), two = [];
+  six.forEach((a, i) => six.slice(i + 1).forEach(b => { if (a.f !== b.f && cents(a.d + b.d) === need) two.push({ ch: { [a.f]: a.v, [b.f]: b.v } }); }));
+  if (two.length) return two;
+  return pays.filter(p => p.f).map(p => ({ p, v: cents(p.v + need * p.sign) })).filter(q => q.v > 0 && oneDigit(q.p.v, q.v)).map(q => ({ ch: { [q.p.f]: q.v } }));
+}
 function cuFromClaude(read){
   const out = { found: [], problems: [], unknown: [], info: [], refunds: {} };
   const ok = v => v != null && isFinite(v);
-  const put = (field, label, v, doubt) => { if (ok(v)) out.found.push({ field, label, v: cents(RD_SIGNED.includes(field) ? v : Math.abs(v)), doubt: !!doubt, why: typeof doubt === 'string' ? doubt : '' }); };
+  const put = (field, label, v, doubt, proven) => { if (ok(v)) out.found.push({ field, label, v: cents(RD_SIGNED.includes(field) ? v : Math.abs(v)), doubt: !!doubt, why: typeof doubt === 'string' ? doubt : '', proven: !!proven && !doubt }); };
   const near = (a, b, by = 0.005) => Math.abs(a - b) <= by;
   // A line's sign is known from its name (GIFT CERTIFICATE and Staff Produce are always printed with a minus, card lines
   // never are), so a minus the photo missed doesn't break the sum. Cash and unknown lines keep the sign as read.
@@ -2632,7 +2673,8 @@ function cuFromClaude(read){
     if (!f) return out.unknown.push({ label: 'Card slip' + (!sl.tid ? ' (no TID read)' : /^\d+$/.test(sl.tid) ? ' TID ' + sl.tid : ' ' + sl.tid), v: sl.sale });
     if (f in seen) {   // each machine's strip has an X REPORT and an End of day receipt: they should say the same
       const had = seen[f];
-      if (cents(had.sale - sl.sale) !== 0) { const x = out.found.find(x => x.field === f); x.doubt = true; x.why = `The X REPORT says ${moneyP(had.sale)}, the End of day ${moneyP(sl.sale)}`; }
+      if (cents(had.sale - sl.sale) !== 0) { const x = out.found.find(x => x.field === f); x.doubt = true; x.proven = false; x.alt = cents(Math.abs(sl.sale)); x.why = `The X REPORT says ${moneyP(had.sale)}, the End of day ${moneyP(sl.sale)}`; }
+      else out.found.find(x => x.field === f).proven = true;   // printed twice on the strip, and read the same both times
       if (ok(had.refund) && ok(sl.refund) && cents(Math.abs(had.refund) - Math.abs(sl.refund)) !== 0) out.problems.push(`The X REPORT and End of day on ${CU_LABEL[f]} say different refunds: ${money(Math.abs(had.refund))} and ${money(Math.abs(sl.refund))}. Check it on the paper.`);
       else if (!ok(had.refund) && ok(sl.refund)) out.refunds[f] = cents(Math.abs(sl.refund));
       return;
@@ -2649,7 +2691,7 @@ function cuFromClaude(read){
       && (!pays.length || near(pays.reduce((a, p) => a + signed(p), 0), d.subTotal)));
     if (!ok(d.tipsDue)) out.problems.push("Couldn't read TIPS DUE on the 5pm reading. Type Card tips at 5pm by hand.");
     else {
-      put('amCard', 'TIPS DUE at 5pm', d.tipsDue, doubt ? "Doesn't fit the 5pm reading's own sums" : '');
+      put('amCard', 'TIPS DUE at 5pm', d.tipsDue, doubt ? "Doesn't fit the 5pm reading's own sums" : '', true);
     }
     // The rest of it isn't on the sheet, but is kept with the night's cash-up: lunch against evening in Trends, and a check
     // that the final reading is ahead of it.
@@ -2663,17 +2705,26 @@ function cuFromClaude(read){
     // one of its sums doesn't work a number was read wrong. Each number that might be wrong gets its own "check" mark
     // with a short reason, rather than a warning about the whole reading.
     const d = reading;
+    out.fix = [];
     const disc = cents((d.discounts || []).reduce((s, x) => s + Math.abs(x.amount || 0), 0));
     const why = {};   // field → reason
     const flag = (fields, text) => fields.forEach(f => { if (f && !why[f]) why[f] = text; });
     const oneDigit = (a, b) => { const x = Math.abs(a).toFixed(2), y = Math.abs(b).toFixed(2); return x.length === y.length && [...x].filter((c, i) => c !== y[i]).length === 1; };
     // The top: Food × 1.2 + Drinks × 1.2 + Misc − discounts = TOTAL (to £1); NET SALES (after discounts, without their VAT) only when there's no TOTAL.
     const top = ['foodNet', 'drinksNet', 'charity', 'discount'];
+    let topOk = false, topFound = false, paysOk = false, tipsOk = false;
     if (ok(d.food) || ok(d.drinks)) {
       const net = cents(d.food + d.drinks + (d.misc || 0) - disc / 1.2), gross = cents(d.food * 1.2 + d.drinks * 1.2 + (d.misc || 0) - disc);
       const totOk = ok(d.food) && ok(d.drinks) && ok(d.total) ? near(gross, d.total, 1) : null;
       const netOk = ok(d.food) && ok(d.drinks) && ok(d.netSales) ? near(net, d.netSales, 0.05) : null;
-      if (totOk === false) flag(top, `Food, Drinks, Misc and Discounts come to ${moneyP(gross)} with VAT, but the TOTAL says ${moneyP(d.total)}`);
+      topOk = netOk === true && totOk !== false || totOk === true && near(gross, d.total, 0.1);   // the few pence are rounding
+      if (totOk === false) {
+        const fits = (f, k) => cuAlike(f).filter(v => { const w = { food: d.food, drinks: d.drinks, misc: d.misc || 0, disc, [k]: v }; return near(w.food * 1.2 + w.drinks * 1.2 + w.misc - w.disc, d.total, 0.1) && (!ok(d.netSales) || near(w.food + w.drinks + w.misc - w.disc / 1.2, d.netSales, 0.05)); }).map(v => [k, v]);
+        const hit = ok(d.food) && ok(d.drinks) ? [...fits(d.food, 'food'), ...fits(d.drinks, 'drinks'), ...(d.misc ? fits(d.misc, 'misc') : []), ...(disc ? fits(disc, 'disc') : [])] : [];
+        hit.forEach(([k, v]) => flag([{ food: 'foodNet', drinks: 'drinksNet', misc: 'charity', disc: 'discount' }[k]], `Doesn't fit the TOTAL: probably ${moneyP(v)}`));
+        topFound = hit.length > 0;
+      }
+      if (topFound) {} else if (totOk === false) flag(top, `Food, Drinks, Misc and Discounts come to ${moneyP(gross)} with VAT, but the TOTAL says ${moneyP(d.total)}`);
       else if (totOk == null && netOk === false) flag(top, `Food, Drinks, Misc and Discounts don't match NET SALES (${moneyP(d.netSales)})`);
       else if (totOk == null && netOk == null) flag(top, "Couldn't be checked: the TOTAL wasn't read");
     }
@@ -2685,27 +2736,31 @@ function cuFromClaude(read){
       const sumOk = ok(d.subTotal) ? near(sum, d.subTotal) : null;
       const tipOk = ok(d.subTotal) && ok(d.tipsDue) && ok(d.total) ? near(d.subTotal - Math.abs(d.tipsDue), d.total) : null;
       const subFromTips = ok(d.tipsDue) && ok(d.total) ? cents(d.total + Math.abs(d.tipsDue)) : null;
+      paysOk = sumOk === true; tipsOk = tipOk === true;
       const subWrong = sumOk === false && tipOk === false && subFromTips != null && near(sum, subFromTips);   // only SUB-TOTAL, which has no box
-      if (!subWrong) {
-        // The usual mistake is one digit read wrong (6 for 8, 0 for 9): point at the lines where one digit changed makes the sums work.
-        const sus = [];
-        if (tipOk === false) { const want = cents(d.subTotal - d.total); if (want > 0 && oneDigit(d.tipsDue, want)) sus.push(['pdqTips', want]); }
-        if (sumOk === false) pays.forEach(p => { const want = cents(signed(p) + d.subTotal - sum); if (want !== 0 && Math.sign(want) === Math.sign(signed(p) || 1) && oneDigit(p.amount, want)) sus.push([fieldOf(p), Math.abs(want)]); });
-        const paysMany = sus.filter(x => x[0] !== 'pdqTips').length > 1;
-        sus.forEach(([f, want]) => flag([f], f === 'pdqTips' || !paysMany ? `Doesn't fit the reading's sums: probably ${moneyP(want)}` : `Maybe ${moneyP(want)}: one of these is off`));
-        if (sumOk === false && !sus.some(x => x[0] !== 'pdqTips')) flag(pays.map(fieldOf), `The payments are ${moneyP(Math.abs(sum - d.subTotal))} out from the SUB-TOTAL (${moneyP(d.subTotal)})`);
-        if (tipOk === false && !sus.some(x => x[0] === 'pdqTips')) flag(['pdqTips'], `SUB-TOTAL less TIPS DUE should be the TOTAL (${moneyP(d.total)})`);
+      if (subWrong) paysOk = tipsOk = true;
+      else {
+        // The usual mistake is one digit read wrong (6 for 8, 0 for 9): find the lines where putting it right makes the sums work.
+        // Which of them it is gets settled in cuSettle, once the slips are in too.
+        if (tipOk === false) {
+          const want = cents(d.subTotal - d.total), one = want > 0 && oneDigit(d.tipsDue, want);
+          flag(['pdqTips'], one ? `Doesn't fit the reading's sums: probably ${moneyP(want)}` : `SUB-TOTAL less TIPS DUE should be the TOTAL (${moneyP(d.total)})`);
+        }
+        if (sumOk === false) {
+          out.fix = cuPayFixes(pays.map(p => ({ f: fieldOf(p), v: Math.abs(p.amount), sign: Math.sign(signed(p) || 1) })), cents(d.subTotal - sum), oneDigit);
+          if (!out.fix.length) flag(pays.map(fieldOf), `The payments are ${moneyP(Math.abs(sum - d.subTotal))} out from the SUB-TOTAL (${moneyP(d.subTotal)})`);
+        }
         if (sumOk == null && tipOk == null) flag([...pays.map(fieldOf), 'pdqTips'], "Couldn't be checked: the SUB-TOTAL wasn't read");
       }
       pays.forEach(p => {
         const name = nm(p), f = fieldOf(p);
         if (!f) return out.unknown.push({ label: name || '?', v: p.amount });
-        put(f, name, p.amount, why[f]);
+        put(f, name, p.amount, why[f], paysOk);
       });
     }
-    top.forEach((f, i) => put(f, ['Food', 'Drinks', 'Misc', 'Discounts'][i], [d.food, d.drinks, d.misc, (d.discounts || []).length ? disc : null][i], why[f]));
-    put('tillTotal', 'TOTAL', d.total, why.foodNet && why.pdqTips ? 'Doesn\'t fit the reading\'s sums' : '');
-    put('pdqTips', 'TIPS DUE', d.tipsDue, why.pdqTips);
+    top.forEach((f, i) => put(f, ['Food', 'Drinks', 'Misc', 'Discounts'][i], [d.food, d.drinks, d.misc, (d.discounts || []).length ? disc : null][i], why[f], topOk));
+    put('tillTotal', 'TOTAL', d.total, why.foodNet && why.pdqTips ? 'Doesn\'t fit the reading\'s sums' : '', tipsOk || topOk);
+    put('pdqTips', 'TIPS DUE', d.tipsDue, why.pdqTips, tipsOk);
   }
   // Numbers the reader itself wasn't sure of (blurred, creased, a digit that could be another).
   const UNSURE = { food: 'foodNet', drinks: 'drinksNet', misc: 'charity', discounts: 'discount', total: 'tillTotal', tipsdue: hour != null && hour >= 11 && hour < 20 ? 'amCard' : 'pdqTips', subtotal: null, netsales: null };
@@ -2713,7 +2768,7 @@ function cuFromClaude(read){
     const k = String(u || '').trim(), low = k.toLowerCase().replace(/[^a-z]/g, '');
     const f = low in UNSURE ? UNSURE[low] : /^slip/i.test(k) ? cuSlipBox(k.replace(/\D/g, '')) : fieldOf({ name: k });
     const x = f && out.found.find(y => y.field === f);
-    if (x && !x.doubt) { x.doubt = true; x.why = 'Hard to read on the photo'; }
+    if (x && !x.doubt && !x.proven) { x.doubt = true; x.why = 'Hard to read on the photo'; }   // when the sums prove a number, there's nothing to check
   });
   if (!reading && !slips.length) out.problems.push("A photo wasn't a reading or a card slip. Take it again, closer.");
   else if (!out.found.length && !out.unknown.length && !out.problems.length) out.problems.push("Couldn't read any numbers in this photo. Take it again, closer and flat.");
@@ -2813,6 +2868,7 @@ function renderCuPaste(){
   const rows = found.map(x => { const was = cuNum(f[x.field]); return `<div${x.doubt ? ' class="doubt"' : ''}><span>${esc(CU_LABEL[x.field])}${x.doubt && x.why ? `<em class="why">${esc(x.why)}</em>` : ''}</span><span class="num">${x.v < 0 ? '−' : ''}${money(Math.abs(x.v))}${was != null && cents(was - x.v) !== 0 ? `<small>was ${was < 0 ? '−' : ''}${money(Math.abs(was))}</small>` : ''}</span></div>`; }).join('');
   box.hidden = false;
   box.innerHTML = (cuRead.phone ? `<p class="help" style="margin-top:12px"><b>Read:</b> ${cuRead.phone} ${plural(cuRead.phone, 'photo')}${cuRead.by ? ', read by ' + [...cuRead.by].join(' and ') : ''}.</p>` : '')
+    + (found.length && !nDoubt && !cuRead.problems.length && found.every(x => x.proven) ? `<div class="banner ok">${icon('check')}<span>Everything adds up. Nothing to check.</span></div>` : '')
     + (nDoubt ? `<div class="banner warn">${icon('alert')}<span>${nDoubt === 1 ? '1 number' : nDoubt + ' numbers'} to check on the paper. ${nDoubt === 1 ? "It's" : "They're"} marked “check” below.</span></div>` : '')
     + cuRead.problems.map(p => `<div class="banner warn">${icon('alert')}<span>${esc(p)}</span></div>`).join('')
     + (rows ? `<div class="cu-found">${rows}</div>` : '')
@@ -2833,7 +2889,7 @@ $('cuPasteOut').addEventListener('click', e => {
   if (cuRead.am) r.am = { ...cuRead.am, at: r.at };
   if (cuRead.found.amCard) delete r.amEst; else cuEstKeep(r);
   cuRead = null; renderCuPaste(); cuStore(); renderCuSide(); renderCuPast();
-  toast(`Filled in ${found.length} ${plural(found.length, 'box', 'boxes')} from the photos. Check them against the paper.`, 'ok');
+  toast(`Filled in ${found.length} ${plural(found.length, 'box', 'boxes')} from the photos.${cuDoubt.size ? ` Check the ${cuDoubt.size === 1 ? 'one' : cuDoubt.size} marked “check”.` : found.every(x => x.proven) ? ' Everything adds up.' : ' Check them against the paper.'}`, 'ok');
 });
 // What was read off the phone's photos waits in /api/inbox (only the numbers, deleted as soon as it's taken).
 // Asked every 4 s while the Cash-up page is open on a laptop connected to sync, so the passcode is already here.
@@ -2974,7 +3030,7 @@ function cuSteps(){
   const photo = ['foodNet','drinksNet','pdqTips','pdq1','pdq2','pdq3','pdq4','pdq5','pdq6'].filter(has).length, rest = CU_REST.filter(has).length;
   const saved = r.saved && r.at <= r.saved;
   const st = {
-    photos: cuRead ? { done: false, text: 'Numbers to check' } : photo >= 5 ? { done: true, text: 'Filled in' } : { done: false, text: photo ? 'Part filled in' : 'Waiting for photos' },
+    photos: cuRead ? { done: false, text: (Object.values(cuRead.found).some(x => x.doubt) || cuRead.problems.length ? 'Numbers to check' : 'Ready to fill in') } : photo >= 5 ? { done: true, text: 'Filled in' } : { done: false, text: photo ? 'Part filled in' : 'Waiting for photos' },
     rest: { done: rest === CU_REST.length, text: rest === CU_REST.length ? 'All typed' : `${rest} of ${CU_REST.length}` },
     save: { done: !!saved, text: saved ? 'Saved ' + timeOf(r.saved) : r.saved ? 'Changed since saving' : '' },
   };
