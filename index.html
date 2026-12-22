@@ -416,10 +416,20 @@ a.code-chip .ic{width:12px;height:12px}
 .wk-head{align-items:flex-end}
 .wk-ctl{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
 .wk-step{display:flex;align-items:center;gap:6px}
-.wk-step .btn{width:var(--h);padding:0}
+.wk-step{position:relative}
+.wk-step > .btn{width:var(--h);padding:0}
 .wk-step .btn:disabled{opacity:.4;cursor:default}
-.wk-label{min-width:230px;text-align:center;line-height:1.25}
-.wk-label b{display:block;font-size:16px;font-weight:600;letter-spacing:-.2px}
+.wk-step > .wk-label{width:auto;min-width:250px;height:var(--h);padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;line-height:1.25;font-weight:400}
+.wk-label .ic{color:var(--ink-3);flex:none}
+.wk-step > .wk-latest{width:auto;padding:0 14px}
+.wk-pick{position:absolute;top:calc(100% + 6px);left:0;z-index:15;width:376px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r);box-shadow:0 12px 34px rgba(0,0,0,.18);padding:12px}
+.wp-bar{display:grid;grid-template-columns:var(--h) 1fr 92px var(--h);gap:6px;margin-bottom:10px} .wp-bar .btn{padding:0} .wp-bar .btn:disabled{opacity:.4;cursor:default}
+.wp-row{display:grid;grid-template-columns:repeat(7,32px) 1fr;align-items:center;width:100%;height:36px;padding:0 10px 0 4px;border:0;border-radius:var(--r-sm);background:none;color:var(--ink);font:500 14px var(--sans);text-align:center;font-variant-numeric:tabular-nums}
+button.wp-row{cursor:pointer} button.wp-row:hover{background:var(--surface-2)} button.wp-row[aria-current=true]{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+button.wp-row:disabled{cursor:default;color:var(--ink-3);background:none}
+.wp-row .out{color:var(--ink-3);font-weight:400} .wp-row .v{text-align:right} .wp-row .v.no{color:var(--ink-3);font-weight:400;font-size:13px}
+.wp-row.head{height:26px;font-size:12px;color:var(--ink-3)}
+.wk-label b{display:block;color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.2px}
 .wk-label span{font-size:12px;color:var(--ink-3)}
 #trCmp{width:290px}
 /* the numbers along the top are tabs for the chart under them: the picked one opens into it */
@@ -629,7 +639,7 @@ a.code-chip .ic{width:12px;height:12px}
 .tr-ftip .rw b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .tr-ftip .nt{color:var(--ink-3);margin-top:4px;font-size:12px;white-space:normal;max-width:260px}
 @media (max-width:860px){.closer{grid-template-columns:minmax(0,1fr)}.closer .set-nav{position:static;flex-direction:row;flex-wrap:wrap}}
-@media (max-width:640px){.nrow{grid-template-columns:72px 70px minmax(0,1fr);gap:0 10px}.nrow .lab{grid-column:2 / -1;padding:0 0 8px}.nrow.axis > div:last-child{display:none}.nrow .day{padding-left:4px;font-size:13px}.nights.parts .nrow{grid-template-columns:120px 70px minmax(0,1fr)}.wk-label{min-width:0}}
+@media (max-width:640px){.nrow{grid-template-columns:72px 70px minmax(0,1fr);gap:0 10px}.nrow .lab{grid-column:2 / -1;padding:0 0 8px}.nrow.axis > div:last-child{display:none}.nrow .day{padding-left:4px;font-size:13px}.nights.parts .nrow{grid-template-columns:120px 70px minmax(0,1fr)}.wk-step > .wk-label{min-width:0}.wk-step{flex-wrap:wrap}.wk-pick{width:min(376px,calc(100vw - 32px))}}
 #cuBody tr.on td{background:var(--accent-soft)}
 /* ---------- history ---------- */
 .toolbar{display:grid;grid-template-columns:160px 160px minmax(0,1fr) auto auto;gap:12px;align-items:end;padding:16px 20px;border-bottom:1px solid var(--line)}
@@ -840,6 +850,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
   <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
@@ -1099,8 +1110,10 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
         <div class="f"><span class="lbl">Week</span>
           <div class="wk-step">
             <button class="btn" type="button" id="trPrev" aria-label="Week before"><svg class="ic"><use href="#i-left"/></svg></button>
-            <div class="wk-label" aria-live="polite"><b id="trWkName"></b><span id="trWkDates"></span></div>
+            <button class="btn wk-label" type="button" id="trWkBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="trWkPick" title="Pick a week"><span aria-live="polite"><b id="trWkName"></b><span id="trWkDates"></span></span><svg class="ic"><use href="#i-calendar"/></svg></button>
             <button class="btn" type="button" id="trNext" aria-label="Week after"><svg class="ic"><use href="#i-right"/></svg></button>
+            <button class="btn wk-latest" type="button" id="trLatest" hidden>Latest week</button>
+            <div class="wk-pick" id="trWkPick" role="dialog" aria-label="Pick a week" hidden></div>
           </div>
         </div>
         <div class="f"><label for="trCmp">Compared with</label><select class="select" id="trCmp"></select></div>
@@ -1659,7 +1672,7 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <li><div><b>Covers</b> can read low.<small>Walk-ins sometimes don't get put into SevenRooms. Then Spend a head reads too high.</small></div></li>
             <li><div><b>The last 12 weeks</b> shows every week as a bar and every night as a square.<small>Green: busier than usual for that day. Red: quieter. Click one to look at it.</small></div></li>
             <li><div><b>Where it came from</b> shows food and drinks, how people paid, and the tips.</div></li>
-            <li><div>Press the left arrow for <b>Last week</b>. Press again for the weeks before.</div></li>
+            <li><div>To see another week, click the week's name at the top, next to the arrows. Pick the month and year, then click a week.<small>The arrows go one week at a time. <span class="ui">Latest week</span> takes you back to now.</small></div></li>
             <li><div>Change what it compares with in <b>Compared with</b> at the top.<small>A usual week (4 weeks to 6 months), the week before, the same week last year, or any week you pick.</small></div></li>
             <li><div>Want more? Go down to <b>Dig deeper</b>. Click a line on its left to open it.</div></li>
             <li><div>Point at a bar or dot to see its numbers.</div></li>
@@ -3113,6 +3126,7 @@ const cuCell = x => { const n = cuNum(x); return n == null ? '' : String(n); };
 const cuSheetCell = (f, k) => { const n = cuSheet(f, k); return n == null ? '' : String(n); };
 function cuTipsRow(f){ const c = cuCalc(f); return [f.amCash, f.pmCash, f.amCard, c.pmCard].map(cuCell); }
 function renderCuPast(){   // History → Cash-ups
+  if ($('tab-history').hidden || histView !== 'cashups') return;   // drawn when it's opened: with years of old weeks in, doing it on every key typed in Cash-up would drag
   const from = $('cuhFrom').value, to = $('cuhTo').value, q = $('cuhSearch').value.trim().toLowerCase();
   const all = Object.keys(cu.nights).sort().reverse();
   const nights = all.filter(n => (!from || n >= from) && (!to || n <= to) && (!q || `${cu.nights[n].by || ''} ${niceNight(n)}`.toLowerCase().includes(q)));
@@ -3516,6 +3530,7 @@ function build(){
   demo = demoOn();
   const src = demo ? demoNights() : realNights();
   const keys = [...src.keys()].filter(k => k <= tonight()).sort();
+  const was = weeks[wi] && wi !== latestWeek() ? weeks[wi].end : null;   // the week on screen, by date: old weeks brought in from Excel go in front, which moves every number along
   all = []; weeks = [];
   if (!keys.length) return;
   // every week runs Monday to Sunday, up to the Sunday of this week: nights still to come are empty
@@ -3532,10 +3547,11 @@ function build(){
   if (top.length > keepN) { const rest = new Set(top.slice(keepN)); deals.push({ name: 'Other deals', f: n => sum(Object.entries(n.itDeals || {}).filter(([k]) => rest.has(k)), e => e[1]), c: '--c6' }); }
   lastDone = weeks.length - 1;
   // opens on this week once it has a night in, else on the latest week with anything
-  if (wi < 0 || wi > lastDone) { wi = weeks.findLastIndex(w => w.open.some(n => n.gross != null)); if (wi < 0) wi = weeks.findLastIndex(w => w.open.length); }
+  wi = was ? weeks.findIndex(w => w.end === was) : -1; if (wi < 0) wi = latestWeek();
   cmpSel = pref('trCmp') || 'avg8';
   if (!(AVGS[cmpSel] || cmpSel === 'prev' || cmpSel === 'year' || weeks.some(w => 'w:' + w.end === cmpSel))) cmpSel = 'avg8';
 }
+const latestWeek = () => { const i = weeks.findLastIndex(w => w.open.some(n => n.gross != null)); return i < 0 ? weeks.findLastIndex(w => w.open.length) : i; };
 const isPartial = w => w.end >= tonight();
 
 /* ---------- what it's compared with (one choice for the whole page) ---------- */
@@ -3709,7 +3725,7 @@ function weekSay(m){
   }
   const gp = gaps(m, o); if (gp.some) so = ' on ' + gp.text;
   const r = vsWeek(m), unit = { covers: ' covers', spend: ' a head', tips: ' in tips', soldHr: ' sold for every staff hour' }[m.id] || '';
-  if (r.v == null) return m.id === 'soldHr' ? ['No staff hours for this week', 'They come from the DAILY TIPS sheet. Settings → Cash-up → Old weeks from Excel'] : [part ? 'Nothing in yet this week' : 'No figures this week', ''];
+  if (r.v == null) return m.id === 'soldHr' ? ['No staff hours for this week', 'They come from the DAILY TIPS sheet. Settings → Cash-up → Old weeks from Excel'] : [part ? 'Nothing in yet this week' : m.id !== 'tips' && wkVal(M.tips, weeks[wi]) ? 'Only tips for this week' : 'No figures this week', ''];
   const how = m.id === 'soldHr' ? hourSum(o) + '. ' : '';
   if (r.base == null) return [m.fmt(r.v) + unit + so, how + r.none];
   const usual = AVGS[cmpSel] && r.n >= 3 ? 'usual' : cmpSel === 'year' ? 'last year' : cmpSel === 'prev' ? 'the week before' : AVGS[cmpSel] ? 'before' : 'that week';
@@ -3726,7 +3742,7 @@ function renderChart(){
   $('trSayBig').textContent = big; $('trSaySmall').textContent = small;
   const info = wk.nights.map((n, k) => ({ n, k, v: f(n), b: cash ? { v: null } : baseNight(wi, k, f), todo: !done.includes(k) }));
   host.replaceChildren();
-  if (!info.some(r => r.v != null || (r.todo && r.b.v != null))) { host.innerHTML = `<div class="tr-empty">${isPartial(wk) ? 'Nothing in yet this week.' : 'No figures for this week.'}</div>`; $('trEnKey').innerHTML = ''; drawn = null; return; }
+  if (!info.some(r => r.v != null || (r.todo && r.b.v != null))) { host.innerHTML = `<div class="tr-empty">${isPartial(wk) ? 'Nothing in yet this week.' : pickM !== 'tips' && wkVal(M.tips, wk) ? 'Click Tips above to see them. For sales, bring in that year’s TAKINGS sheet.' : 'No figures for this week.'}</div>`; $('trEnKey').innerHTML = ''; drawn = null; return; }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, slide = !still && drawn && !cash && !drawn.cash ? drawn : null, same = drawn && drawn.m === pickM && drawn.wi === wi;
   const box = document.createElement('div'); box.className = 'en-chart' + (slide || same ? '' : ' grow'); host.appendChild(box);
   const W = Math.max(300, host.clientWidth - 40), H = 316, Tp = 34, B = 52, ph = H - Tp - B, slot = W / 7, bw = 2 * Math.round(Math.min(58, slot * .5) / 2), now = {};
@@ -4515,12 +4531,47 @@ function renderCmp(){
 function renderHead(){
   const wk = weeks[wi], h = wkHead(wi);
   $('trWkName').textContent = h;
-  $('trWkDates').textContent = 'Mon ' + dm(wk.nights[0].night) + ' – Sun ' + dm(wk.end);
+  $('trWkDates').textContent = 'Mon ' + dm(wk.nights[0].night) + ' – Sun ' + dm(wk.end) + (wk.end.slice(0, 4) === tonight().slice(0, 4) ? '' : ' ' + wk.end.slice(0, 4));
+  $('trLatest').hidden = wi === latestWeek();
   $('trPrev').disabled = wi === 0; $('trNext').disabled = wi === lastDone;
   $('trDemo').checked = demo; $('trDemoNote').hidden = !demo;
   renderCmp();
 }
+// Pick a week: a month at a time, a week on each line with what it took, and any month or year from the lists
+let wpM = null;   // the month on show, "2026-12"; null when it's shut
+const wpStep = n => { const [y, m] = wpM.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+function renderWkPick(){
+  const box = $('trWkPick'), lo = weeks[0].end.slice(0, 7), hi = weeks[lastDone].nights[0].night.slice(0, 7);
+  wpM = wpM < lo ? lo : wpM > hi ? hi : wpM;
+  const y = +wpM.slice(0, 4), ym = m => y + '-' + String(m + 1).padStart(2, '0'), years = []; for (let q = +hi.slice(0, 4); q >= +lo.slice(0, 4); q--) years.push(q);
+  const rows = weeks.map((w, i) => ({ w, i })).filter(q => q.w.nights[0].night.slice(0, 7) <= wpM && q.w.end.slice(0, 7) >= wpM);
+  box.innerHTML = `<div class="wp-bar"><button type="button" class="btn" data-wp="-1" aria-label="Month before"${wpM <= lo ? ' disabled' : ''}>${icon('left')}</button>
+      <select class="select" data-wps="m" aria-label="Month">${Array.from({ length: 12 }, (_, m) => `<option value="${ym(m)}"${ym(m) === wpM ? ' selected' : ''}${ym(m) < lo || ym(m) > hi ? ' disabled' : ''}>${new Date(2024, m, 1).toLocaleString('en-GB', { month: 'long' })}</option>`).join('')}</select>
+      <select class="select" data-wps="y" aria-label="Year">${years.map(q => `<option${q === y ? ' selected' : ''}>${q}</option>`).join('')}</select>
+      <button type="button" class="btn" data-wp="1" aria-label="Month after"${wpM >= hi ? ' disabled' : ''}>${icon('right')}</button></div>
+    <div class="wp-row head" aria-hidden="true">${'MTWTFSS'.split('').map(d => `<span>${d}</span>`).join('')}<span class="v">Takings</span></div>`
+    + rows.map(({ w, i }) => { const g = w.open.filter(n => n.gross != null), t = g.length ? money(Math.round(sum(g, n => n.gross))) : w.open.some(n => n.tips) ? 'Tips only' : w.open.length ? 'No sales' : 'Nothing in';
+      return `<button type="button" class="wp-row" data-wk="${w.end}" aria-current="${i === wi}"${w.open.length ? '' : ' disabled'} aria-label="Week ending ${ddm(w.end)} ${w.end.slice(0, 4)}, ${t}">${w.nights.map(n => `<span${n.night.slice(0, 7) === wpM ? '' : ' class="out"'}>${pd(n.night).getDate()}</span>`).join('')}<span class="v${g.length ? '' : ' no'}">${t}</span></button>`; }).join('');
+}
+function wkPick(on, back){
+  if (on === (wpM != null)) return;
+  wpM = on ? weeks[wi].end.slice(0, 7) : null; $('trWkBtn').setAttribute('aria-expanded', String(on));
+  if (on) renderWkPick();
+  $('trWkPick').hidden = !on;
+  if (on) $('trWkPick').querySelector('[aria-current=true]').focus({ preventScroll: true }); else if (back) $('trWkBtn').focus({ preventScroll: true });
+}
+$('trWkBtn').onclick = () => wkPick(wpM == null, true);
+$('trWkPick').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.wk) { wkPick(false, true); return goWeek(weekOf(b.dataset.wk)); }
+  const s = b.dataset.wp; wpM = wpStep(+s); renderWkPick(); const x = $('trWkPick').querySelector(`[data-wp="${s}"]`); (x.disabled ? $('trWkPick').querySelector('select') : x).focus({ preventScroll: true });
+});
+$('trWkPick').addEventListener('change', e => { const k = e.target.dataset.wps; wpM = k === 'm' ? e.target.value : e.target.value + wpM.slice(4); renderWkPick(); $('trWkPick').querySelector(`[data-wps="${k}"]`).focus({ preventScroll: true }); });
+document.addEventListener('pointerdown', e => { if (wpM != null && !e.target.closest('#trWkPick, #trWkBtn')) wkPick(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && wpM != null) wkPick(false, true); });
+$('trLatest').onclick = () => { goWeek(latestWeek()); $('trWkBtn').focus({ preventScroll: true }); };
 function renderAll(){
+  $('trWkBtn').disabled = !weeks.length;
   if (!weeks.length) { $('trBody').hidden = true; $('trNone').hidden = false; $('trDemo').checked = demo; $('trDemoNote').hidden = true; return; }
   $('trBody').hidden = false; $('trNone').hidden = true;
   renderHead(); renderBoard(); render12();
