@@ -505,7 +505,65 @@ a.code-chip .ic{width:12px;height:12px}
 .g-leg span{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .g-leg b{font-weight:600;text-align:right}
 .g-leg em{font-style:normal;color:var(--ink-3);text-align:right}
-/* dig deeper (closed until opened) */
+/* the last 12 weeks */
+.lk-12{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.lk-12 > div{padding:18px 20px 16px;min-width:0} .lk-12 > div + div{border-left:1px solid var(--line)}
+.lk-12 h3{margin:0 0 12px;font-size:14px;font-weight:500;color:var(--ink-2)}
+.lk-12 svg,.lk svg:not(.ic){display:block;width:100%;height:auto;overflow:visible}
+.lk-12 .cap-t{font-size:14px} .lk-12 .x-t,.lk-12 .ax-t{font-size:13px}
+.lk-keys.keyrow{border:0;padding:12px 0 0;font-size:13px} .lk-top0.keyrow{padding:0 0 6px}
+.lk-sq{display:grid;gap:4px;align-items:center}
+.lk-sq i{height:28px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:12px;line-height:1;color:var(--ink);box-sizing:border-box} .lk-sq i[data-go]{cursor:pointer} .lk-sq i[data-go]:hover{outline:2px solid var(--ink-2);outline-offset:1px}
+.lk-sq i.todo{border:1.5px solid var(--line-2)} .lk-sq i.none{background:var(--surface-2)}
+.lk-w{justify-self:center;font-size:12px;color:var(--ink-3);height:18px;white-space:nowrap} .lk-d{font-size:13px;color:var(--ink-3)}
+.lk-part{opacity:.45}
+/* dig deeper */
+#trDeep{scroll-margin-top:76px} #trMain{scroll-margin-top:76px}
+.lk{min-width:0;font-size:14px;font-variant-numeric:tabular-nums}
+.lk-menu{position:sticky;top:84px} .lk-menu .set-nav{position:static}
+.lk-nh{border-top:1px solid var(--line);margin:8px 0 2px;padding:10px 12px 2px;font-size:12px;color:var(--ink-3)} .lk-nh:empty{padding:0;margin:8px 0 6px}
+.lk-sub{margin:2px 0 0 12px;padding-left:8px;border-left:1px solid var(--line)} .lk-sub button{padding:6px 10px !important;font-size:13px !important} .lk-sub[hidden]{display:none}
+.lk-an{margin:2px 0 4px;font-size:21px;font-weight:600;letter-spacing:-.3px;line-height:1.3}
+.lk-sb{margin:0 0 18px;color:var(--ink-3)}
+.lk h4{margin:0 0 10px;font-size:14px;font-weight:600} .lk h4.lk-h{margin-top:26px}
+.lk-tag{display:inline-block;vertical-align:3px;margin-left:10px;padding:2px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent-text);font-size:13px;font-weight:600;font-style:normal;letter-spacing:0}
+.lk-nt{margin:12px 0 0;font-size:13px;color:var(--ink-3);max-width:640px}
+.lk .r{text-align:right} .lk-m{color:var(--ink-3);font-weight:400} .lk-n{color:var(--ink-2);font-weight:600} .lk-g{color:var(--ok);font-weight:600} .lk-q{color:var(--bad);font-weight:600}
+.lk .cap-t{font-size:13px} .lk .x-t{font-size:13px} .lk .ax-t{font-size:12.5px} .lk .ref-t{font-size:12.5px}
+.lk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:16px} .lk > .lk-seg{width:max-content;margin-bottom:16px}
+.lk-cr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;margin-right:auto} .lk > .lk-cr{margin-bottom:14px}
+.lk-cr button{appearance:none;background:none;border:0;padding:2px 0;font:inherit;color:var(--accent-text);cursor:pointer} .lk-cr button:hover{text-decoration:underline} .lk-cr i{font-style:normal;color:var(--ink-3)} .lk-cr b{font-weight:500;color:var(--ink-2)}
+.lk-pick{display:flex;align-items:center;gap:8px} .lk-pick .select{width:auto} .lk-pick .input{width:160px}
+.lk-step{display:flex;gap:6px} .lk-step .btn:disabled{opacity:.4;cursor:default}
+.lk-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px} .lk-wide{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)} .lk-gap{margin-top:26px}
+.lk-tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px;margin-top:26px}
+.lk-kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px} .lk-kv span{color:var(--ink-2)} .lk-kv span span{display:inline-flex;align-items:center;gap:7px} .lk-kv b{font-weight:600;text-align:right} .tr-stack + .lk-kv{margin-top:12px}
+.lk-top{appearance:none;width:100%;background:none;border:0;border-top:1px solid var(--line);font:inherit;color:inherit;text-align:left;display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:42px;padding:5px 6px;cursor:pointer}
+.lk-top:first-of-type{border-top:0} .lk-top:hover{background:var(--surface-2)} .lk-top i{font-style:normal;color:var(--ink-3)} .lk-top b{font-weight:600;white-space:nowrap} .lk-top small{display:block;color:var(--ink-3);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* what's coming: a night a row, its usual swing as a bar */
+.lk-row{display:grid;grid-template-columns:62px minmax(0,1fr) 72px 82px 178px;gap:16px;align-items:center;min-height:48px;border-top:1px solid var(--line)} .lk-row.hd{border:0;min-height:26px;font-size:13px;color:var(--ink-3)} .lk-row b{font-weight:600}
+.lk-rng{position:relative;height:14px;border-radius:7px;background:var(--surface-2)} .lk-rng i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--c1);opacity:.4} .lk-rng u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.lk-tg em{display:block;width:max-content;max-width:100%;padding:1px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent-text);font-size:12.5px;font-weight:600;font-style:normal} .lk-tg small{display:block;font-size:12.5px;color:var(--ink-3)}
+.lk-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} .lk-cards button{appearance:none;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)} .lk-cards button:hover{background:var(--surface-2)} .lk-cards small{display:block;font-size:12.5px;color:var(--ink-3)} .lk-cards b{display:block;margin:2px 0 6px;font-size:15px;font-weight:600} .lk-cards span{font-weight:600}
+/* up or down, either side of a line */
+.lk-side{appearance:none;width:100%;background:none;border:0;border-radius:var(--r-sm);font:inherit;color:inherit;text-align:left;display:grid;grid-template-columns:84px minmax(0,1fr) 72px;gap:12px;align-items:center;min-height:36px;padding:0 6px} button.lk-side{cursor:pointer} button.lk-side:hover{background:var(--surface-2)} .lk-side.on{background:var(--accent-soft) !important} .lk-side b{font-weight:600;text-align:right}
+.lk-dv{position:relative;height:18px} .lk-dv::before{content:"";position:absolute;left:50%;top:-9px;bottom:-9px;width:1px;background:var(--line-2)} .lk-dv i{position:absolute;top:0;bottom:0;background:var(--c-extra)} .lk-dv i.r{left:50%;border-radius:0 5px 5px 0} .lk-dv i.l{right:50%;border-radius:5px 0 0 5px;background:var(--c-short)}
+.lk-note{display:flex;align-items:center;gap:10px;margin-top:22px;padding:12px 14px;border-radius:var(--r);background:var(--surface-2)} .lk-note > div,.lk-note .input{flex:1;min-width:0} .lk-gap .lk-note{margin-top:0}
+.lk-sh{margin-bottom:16px} .lk-sh span{display:block;margin-bottom:6px;color:var(--ink-2)} .lk-sh small{display:block;margin-top:5px;font-size:13px;color:var(--ink-3)} .lk-sh small b{color:var(--ink)}
+.lk-dot{fill:var(--c1);stroke:var(--surface);stroke-width:1.5;cursor:pointer} .lk-dot:hover{stroke:var(--ink);stroke-width:2} rect.lk-dot{stroke:none} .lk-ring{fill:none;stroke:var(--ink);stroke-width:2;pointer-events:none}
+.lk-run{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;pointer-events:none} .lk-halo{paint-order:stroke;stroke:var(--surface);stroke-width:4px;pointer-events:none} .lk-nogo{cursor:default}
+.lk .colhit:focus-visible,.lk-12 .colhit:focus-visible{stroke:var(--accent);stroke-width:2}
+/* a month as a calendar */
+.lk-cal{display:grid;gap:6px} .lk-ch{font-size:13px;color:var(--ink-3);padding:0 2px}
+.lk-cell{appearance:none;font:inherit;color:inherit;text-align:left;border:1px solid var(--line);border-radius:var(--r-sm);min-height:58px;padding:7px 10px;background:color-mix(in srgb,var(--h,transparent) 38%,var(--surface));cursor:pointer} .lk-cell:hover{border-color:var(--ink-3)} .lk-cell small{display:block;font-size:12.5px;color:var(--ink-2)} .lk-cell small i{font-style:normal} .lk-cell b{font-weight:600;font-size:15px} .lk-cell.off{background:none;cursor:default;color:var(--ink-3)} .lk-cell.off em{font-style:normal} .lk-cell.wk{background:none;border-color:transparent}
+.lk-cell.wk:hover{border-color:var(--line)}
+/* one night: where it sits among the others */
+.lk-ln{display:grid;grid-template-columns:140px 74px minmax(0,1fr) 76px;gap:16px;align-items:center;min-height:40px;border-top:1px solid var(--line)} .lk-ln > b{text-align:right;font-weight:600} .lk-ln > span:first-child{color:var(--ink-2)}
+.lk-strip{position:relative;height:22px} .lk-strip::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)} .lk-strip i{position:absolute;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--ink-3);opacity:.32} .lk-strip u{position:absolute;top:2px;bottom:2px;width:2px;margin-left:-1px;background:var(--ink)} .lk-strip b{position:absolute;top:50%;width:14px;height:14px;margin:-7px;box-sizing:border-box;border-radius:50%;background:var(--c1);border:2px solid var(--surface)}
+/* two nights, back to back */
+.lk-vs{display:grid;grid-template-columns:78px minmax(0,1fr) 150px minmax(0,1fr) 78px;gap:12px;align-items:center;min-height:36px;border-top:1px solid var(--line)} .lk-vs > span{text-align:center;color:var(--ink-2)} .lk-vs b{font-weight:600} .lk-vs > div{position:relative;height:16px} .lk-vs > div i{position:absolute;top:0;bottom:0} .lk-vs > div:nth-child(2) i{border-radius:5px 0 0 5px} .lk-vs > div:nth-child(4) i{border-radius:0 5px 5px 0}
+.lk-vh{border:0;margin-bottom:8px} .lk-vh .input{width:100%} .lk-acts{margin:16px 0 0}
+@media (max-width:860px){.lk-12,.lk-two,.lk-tri,.lk-cards{grid-template-columns:minmax(0,1fr)}.lk-12 > div + div{border-left:0;border-top:1px solid var(--line)}.lk-menu{position:static}.lk-row{grid-template-columns:52px minmax(0,1fr) 60px}.lk-row > :nth-child(n+4){display:none}.lk-ln{grid-template-columns:96px 60px minmax(0,1fr) 62px;gap:8px}.lk-vs{grid-template-columns:56px minmax(0,1fr) 84px minmax(0,1fr) 56px;gap:6px}.lk-cal{gap:3px}.lk-cell{padding:4px;min-height:46px}}
 .tr-deep .panel-head .hgroup .sub{font-weight:400}
 .tr-deep-body{padding:20px}
 .closer{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
@@ -1057,16 +1115,21 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
         <div class="tr-say"><p aria-live="polite"><b id="trSayBig"></b><span id="trSaySmall"></span></p><div class="keyrow" id="trEnKey"></div></div>
         <div id="trEnChart"></div>
       </div>
+      <div class="panel" id="tr12Panel">
+        <div class="panel-head"><h2 id="tr12Name">The last 12 weeks</h2><span class="sub" id="tr12Sub"></span></div>
+        <div id="tr12"></div>
+      </div>
       <div class="panel">
         <div class="panel-head"><h2>Where it came from</h2><span class="sub" id="trMixSub"></span></div>
         <div class="tr-mix" id="trMixBody"></div>
       </div>
-      <details class="panel cu-all-wrap tr-deep" id="trDeep">
-        <summary class="panel-head"><div class="hgroup"><h2>Dig deeper</h2><span class="sub">Week by week, lunch and evening, staff hours, itison and gift vouchers</span></div></summary>
+      <details class="panel cu-all-wrap tr-deep" id="trDeep" open>
+        <summary class="panel-head"><div class="hgroup"><h2>Dig deeper</h2><span class="sub">What’s coming, why a week went the way it did, and any night in full</span></div></summary>
         <div class="tr-deep-body">
           <div class="closer" id="trCloser">
-            <nav class="set-nav" id="trTopicNav" aria-label="Topics"></nav>
-            <div class="topic">
+            <div class="lk-menu"><nav class="set-nav" id="trLookNav" aria-label="Dig deeper"></nav><nav class="set-nav lk-sub" id="trTopicNav" aria-label="Topics" hidden></nav></div>
+            <div class="lk" id="trLook"></div>
+            <div class="topic" id="trAll" hidden>
               <div class="panel-head"><div class="hgroup"><h2 id="trTName"></h2><div class="answer" id="trTAnswer"></div></div></div>
               <div class="ctl" id="trTCtl"></div>
               <div id="trTChart"></div>
@@ -1594,12 +1657,26 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <li><div>The line on each bar is what that night usually is.<small>Green past the line: more than usual. Red up to the line: short. Pale bars are nights still to come.</small></div></li>
             <li><div><b>Sold per staff hour</b> shows how busy it was for the staff on.<small>It's all the food and drinks sold, before discounts, ÷ all the hours staff worked. £8,000 sold with 100 staff hours is £80. High: a busy night for the staff on. Low: a quiet one. The hours come from the DAILY TIPS sheet.</small></div></li>
             <li><div><b>Covers</b> can read low.<small>Walk-ins sometimes don't get put into SevenRooms. Then Spend a head reads too high.</small></div></li>
+            <li><div><b>The last 12 weeks</b> shows every week as a bar and every night as a square.<small>Green: busier than usual for that day. Red: quieter. Click one to look at it.</small></div></li>
             <li><div><b>Where it came from</b> shows food and drinks, how people paid, and the tips.</div></li>
             <li><div>Press the left arrow for <b>Last week</b>. Press again for the weeks before.</div></li>
             <li><div>Change what it compares with in <b>Compared with</b> at the top.<small>A usual week (4 weeks to 6 months), the week before, the same week last year, or any week you pick.</small></div></li>
-            <li><div>Want more? Open <b>Dig deeper</b> at the bottom. Pick a topic, then <b>Night by night</b> or <b>Week by week</b>.</div></li>
+            <li><div>Want more? Go down to <b>Dig deeper</b>. Click a line on its left to open it.</div></li>
             <li><div>Point at a bar or dot to see its numbers.</div></li>
           </ol>
+          <table class="g-table"><tbody>
+            <tr><td>What’s coming up</td><td>What each of the next 7 nights should take. It’s a guess from nights like it. Big dates are marked.</td></tr>
+            <tr><td>Why was it up or down?</td><td>Which nights did it, and what changed. Click a night to see just that one.</td></tr>
+            <tr><td>Are our hours right?</td><td>Staff hours next to what we sold, before and after 5pm.</td></tr>
+            <tr><td>Are we growing?</td><td>This year next to last year. It needs last year’s numbers.</td></tr>
+            <tr><td>What are we giving away?</td><td>Money off bills each month, and nights worth checking.</td></tr>
+            <tr><td>The whole year</td><td>Every night of the year. Click a month, then a night.</td></tr>
+            <tr><td>One day of the week</td><td>Every Friday, or any other day.</td></tr>
+            <tr><td>One night in full</td><td>Everything about one night, next to all the others like it.</td></tr>
+            <tr><td>Two nights side by side</td><td>Pick any two nights.</td></tr>
+            <tr><td>All the numbers</td><td>Every chart, night by night or week by week.</td></tr>
+          </tbody></table>
+          <div class="g-box tip">Know why a night was busy or quiet? Press <span class="ui">Add a note</span> on that night and type it, like "football". It stays with that night. Notes stay on this laptop.</div>
           <div class="g-box tip"><b>Example numbers</b> at the bottom shows made-up numbers to try the page. Switch it off to see this laptop's own.</div>
           <div class="g-box tip">It only knows the nights cashed up on this laptop. The more nights, the better it gets.</div>
         </div></section>
@@ -3232,9 +3309,8 @@ function renderHistory(){
     || `<tr><td colspan="6"><div class="empty"><strong>No checks yet</strong><p>Press Check with itison on the Cash-up page and it's saved here.</p></div></td></tr>`;
 }
 /* ---------- Trends ----------
-   A dashboard for the week you pick (the four kpi cards, takings each night, four small panels), always against a
-   usual week (the 8 before, once there are 3) or else last week. Below it, "Dig deeper" (closed until opened) holds
-   the topics from TOPICS, with Show / How / Over / Compare with remembered per topic in pref('trTopics').
+   Top to bottom: the week you pick (six numbers and a chart), the last 12 weeks (render12), where it came from, and
+   "Dig deeper": five questions, four closer looks (VIEW) and every chart (TOPICS, "All the numbers").
    Every measure works on a list of nights, so the same thing gives a night or a week. Data comes from realNights():
    this laptop's cash-ups, itison and gift vouchers. "Example numbers" (pref('trDemo'), on until switched off) swaps
    in made-up nights from demoNights(): never saved, never synced.
@@ -3315,13 +3391,16 @@ function realNights(){
       // (about 60% of the discount) is rung in as well, so that part comes off, or it counts twice. A set deal's dishes are £0, so its itison revenue stays in
       o.sold = cents(((z('foodNet') || 0) + (z('drinksNet') || 0)) * 1.2 - Math.min(z('itRev') || 0, 0.6 * (z('itDisc') || 0)));
       o.gross = c.gross; o.food = cents((z('foodNet') || 0) * 1.2 - (z('discount') || 0) - (z('itDisc') || 0)); o.drinks = cents((z('drinksNet') || 0) * 1.2);
+      // the same takings as four parts that add up: food sold (without itison's money), drinks, what itison really costs (its discount less what it pays us), other discounts
+      const back = Math.min(z('itRev') || 0, 0.6 * (z('itDisc') || 0)); o.disc = z('discount') || 0; o.it = cents(back - (z('itDisc') || 0)); o.fd = cents((z('foodNet') || 0) * 1.2 - back); o.away = cents(o.disc - o.it);
     }
     if (c.covers != null) o.covers = c.covers;
     if (['amCash', 'pmCash', 'pdqTips'].some(k => z(k) != null)) o.tips = c.tips;
     if (z('pdqTips') != null) o.tipsCard = z('pdqTips');
     if (z('amCash') != null || z('pmCash') != null) o.tipsCash = cents((z('amCash') || 0) + (z('pmCash') || 0));
     if (c.over != null) o.over = c.over;
-    if (z('amHours') != null || z('pmHours') != null) o.hours = (z('amHours') || 0) + (z('pmHours') || 0);   // from the DAILY TIPS sheet
+    if (z('amHours') != null || z('pmHours') != null) { o.hours = (z('amHours') || 0) + (z('pmHours') || 0); o.amH = z('amHours') || 0; o.pmH = z('pmHours') || 0; }   // from the DAILY TIPS sheet
+    if (z('amCard') != null && !r.amEst) o.tipsAm = z('amCard');
     const lunch = cuLunch(r.am); if (lunch != null && o.gross != null) { o.lunch = lunch; o.evening = cents(o.gross - lunch); }
     const pay = {}; ['visa', 'mastercard', 'amex', 'offline', 'giftRedeemed', 'tillCash'].forEach(k => { if (z(k) != null) pay[k] = z(k); });
     if (['visa', 'mastercard', 'offline', 'tillCash'].some(k => pay[k] != null)) o.pay = pay;   // from the reading; nights from Excel don't have its payment lines
@@ -3330,16 +3409,16 @@ function realNights(){
   state.gifts.filter(g => !g.cancelled && g.night).forEach(g => { const o = get(g.night); o.giftCount = (o.giftCount || 0) + 1; o.giftValue = cents((o.giftValue || 0) + (g.amount || 0)); });
   return out;
 }
-// Made-up nights to try the page: 60 weeks up to last night (so "the same week last year" works), Mondays shut, the same every time (seeded).
+// Made-up nights to try the page: 112 weeks up to last night (so last year is there to compare with), Mondays shut, the same every time (seeded).
 const DEMO_DEALS = ['£50 food & drinks', '£100 food & drinks', '2 course lunch for 2', '3 course dinner for 2'];
 function demoNights(){
   let s = 20261213; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
   const gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += rnd(); return u - 3; };
   const base = { 0: 2950, 2: 2350, 3: 2550, 4: 2800, 5: 3550, 6: 3900 }, vals = { [DEMO_DEALS[0]]: 50, [DEMO_DEALS[1]]: 100, [DEMO_DEALS[2]]: 30, [DEMO_DEALS[3]]: 55 };
   const end = addD(tonight(), -1), out = new Map();
-  let d = addD(end, -60 * 7 + 1);
-  for (let i = 181 - 60 * 7 + 1; d <= end; d = addD(d, 1), i++) {   // i is 181 for last night
-    const wd = pd(d).getDay(); if (wd === 1) continue;
+  let d = addD(end, -112 * 7 + 1);
+  for (let i = 181 - 112 * 7 + 1; d <= end; d = addD(d, 1), i++) {   // i is 181 for last night
+    const wd = pd(d).getDay(); if (wd === 1 || d.endsWith('-12-25')) continue;
     const dt = pd(d), mo = dt.getMonth(), doy = (dt - new Date(dt.getFullYear(), 0, 1)) / 864e5;
     const season = 1 + 0.08 * Math.cos((doy - 200) / 365 * Math.PI * 2) + (mo === 11 ? 0.12 : 0) + i * 0.0003;
     let gross = base[wd] * season * (1 + gauss() * 0.07);
@@ -3356,7 +3435,10 @@ function demoNights(){
     for (let k = 0; k < itCount; k++) { const r = rnd(), dl = rnd() < (wd === 0 || wd === 6 ? 0.35 : 0.2) ? DEMO_DEALS[2] : r < 0.5 ? DEMO_DEALS[0] : r < 0.72 ? DEMO_DEALS[3] : DEMO_DEALS[1]; itDeals[dl] = (itDeals[dl] || 0) + 1; itValue += vals[dl]; }
     const giftCount = rnd() < 0.35 ? (rnd() < 0.8 ? 1 : 2) : 0, giftValue = giftCount * [25, 50, 50, 100][Math.floor(rnd() * 4)];
     const lunch = cents(gross * Math.max(0.12, (wd === 0 ? 0.42 : wd === 6 ? 0.36 : wd === 5 ? 0.24 : 0.2) + gauss() * 0.03)), evening = cents(gross - lunch);
-    out.set(d, { night: d, gross, sold: cents(gross * 1.01 + itValue), food, drinks, covers, tips, tipsCard, tipsCash, over, pay, itCount, itValue, itDeals, giftCount, giftValue, lunch, evening, hours: Math.round(gross * 0.0105 + 32 + Math.sin(i * 7) * 4) });
+    // money off: itison's £50/£100 vouchers less the 60% it pays us, and a few other discounts (one night a lot more). Hours: about half before 5pm
+    const wob = Math.sin(i * 12.9898) * 43758.5453, r1 = wob - Math.floor(wob), it = -cents(0.4 * (50 * (itDeals[DEMO_DEALS[0]] || 0) + 100 * (itDeals[DEMO_DEALS[1]] || 0))), disc = cents(8 + r1 * 34 + (i === 163 || i === 60 ? 190 : 0)), fd = cents(food - it + disc);
+    const hours = Math.round(gross * 0.0085 + 20 + Math.sin(i * 7) * 3 + (r1 > .95 ? 9 : r1 < .04 ? -7 : 0)), amH = Math.round(hours * (wd === 0 || wd === 6 ? 0.47 : 0.42)), pmH = hours - amH;
+    out.set(d, { night: d, gross, sold: cents(fd + drinks), fd, it, disc, away: cents(disc - it), food, drinks, covers, tips, tipsCard, tipsCash, tipsAm: cents(tipsCard * lunch / gross * 0.9), over, pay, itCount, itValue, itDeals, giftCount, giftValue, lunch, evening, hours, amH, pmH });
   }
   return out;
 }
@@ -3375,6 +3457,8 @@ const M = {
   daySplit:  { topic: 'takings', name: 'Lunch and evening', kind: 'split', parts: () => [{ name: 'Lunch (to 5pm)', f: n => n.lunch || 0, c: '--c1' }, { name: 'Evening', f: n => n.evening || 0, c: '--c2' }], fmt: m0, tick: T },
   lunch:     { topic: 'takings', name: 'Lunch (to 5pm)', kind: 'sum', f: o => tv(o, 'lunch'), fmt: m0, help: o => { const c = o.filter(n => n.lunch != null).length; return c ? c + (c === 1 ? ' night with a 5pm reading' : ' nights with a 5pm reading') : 'Needs a photo of the 5pm reading'; }, tick: T },
   evening:   { topic: 'takings', name: 'Evening', kind: 'sum', f: o => tv(o, 'evening'), fmt: m0, help: o => { const r = ratio(o, 'evening', 'gross', 100); return r == null ? 'Needs a photo of the 5pm reading' : pct1(r) + ' of takings'; }, tick: T },
+  sold:      { topic: 'takings', name: 'Sold, before discounts', kind: 'sum', f: o => tv(o, 'sold'), fmt: m0, help: () => '', tick: T },   // these two are only in "Look closer"
+  away:      { topic: 'takings', name: 'Discounts', kind: 'sum', bad: true, f: o => tv(o, 'away'), fmt: m0, help: () => '', tick: T },
   covers:    { topic: 'covers', name: 'Covers', kind: 'sum', f: o => tv(o, 'covers'), fmt: comma, help: o => { const c = o.filter(n => n.covers != null); return 'About ' + comma(sum(c, n => n.covers) / Math.max(1, c.length)) + ' a night'; }, tick: comma },
   spend:     { topic: 'covers', name: 'Spend a head', kind: 'ratio', f: o => ratio(o, 'gross', 'covers'), fmt: moneyP, help: () => 'Gross takings ÷ covers', tick: v => '£' + v.toFixed(2) },
   sellSplit: { topic: 'sell', name: 'Food and drinks', kind: 'split', parts: () => [{ name: 'Food', f: n => n.food || 0, c: '--c1' }, { name: 'Drinks', f: n => n.drinks || 0, c: '--c2' }], fmt: m0, tick: T },
@@ -3588,7 +3672,7 @@ const shownK = () => { const w = weeks[wi]; return pickK === -1 ? -1 : pickK != 
 const shownNights = () => { const w = weeks[wi], k = shownK(); return k < 0 ? onDays(w, daysOf(w)) : [w.nights[k]]; };
 const calledNight = n => n.night === tonight() ? 'Tonight' : n.night === addD(tonight(), -1) ? 'Last night' : WKN[(n.weekday + 6) % 7];
 const calledWeek = () => isPartial(weeks[wi]) ? 'Week so far' : 'Whole week';
-const goWeek = i => { wi = i; if (pickK !== -1) pickK = null; renderAll(); };
+const goWeek = i => { wi = i; if (pickK !== -1) pickK = null; dk.why = dk.night = null; renderAll(); };
 const hourSum = o => { const ok = o.filter(n => n.sold != null && n.hours != null); return ok.length ? m0(sum(ok, n => n.sold)) + ' sold ÷ ' + comma(sum(ok, n => n.hours)) + ' staff hours' : ''; };
 
 function renderTiles(){
@@ -3721,8 +3805,9 @@ function renderBoard(){ renderTiles(); renderChart(); renderMix(); }
 function picked(e){
   const t = e.target.closest('[data-pick],[data-night],[data-when]'); if (!t) return;
   const [key, val] = Object.entries(t.dataset)[0];
-  if (key === 'pick') { pickM = val; pref('trPick', val); } else pickK = +val;
+  if (key === 'pick') { pickM = val; pref('trPick', val); } else { pickK = +val; dk.night = null; }
   untip(); renderBoard();
+  if (key === 'pick') render12(); else if ($('trDeep').open && ['night', 'pair'].includes(look)) renderLook();   // those two follow the night picked here
   const again = document.querySelector(`#trMain [data-${key}="${val}"]`); if (again) again.focus({ preventScroll: true });
 }
 
@@ -3966,7 +4051,7 @@ function answer(m){
   return `${esc(m.name)}, ${say}: <b>${m.fmt(v)}</b>, ` + (flat ? `about the same as ${name} (${m.fmt(b.v)}).` : `${m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(pct(v, b.v))) + '%'} ${d > 0 ? 'higher' : 'lower'} than ${name} (${m.fmt(b.v)}).`) + head;
 }
 
-/* ---------- look closer ---------- */
+/* ---------- every chart (All the numbers) ---------- */
 function seg(label, items, cur, onPick){
   const f = document.createElement('div'); f.className = 'f';
   const l = document.createElement('span'); l.className = 'lbl'; l.textContent = label; f.appendChild(l);
@@ -3998,6 +4083,427 @@ function renderTopic(){
   $('trTNumbers').hidden = !out.length;
 }
 
+/* ---------- the last 12 weeks: every week as a bar, every night as a square ---------- */
+// tooltips and clicks for the views built from HTML: data-tip points into the host's list, data-go says where a click leads
+const tipper = () => { const list = [], f = (t, rows, note) => ` data-tip="${list.push([t, rows || [], note]) - 1}"`; f.list = list; return f; };
+function wire(host){
+  host.addEventListener('mousemove', e => { const t = e.target.closest('[data-tip]'), d = t && host.tips && host.tips[+t.dataset.tip]; if (d) tip(e, d[0], d[1], d[2]); else untip(); });
+  host.addEventListener('mouseleave', untip);
+  host.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t && !t.disabled) { untip(); go(t.dataset.go); } });
+  host.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('svg [data-go]')) { e.preventDefault(); go(e.target.dataset.go); } });
+}
+const paint = (host, html, tp) => { host.innerHTML = html; host.tips = tp ? tp.list : []; };
+const goAttr = (to, label) => ` data-go="${to}" tabindex="0" role="button" aria-label="${esc(label)}"`;
+const swatch = (c, t) => `<span><i class="k-sw" style="background:${c.startsWith('--') ? `var(${c})` : c}"></i>${esc(t)}</span>`;
+const LINE_KEY = t => `<span><i class="k-tick" style="width:14px;height:2px"></i>${esc(t)}</span>`;
+const offBy = (v, b, m) => b ? (m.pts ? (v - b) / Math.max(20, b) : v / b - 1) : 0;
+function heat(v, b, m){ const p = offBy(v, b, m) * (m.bad ? -1 : 1); return Math.abs(p) < .04 ? 'var(--c-before)' : `color-mix(in srgb,var(${p > 0 ? '--c-extra' : '--c-short'}) ${Math.round(Math.min(100, 30 + Math.abs(p) * 230))}%,var(--c-before))`; }
+const heatWords = m => ['gross', 'sold', 'covers'].includes(m.id) ? ['Quieter', 'Usual', 'Busier'] : ['Less', 'Usual', 'More'];
+const heatKeys = m => { let [a, b, c] = heatWords(m); if (m.bad) [a, c] = [c, a]; return swatch('--c-short', a) + swatch('--c-before', b) + swatch('--c-extra', c); };
+const pcDiff = (v, b, m) => m.pts ? signed(v - b, x => x.toFixed(1)) + ' pts' : signed(Math.round(pct(v, b) || 0), x => x + '%');
+const diffHTML = (v, b, m) => v == null || b == null ? '<span class="lk-m">–</span>' : isFlat(v, b, m) ? '<span class="lk-m">≈ Same</span>' : `<span class="${m.id === 'hours' ? 'lk-n' : (v > b) !== !!m.bad ? 'lk-g' : 'lk-q'}">${v > b ? '▲' : '▼'} ${m.pts ? Math.abs(v - b).toFixed(1) + ' pts' : Math.abs(Math.round(pct(v, b))) + '%'}</span>`;
+const tick1 = v => '£' + (v >= 1000 ? +(v / 1000).toFixed(1) + 'k' : comma(v));
+const short1 = (v, m) => m.fmt === m0 && Math.abs(v) >= 1000 ? '£' + (v / 1000).toFixed(Math.abs(v) >= 1e5 ? 0 : 1) + 'k' : m.fmt === m0 ? m0(v) : m.fmt(v);
+// a column that meets a line at u: green past it, red up to it, square when it's about the same (as gapBar does, as a string)
+function colHTML(x, w, y, v, u, flat, cls){
+  const y0 = y(0), r = 5, rnd = (t, b) => { const h = Math.max(0, b - t), q = Math.min(r, h); return `M${x} ${b}V${t + q}Q${x} ${t} ${x + q} ${t}H${x + w - q}Q${x + w} ${t} ${x + w} ${t + q}V${b}Z`; }, box = (t, b) => `M${x} ${b}V${t}H${x + w}V${b}Z`, blue = ` class="b-bar${cls ? ' ' + cls : ''}"`;
+  if (u == null) return `<path d="${rnd(y(v), y0)}"${blue}/>`;
+  if (flat) return `<path d="${box(y(u), y0)}"${blue}/>`;
+  if (v > u) return `<path d="${rnd(Math.min(y(v), y(u) - 6), y(u) + .5)}" class="b-extra${cls ? ' ' + cls : ''}"/><path d="${box(y(u), y0)}"${blue}/>`;
+  return `<path d="${box(y(u), Math.min(y0, y(v) + r + 1))}" class="b-short${cls ? ' ' + cls : ''}"/><path d="${rnd(y(v), y0)}"${blue}/>`;
+}
+function render12(){
+  const host = $('tr12'), m = M[pickM], cash = m.kind === 'over', end = Math.min(lastDone, Math.max(wi, 11)), ws = weeks.slice(Math.max(0, end - 11), end + 1), i0 = end - ws.length + 1, tp = tipper(), n = ws.length;
+  $('tr12Name').textContent = n < 12 ? (n === 1 ? 'This week' : 'The last ' + n + ' weeks') : end >= lastDone - 1 ? 'The last 12 weeks' : '12 weeks to ' + ddm(ws[n - 1].end);
+  $('tr12Sub').textContent = (CHART_NAME[pickM] || m.name) + (cash ? '' : AVGS[cmpSel] ? ', against usual' : ', against ' + cmpName(K7, 1));
+  const W = 720, H = 236, Tp = 26, B = 28, ph = H - Tp - B, slot = W / Math.max(n, 6), bw = Math.min(34, slot * .56), cx = i => slot * (i + .5), label = i => i0 + i;
+  const f = w => cash ? (withOver(w.open).length ? cents(sum(withOver(w.open), q => q.over)) : null) : m.f(w.open), rows = ws.map((w, i) => ({ w, i, v: f(w), g: gaps(m, cash ? [] : w.nights), h: !cash && isPartial(w) ? heading(m, label(i)) : null }));
+  const base = cash ? { v: null } : baseOf(m, wi, K7, true), u = base.v;
+  let g = '', keys = '';
+  if (!rows.some(r => r.v != null)) g = '';
+  else if (cash) {
+    const L = 60, mid = Tp + ph / 2, y = v => mid - Math.max(-L, Math.min(L, v)) / L * (ph / 2 - 12);
+    g += `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" class="tr-base"/>`;
+    rows.forEach(r => { if (r.v == null) return; const c = overCls(r.v, withOver(r.w.open).length), up = r.v >= 0, h = Math.max(3, Math.abs(y(r.v) - mid)); g += `<rect x="${cx(r.i) - bw / 2}" y="${up ? mid - h : mid}" width="${bw}" height="${h}" rx="4" class="b-over ${c}"/><text x="${cx(r.i)}" y="${up ? mid - h - 7 : mid + h + 15}" class="cap-t" text-anchor="middle">${Math.abs(r.v) < 1 ? '£0' : signed(r.v, m0)}</text>`; });
+    keys = swatch('--c-extra', 'Within £5 a night') + swatch('--c4', 'Up to £20') + swatch('--c-short', 'More');
+  } else {
+    const top = Math.max(u || 0, ...rows.map(r => Math.max(r.v || 0, (r.h && r.h.est) || 0))) || 1, y = v => Math.round(Tp + ph - v / top * ph);
+    let more = false, less = false, gap = false;
+    rows.forEach(r => { if (r.v == null) return; const x = cx(r.i) - bw / 2, part = isPartial(r.w) && daysOf(r.w).length < 7, some = r.g.some && m.kind === 'sum', plain = part || some, flat = u != null && isFlat(r.v, u, m), est = r.h && r.h.est;
+      if (est) g += `<path d="M${x} ${y(0)}V${y(est) + 5}Q${x} ${y(est)} ${x + 5} ${y(est)}H${x + bw - 5}Q${x + bw} ${y(est)} ${x + bw} ${y(est) + 5}V${y(0)}Z" class="b-ghost"/>`;
+      g += colHTML(x, bw, y, r.v, plain ? null : u, flat, some && !part ? 'lk-part' : ''); if (some && !part) gap = true;
+      if (u != null && !plain && !flat) r.v > u ? more = true : less = true;
+      const t = Math.min(y(est || r.v), u != null && !plain ? y(u) : 999); g += `<text x="${cx(r.i)}" y="${t - 8}" class="${part ? 'ax-t' : 'cap-t'}" text-anchor="middle">${esc((est ? '~' : '') + short1(est || r.v, m))}</text>`; });
+    if (u != null) g += `<rect x="0" y="${y(u) - 1}" width="${slot * n}" height="2" class="b-tick"/>`;
+    g += `<line x1="0" x2="${W}" y1="${y(0) + .5}" y2="${y(0) + .5}" class="tr-base"/>`;
+    keys = (u != null ? LINE_KEY(AVGS[cmpSel] ? 'Usual week' : cmpShort()) : '') + (more ? swatch('--c-extra', 'More') : '') + (less ? swatch('--c-short', 'Short') : '') + (gap ? '<span><i class="k-sw lk-part" style="background:var(--c1)"></i>Not typed every night</span>' : '');
+  }
+  rows.forEach(r => { const every = slot < 48 ? 2 : 1, on = r.w === weeks[wi];
+    g += `<text x="${cx(r.i)}" y="${H - 8}" class="x-t${on ? ' on' : ''}" text-anchor="middle">${(n - 1 - r.i) % every === 0 || on ? dm(r.w.end) : ''}</text>`;
+    const tr = [[CHART_NAME[pickM] || m.name, r.v == null ? 'Nothing in' : cash ? overWords(r.v) : m.fmt(r.v)]]; if (r.h && r.h.est) tr.push(['Heading for about', about(m, r.h.est)]); if (u != null) tr.push([AVGS[cmpSel] ? 'Usual week' : cmpShort(), m.fmt(u)]); if (r.g.some) tr.push(['Typed on', r.g.text]);
+    g += `<rect x="${slot * r.i}" y="0" width="${slot}" height="${H}" class="colhit"${goAttr('top:' + label(r.i), 'Week ending ' + ddm(r.w.end) + ': ' + tr[0][1])}${tp(cap(wkSay(label(r.i))), tr, on ? 'The week at the top' : 'Click to look at this week')}/>`; });
+  // the squares
+  const f1 = q => q.empty ? null : cash ? (q.over ?? null) : m.f([q]), ks = K7.filter(k => ws.some(w => f1(w.nights[k]) != null));
+  let best = null, sq = '';
+  const cells = ks.map(k => ws.map((w, i) => { const q = w.nights[k], v = f1(q), b = v == null || cash ? { v: null } : baseNight(label(i), k, f1); if (v != null && b.v != null && !cash && (!best || offBy(v, b.v, m) > offBy(best.v, best.b, m))) best = { q, v, b: b.v }; return { q, v, b }; }));
+  sq = '<span></span>' + ws.map((w, i) => `<span class="lk-w">${(n - 1 - i) % 4 === 0 ? dm(w.end) : ''}</span>`).join('') + ks.map((k, r) => `<span class="lk-d">${WK[k]}</span>` + cells[r].map(({ q, v, b }) => {
+    if (v == null) return `<i class="${q.night >= tonight() ? 'todo' : 'none'}"${tp(ddm(q.night), [], q.night >= tonight() ? 'Still to come' : q.empty ? 'No cash-up' : 'Not typed')}></i>`;
+    const c = cash ? { good: 'var(--c-extra)', warnc: 'var(--c4)', badc: 'var(--c-short)' }[overCls(v)] : b.v == null ? 'var(--c-before)' : heat(v, b.v, m);
+    return `<i style="background:${c}" data-go="topnight:${q.night}"${tp(ddm(q.night), [[CHART_NAME[pickM] || m.name, cash ? overWords(v) : m.fmt(v)], ...(b.v != null ? [[nightShort(b), m.fmt(b.v)], ['Difference', isFlat(v, b.v, m) ? 'About the same' : pcDiff(v, b.v, m)]] : [])], noteOf(q.night) ? '“' + noteOf(q.night) + '”' : 'Click to look at this night')}>${best && best.q === q && offBy(best.v, best.b, m) > .04 ? '★' : ''}</i>`; }).join('')).join('');
+  if (!g) { paint(host, `<div class="tr-empty">No figures for these weeks.</div>`); return; }
+  paint(host, `<div class="lk-12"><div><h3>Week by week</h3><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(m.name)} week by week">${g}</svg><div class="keyrow lk-keys">${keys}</div></div>
+    <div><h3>Every night</h3><div class="lk-sq" style="grid-template-columns:34px repeat(${n},minmax(0,1fr))">${sq}</div><div class="keyrow lk-keys">${cash ? swatch('--c-extra', 'Within £5') + swatch('--c4', 'Up to £20') + swatch('--c-short', 'More') : heatKeys(m) + (best && offBy(best.v, best.b, m) > .04 ? '<span>★ Best against usual</span>' : '')}</div></div></div>`, tp);
+}
+
+/* ---------- dig deeper: five questions, four closer looks, and every chart ----------
+   LOOKS: [id, name, what draws it]. Each writes into #trLook. dk is what's picked in them; a null night follows the page above.
+   go('night:2026-11-22') is how every click moves about: year → month → week → night. */
+const QS = [['coming', 'What’s coming up'], ['why', 'Why was it up or down?'], ['hours', 'Are our hours right?'], ['grow', 'Are we growing?'], ['give', 'What are we giving away?']];
+const CLOSER = [['year', 'The whole year'], ['day', 'One day of the week'], ['night', 'One night in full'], ['pair', 'Two nights side by side']];
+const LOOKS = [...QS, ...CLOSER, ['all', 'All the numbers']];
+const LOOK_MS = [['gross', 'Takings'], ['sold', 'Sold, before discounts'], ['covers', 'Covers'], ['spend', 'Spend a head'], ['tips', 'Tips'], ['tipsHour', 'Tips per hour'], ['soldHr', 'Sold per staff hour'], ['hours', 'Staff hours'], ['drinkShare', 'Drinks share'], ['away', 'Discounts']];
+let look = 'coming';
+const dk = { m: 'gross', year: null, month: null, wd: null, night: null, a: null, b: null, why: null, hours: 'split', give: 'months', edit: null };
+const byNight = k => all.find(n => n.night === k && !n.empty), weekOf = k => weeks.findIndex(w => k <= w.end && k >= w.nights[0].night), kOf = n => (n.weekday + 6) % 7;
+const cashed = () => open.filter(n => n.gross != null);
+const median = a => quant(a, .5);
+const longD = k => WKN[(pd(k).getDay() + 6) % 7] + ' ' + pd(k).getDate() + ' ' + MON[pd(k).getMonth()];
+const yr = k => +k.slice(0, 4), monOf = k => k.slice(0, 7), monName = ym => new Date(+ym.slice(0, 4), +ym.slice(5) - 1, 1).toLocaleString('en-GB', { month: 'long' });
+// notes on a night ("football", "road shut"): kept with the cash-ups on this laptop, so they're in the locked backup too
+const demoNotes = {};
+const noteOf = k => demo ? demoNotes[k] || '' : ((cu.notes || {})[k] || {}).t || '';
+function saveNote(k, t){ t = t.trim().slice(0, 140); if (demo) demoNotes[k] = t; else { cu.notes = cu.notes || {}; cu.notes[k] = { t, at: Date.now() }; cuStore(); } }
+function noteBox(k, lead){
+  const t = noteOf(k);
+  if (dk.edit === k) return `<form class="lk-note" data-note="${k}"><input class="input" maxlength="140" value="${esc(t)}" placeholder="Football, snow, a big party…" aria-label="Note for ${esc(longD(k))}"><button class="btn sm primary">Save note</button><button class="btn sm" type="button" data-go="note:">Cancel</button></form>`;
+  return `<div class="lk-note"><div>${t ? `<b>${lead ? esc(ddm(k)) + ':' : 'Note:'}</b> “${esc(t)}”` : lead || '<span class="lk-m">No note for this night.</span>'}</div><button class="btn sm" type="button" data-go="note:${k}">${t ? 'Edit' : 'Add a note'}</button></div>`;
+}
+const crumbs = a => `<nav class="lk-cr" aria-label="Where you are">${a.map(([t, to], i) => i === a.length - 1 ? `<b>${esc(t)}</b>` : `<button type="button" data-go="${to}">${esc(t)}</button><i>›</i>`).join('')}</nav>`;
+const headHTML = (a, b) => `<h3 class="lk-an">${a}</h3><p class="lk-sb">${b}</p>`;
+const segHTML = (key, items, cur, label) => `<div class="tr-seg lk-seg" role="group" aria-label="${esc(label)}">${items.map(([v, t]) => `<button type="button" data-go="set:${key}:${v}" aria-pressed="${v === cur}">${esc(t)}</button>`).join('')}</div>`;
+const pickHTML = () => `<label class="lk-pick"><span class="lbl">Show</span><select class="select" data-set="m">${LOOK_MS.map(([id, t]) => `<option value="${id}"${id === dk.m ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+const topList = (title, rows, none) => `<div><h4>${title}</h4>${rows.length ? rows.map((r, i) => `<button type="button" class="lk-top" data-go="night:${r.k}"><i>${i + 1}</i><span>${esc(ddm(r.k))}${r.s ? `<small>${esc(r.s)}</small>` : ''}</span><b>${esc(r.v)}</b></button>`).join('') : `<p class="help">${none || 'Nothing yet.'}</p>`}</div>`;
+const kv = (title, rows) => `<div><h4>${title}</h4><div class="lk-kv">${rows.map(([a, b]) => `<span>${esc(a)}</span><b>${b == null ? '–' : esc(b)}</b>`).join('')}</div></div>`;
+const none = t => `<div class="tr-empty">${t}</div>`;
+// bars either side of a middle line
+const sides = (rows, max, to) => rows.map(r => { const w = Math.min(50, 50 * Math.abs(r.v) / max), none = Math.abs(r.v) < .5;
+  return `<${to ? 'button type="button"' : 'div'} class="lk-side${r.on ? ' on' : ''}"${to && r.go ? ` data-go="${r.go}"` : ''}><span>${esc(r.t)}</span><span class="lk-dv"><i class="${r.v < 0 ? 'l' : 'r'}" style="width:${w.toFixed(1)}%"></i></span><b>${none ? '£0' : signed(r.v, m0)}</b></${to ? 'button' : 'div'}>`; }).join('');
+// what a night's or week's takings are made of: food and drinks sold, less what itison and discounts knocked off
+const PARTS = [['fd', 'Food'], ['drinks', 'Drinks'], ['it', 'itison'], ['disc', 'Discounts']];
+const partOf = (n, id) => id === 'disc' ? -(n.disc || 0) : n[id] || 0;
+
+/* special dates: worked out from the calendar, so next year's are known too */
+function easter(y){ const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31); return y + '-' + pad(mo) + '-' + pad((h + l - 7 * m + 114) % 31 + 1); }
+const spCache = {};
+function specials(y){
+  if (spCache[y]) return spCache[y];
+  const o = {}, put = (k, id, name) => { if (!o[k]) o[k] = { id, name }; }, E = easter(y), v = y + '-02-14', nth = (mo, wd, n) => { let d = new Date(y, mo, 1), c = 0; for (;;) { if (d.getDay() === wd && ++c === n) return key(d); d.setDate(d.getDate() + 1); } };
+  put(y + '-01-01', 'nyd', 'New Year’s Day'); put(y + '-01-02', 'jan2', '2 January');
+  put(v, 'val', 'Valentine’s Day'); const sat = [-3, -2, -1, 0, 1, 2, 3].map(j => addD(v, j)).find(k => pd(k).getDay() === 6); [-1, 0, 1].forEach(j => put(addD(sat, j), 'valwe', 'Valentine’s weekend'));
+  put(addD(E, -21), 'mum', 'Mother’s Day'); put(addD(E, -3), 'maundy', 'Night before Good Friday'); put(addD(E, -2), 'goodfri', 'Good Friday'); put(addD(E, -1), 'eastsat', 'Easter Saturday'); put(E, 'eastsun', 'Easter Sunday'); put(addD(E, 1), 'eastmon', 'Easter Monday');
+  put(addD(nth(4, 1, 1), -1), 'may1', 'Bank holiday Sunday'); let lm = y + '-05-31'; while (pd(lm).getDay() !== 1) lm = addD(lm, -1); put(addD(lm, -1), 'may2', 'Bank holiday Sunday');
+  put(nth(5, 0, 3), 'dad', 'Father’s Day');
+  put(y + '-12-24', 'xeve', 'Christmas Eve'); put(y + '-12-25', 'xmas', 'Christmas Day'); put(y + '-12-26', 'boxing', 'Boxing Day'); [27, 28, 29, 30].forEach(d => put(y + '-12-' + d, 'twixt', 'After Christmas')); put(y + '-12-31', 'nye', 'New Year’s Eve');
+  return spCache[y] = o;
+}
+const specialOf = k => specials(yr(k))[k] || null;
+// what a night usually takes: the middle of the last 8 of that day, special dates left out
+const plain = wd => cashed().filter(x => x.weekday === wd && !specialOf(x.night));
+const plainBefore = (k, n, before = k) => plain(pd(k).getDay()).filter(x => x.night < before).slice(-n);
+// what that day usually did at the time; for a night right at the start of the numbers, what that day usually does at all
+const usualAt = (k, f) => { const get = a => a.map(f).filter(v => v != null); let a = get(plainBefore(k, 8)); if (a.length < 4) a = get(plain(pd(k).getDay())); return a.length >= 4 ? median(a) : null; };
+function lastTime(k){   // the same special date before, that day of the week if there's a choice
+  const s = specialOf(k); if (!s) return null;
+  const p = cashed().filter(n => n.night < k && (specialOf(n.night) || {}).id === s.id); if (!p.length) return null;
+  const y = yr(p[p.length - 1].night), same = p.filter(n => yr(n.night) >= y - 1);
+  const n = same.filter(x => x.weekday === pd(k).getDay()).pop() || same.pop(), u = usualAt(n.night, x => x.gross);
+  return { n, u, f: u ? n.gross / u : null };
+}
+const lineFit = (xs, ys) => { const mx = avg(xs), my = avg(ys), d = sum(xs, x => (x - mx) ** 2); const s = d ? sum(xs.map((x, i) => [x, ys[i]]), ([x, y]) => (x - mx) * (y - my)) / d : 0; return { s, i: my - s * mx }; };
+function expect(k){
+  const wd = pd(k).getDay(), sp = specialOf(k), hist = plainBefore(k, 60, k < tonight() ? k : tonight()), lt = lastTime(k), first = !!sp && !lt, u = hist.length >= 4 ? median(hist.slice(-8).map(n => n.gross)) : null;
+  const wks = weeks.filter(w => w.end < tonight() && w.open.some(n => n.gross != null)).slice(-8), often = wks.filter(w => w.nights[(wd + 6) % 7].gross != null).length;
+  const off = often < Math.max(1, wks.length / 2);   // a day we don't usually open (Mondays), and nothing says this one is different
+  if (off && (!lt || (sp.id === 'twixt' && lt.n.weekday !== wd))) return { k, sp, shut: true };
+  const c0 = cashed()[0], ly1 = sp && Object.keys(specials(yr(k) - 1)).filter(d => specials(yr(k) - 1)[d].id === sp.id);
+  if (first && c0 && ly1.length && ly1.every(d => d > c0.night)) return { k, sp, shut: true, last: true };   // last year's is in the numbers' time, with no cash-up
+  if (first && sp.id === 'xmas') return { k, sp, none: true };   // open or shut, a usual Friday says nothing about it
+  // as much up on usual as last time, but never past what it took last time when that was another day of the week (a Tuesday 150% up doesn't make a Sunday 150% up)
+  const like = lt && lt.f && u ? u * lt.f : null, capped = like != null && lt.n.weekday !== wd && like > Math.max(u, lt.n.gross);
+  const v = lt ? (like == null || capped ? (u ? Math.max(u, lt.n.gross) : lt.n.gross) : like) : u; if (v == null) return { k, sp, shut: !hist.length, thin: true };
+  const rs = hist.map((n, i) => i >= 4 ? n.gross / median(hist.slice(Math.max(0, i - 8), i).map(q => q.gross)) : null).filter(r => r != null).slice(-40);
+  const hs = hist.filter(n => n.hours).slice(-40); let hours = null;
+  if (hs.length >= 8) { const l = lineFit(hs.map(n => n.gross), hs.map(n => n.hours)), a = hs.map(n => n.hours); hours = Math.max(Math.min(...a), Math.min(Math.max(...a), l.i + l.s * v)); }
+  if (lt && lt.n.hours && hours == null) hours = lt.n.hours;
+  const ly = byNight(addD(k, -364));
+  return { k, sp, lt, first, capped, v, u, lo: rs.length >= 8 ? v * quant(rs, .1) : null, hi: rs.length >= 8 ? v * quant(rs, .9) : null, hours, ly: ly && ly.gross != null ? ly : null, err: rs.length >= 8 ? median(rs.map(r => Math.abs(1 - 1 / r))) : null };
+}
+const r50 = v => Math.round(v / 50) * 50;
+function viewComing(){
+  const start = byNight(tonight()) && byNight(tonight()).gross != null ? addD(tonight(), 1) : tonight(), ns = K7.map(j => expect(addD(start, j))), on = ns.filter(n => n.v != null), tp = tipper();
+  if (!on.length) return paint($('trLook'), none('It needs at least 4 weeks of cash-ups to say what’s coming.'));
+  const tot = sum(on, n => r50(n.v)), usual = sum(on.filter(n => n.u != null), n => n.u), like = sum(on.filter(n => n.u != null), n => n.v), names = [...new Set(on.filter(n => n.sp).map(n => n.sp.name))], firsts = on.filter(n => n.first), max = Math.max(...on.map(n => n.hi || n.v)) * 1.05, errs = on.map(n => n.err).filter(e => e != null);
+  const say = Math.abs(like / usual - 1) < .04 ? 'much like a usual week' : like > usual ? 'busier than usual' : 'quieter than usual';
+  const row = n => { const d = `<b>${esc(DY[pd(n.k).getDay()] + ' ' + pd(n.k).getDate())}</b>`, tg = (a, b) => `<span class="lk-tg">${a ? `<em>${esc(a)}</em>` : ''}${b ? `<small>${esc(b)}</small>` : ''}</span>`;
+    if (n.v == null) return `<div class="lk-row off">${d}<span class="lk-m">${n.thin ? 'Not enough nights yet' : n.last ? 'Shut last time' : n.none ? 'No figures from before' : 'Usually shut'}</span><span></span><span></span>${tg(n.sp && n.sp.name)}</div>`;
+    const why = n.lt ? (n.lt.f && !n.capped ? (isFlat(n.lt.n.gross, n.lt.u, M.gross) ? 'About usual' : Math.abs(Math.round((n.lt.f - 1) * 100)) + '% ' + (n.lt.f > 1 ? 'up' : 'down')) + ' last time' : m0(n.lt.n.gross) + ' last time') : n.first ? 'First one here, so a guess' : n.ly ? m0(n.ly.gross) + ' last year' : '';
+    return `<div class="lk-row"${tp(longD(n.k), [['Expect about', m0(r50(n.v))], ...(n.lo ? [['8 in 10 land between', m0(r50(n.lo)) + ' – ' + m0(r50(n.hi))]] : []), ...(n.u != null ? [['Usual now', m0(n.u)]] : []), ...(n.lt ? [[ddm(n.lt.n.night) + ' ' + yr(n.lt.n.night), m0(n.lt.n.gross)]] : []), ...(n.lt && n.lt.n.hours ? [['Staff hours that night', comma(n.lt.n.hours)]] : [])], n.lt && noteOf(n.lt.n.night) ? '“' + noteOf(n.lt.n.night) + '”' : '')}>${d}<span class="lk-rng">${n.lo ? `<i style="left:${100 * n.lo / max}%;width:${100 * (n.hi - n.lo) / max}%"></i>` : ''}<u style="left:${100 * n.v / max}%"></u></span><b class="r">${m0(r50(n.v))}</b><span class="r">${n.hours ? comma(n.hours) : '–'}</span>${tg(n.sp && n.sp.name, why)}</div>`; };
+  const dates = []; for (let j = 7; j < 200 && dates.length < 3; j++) { const k = addD(start, j), s = specialOf(k), lt = s && lastTime(k); if (lt && !['valwe', 'maundy', 'eastsat', 'jan2'].includes(s.id) && !(s.id === 'twixt' && dates.some(d => d.s.id === 'twixt'))) dates.push({ k, s, lt }); }
+  paint($('trLook'), headHTML(`About ${m0(Math.round(tot / 100) * 100)} over the next 7 nights, ${say}`, (firsts.length ? `Nothing here from before for ${esc([...new Set(firsts.map(n => n.sp.name))].join(' or '))}, so ${firsts.length > 1 ? 'those are guesses' : 'that’s a guess'}. ` : names.length ? esc(names.slice(0, 2).join(' and ')) + ' in there. ' : '') + `The bar is how far that night normally swings.${errs.length ? ` This guess is typically about ${Math.round(100 * median(errs))}% out.` : ''}`)
+    + `<div class="lk-row hd"><span>Night</span><span></span><span class="r">Expect</span><span class="r" title="What nights that busy have had">Staff hours</span><span></span></div>${ns.map(row).join('')}`
+    + (on.some(n => n.hours) ? '<p class="lk-nt">Staff hours are what nights that busy have had before.</p>' : '')
+    + (dates.length ? `<h4 class="lk-h">Dates to plan for</h4><div class="lk-cards">${dates.map(d => { const n = d.lt.n, uh = usualAt(n.night, x => x.hours ?? null), hp = n.hours && uh ? pct(n.hours, uh) : null;
+      return `<button type="button" data-go="night:${n.night}"><small>${esc(ddm(d.k))}</small><b>${esc(d.s.name)}</b><span>${m0(n.gross)} last time</span><small>${d.lt.f ? (Math.abs(d.lt.f - 1) < .04 ? 'About a usual ' + WKN[kOf(n)] : Math.abs(Math.round((d.lt.f - 1) * 100)) + '% ' + (d.lt.f > 1 ? 'up' : 'down') + ' on a usual ' + WKN[kOf(n)]) : 'On ' + longD(n.night)}${hp != null ? ', with ' + (Math.abs(hp) < 2 ? 'the same hours' : Math.abs(Math.round(hp)) + '% ' + (hp > 0 ? 'more' : 'fewer') + ' hours') : ''}</small></button>`; }).join('')}</div>` : ''), tp);
+}
+function viewWhy(){
+  const host = $('trLook'), wk = weeks[wi], b = baseOf(M.gross, wi), done = daysOf(wk).filter(k => wk.nights[k].gross != null);
+  if (!done.length) return paint(host, none(noFigs(M.gross)));
+  if (b.v == null) return paint(host, none(esc(cmpNone(wi)) + '.'));
+  const ks = K7.filter(k => b.ks.includes(k) && (wk.nights[k].gross != null || b.ws.some(w => w.nights[k].gross != null))), at = (k, f) => avg(b.ws.map(w => w.nights[k].empty ? 0 : f(w.nights[k]) || 0)), mine = (k, f) => wk.nights[k].empty ? 0 : f(wk.nights[k]) || 0;
+  const night = dk.why != null && ks.includes(dk.why) && wk.nights[dk.why].gross != null ? dk.why : null, kk = night == null ? ks : [night];
+  const days = ks.map(k => ({ k, t: ddm(wk.nights[k].night).replace(/ [A-Z][a-z]+$/, ''), v: mine(k, n => n.gross) - at(k, n => n.gross), go: 'why:' + k, on: k === night }));
+  const parts = PARTS.map(([id, t]) => ({ t, v: sum(kk, k => mine(k, n => partOf(n, id)) - at(k, n => partOf(n, id))) }));
+  const d = sum(kk, k => mine(k, n => n.gross) - at(k, n => n.gross)), base = sum(kk, k => at(k, n => n.gross)), name = night == null ? cmpName(b.ks, b.n) : nightName(baseNight(wi, night, n => n.empty ? null : n.gross ?? null)), big = [...days].sort((x, y) => Math.abs(y.v) - Math.abs(x.v))[0], bigP = [...parts].sort((x, y) => (d < 0 ? x.v - y.v : y.v - x.v))[0];
+  const flat = Math.abs(d) < base * .02, same = big && Math.sign(big.v) === Math.sign(d), amt = m0(Math.abs(d)) + (d > 0 ? ' up' : ' down');
+  const lead = flat ? (night == null && big && Math.abs(big.v) > base * .03 ? `About usual, but ${WKN[big.k]} was ${m0(Math.abs(big.v))} ${big.v > 0 ? 'up' : 'down'}` : 'About usual') : night != null ? `${longD(wk.nights[night].night)} was ${amt}${bigP && Math.abs(bigP.v) > Math.abs(d) * .4 ? ', mostly ' + (bigP.t === 'itison' ? 'itison' : bigP.t.toLowerCase()) : ''}` : amt + (same && Math.abs(big.v) >= Math.abs(d) * .5 ? `, and ${WKN[big.k]} was most of it` : ', spread over the week');
+  const max = Math.max(...days.map(x => Math.abs(x.v)), ...parts.map(x => Math.abs(x.v)), 1);
+  // people or spend: only on nights with covers, in this week and in what it's compared with
+  const ck = kk.filter(k => wk.nights[k].covers && b.ws.some(w => w.nights[k].covers && w.nights[k].gross != null)), cw = k => b.ws.map(w => w.nights[k]).filter(n => n.covers && n.gross != null);
+  let ppl = '';
+  if (ck.length) { const c1 = sum(ck, k => wk.nights[k].covers), g1 = sum(ck, k => wk.nights[k].gross), c0 = sum(ck, k => avg(cw(k).map(n => n.covers))), g0 = sum(ck, k => avg(cw(k).map(n => n.gross))), s0 = g0 / c0, pe = (c1 - c0) * s0, sp = g1 - g0 - pe, mx = Math.max(Math.abs(pe), Math.abs(sp), max);
+    ppl = `<div><h4>People or spend?</h4>${sides([{ t: 'Covers', v: pe }, { t: 'Spend', v: sp }], mx)}<p class="lk-nt">${comma(c1)} covers against ${comma(c0)}, and ${moneyP(g1 / c1)} a head against ${moneyP(s0)}.${ck.length < kk.length ? ` Covers were typed on ${ck.length} of ${kk.length} nights.` : ''} Missed walk-ins make covers read low.</p></div>`; }
+  const odd = days.filter(x => wk.nights[x.k].gross != null && at(x.k, n => n.gross)).map(x => ({ ...x, p: pct(wk.nights[x.k].gross, at(x.k, n => n.gross)) })).sort((x, y) => Math.abs(y.p) - Math.abs(x.p))[0], nk = night != null ? night : odd && Math.abs(odd.p) >= 12 ? odd.k : null;
+  paint(host, crumbs(night == null ? [[cap(wkSay(wi)), '']] : [[cap(wkSay(wi)), 'why:'], [WKN[night], '']])
+    + headHTML(esc(lead), `${m0(sum(kk, k => mine(k, n => n.gross)))} against ${esc(name)} (${m0(base)}).${night == null ? ' Click a night to see what changed that night.' : ''}`)
+    + `<div class="lk-two"><div><h4>Which nights</h4>${sides(days, max, true)}</div><div><h4>What changed${night == null ? '' : ' on ' + WKN[night]}</h4>${sides(parts, max)}<p class="lk-nt">These add up to the same ${m0(Math.abs(d))}. itison is what it knocks off, less what it pays us.</p></div></div>`
+    + (ppl ? `<div class="lk-two lk-gap">${ppl}<div>${night == null ? '' : `<h4>See more</h4><button type="button" class="btn sm" data-go="night:${wk.nights[night].night}">${esc(ddm(wk.nights[night].night))} in full</button>`}</div></div>` : '')
+    + (nk != null ? noteBox(wk.nights[nk].night, `<b>${esc(ddm(wk.nights[nk].night))} was ${Math.abs(Math.round(pct(wk.nights[nk].gross, at(nk, n => n.gross))))}% ${wk.nights[nk].gross > at(nk, n => n.gross) ? 'up' : 'down'}.</b> Know why?`) + '<p class="lk-nt">A note stays with that night, so next year you’ll know.</p>' : ''));
+}
+
+// columns: [{ t: label, v, u: a line to meet, cap, go, tp }]
+function columns(rows, m, o){
+  o = o || {}; const W = o.W || 560, H = o.H || 216, Tp = 26, B = 28, ph = H - Tp - B, slot = W / Math.max(rows.length, o.min || 1), bw = Math.min(o.bw || 40, slot * .6), top = Math.max(...rows.map(r => Math.max(r.v || 0, r.u || 0)), o.line || 0) || 1, y = v => Math.round(Tp + ph - v / top * ph);
+  let g = '';
+  rows.forEach((r, i) => { const cx = slot * (i + .5), x = cx - bw / 2;
+    if (r.v != null) { g += colHTML(x, bw, y, r.v, r.u, r.u != null && isFlat(r.v, r.u, m), r.dim ? 'lk-part' : '');
+      if (r.u != null) g += `<rect x="${x - 5}" y="${y(r.u) - 1}" width="${bw + 10}" height="2" class="b-tick"/>`;
+      g += `<text x="${cx}" y="${Math.min(y(r.v), r.u != null ? y(r.u) : o.line != null && y(r.v) - y(o.line) < 22 ? y(o.line) : 999) - 8}" class="cap-t" text-anchor="middle">${esc(o.whole && m.fmt === m0 && r.v >= 1e4 ? '£' + Math.round(r.v / 1000) + 'k' : short1(r.v, m))}</text>`; }
+    g += `<text x="${cx}" y="${H - 8}" class="x-t${r.on ? ' on' : ''}" text-anchor="middle">${esc(r.t)}</text>`; });
+  if (o.line != null) g += `<rect x="0" y="${y(o.line) - 1}" width="${slot * rows.length}" height="2" class="b-tick"/>`;
+  g += `<line x1="0" x2="${W}" y1="${y(0) + .5}" y2="${y(0) + .5}" class="tr-base"/>`;
+  rows.forEach((r, i) => { if (r.v != null && (r.go || r.tp)) g += `<rect x="${slot * i}" y="0" width="${slot}" height="${H}" class="colhit${r.go ? '' : ' lk-nogo'}"${r.go ? goAttr(r.go, r.t + ': ' + m.fmt(r.v)) : ''}${r.tp || ''}/>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(o.label || m.name)}">${g}</svg>`;
+}
+const months = ns => { const o = {}; for (const n of ns) (o[monOf(n.night)] = o[monOf(n.night)] || []).push(n); return Object.entries(o).sort(([a], [b]) => a < b ? -1 : 1); };
+const MS = ym => MON[+ym.slice(5) - 1];
+
+/* are our hours right? */
+function viewHours(){
+  const host = $('trLook'), all = cashed().filter(n => n.amH && n.pmH && n.sold != null), tp = tipper(), nav = segHTML('hours', [['split', 'Before and after 5pm'], ['months', 'Month by month'], ['nights', 'Every night']], dk.hours, 'How to look at the hours');
+  if (all.length < 12) return paint(host, none('It needs a few weeks of staff hours. They come from the DAILY TIPS sheet:<br>Settings → Cash-up → Old weeks from Excel.'));
+  if (dk.hours === 'months') {
+    const ms = months(all).filter(q => q[1].length >= 6).slice(-12), m = M.soldHr, ov = m.f(ms.flatMap(q => q[1])), full = ms.filter(q => q[1].length >= 12), hi = [...(full.length ? full : ms)].sort((a, b) => m.f(b[1]) - m.f(a[1])), wkH = ns => sum(ns, n => n.hours) / new Set(ns.map(n => weekOf(n.night))).size;
+    const last = full[full.length - 1] || ms[ms.length - 1], lv = m.f(last[1]);
+    // hours in a week: whole weeks only, each counted in the month its Sunday is in
+    const wks = weeks.filter(w => w.end < tonight() && w.open.filter(n => n.hours).length >= 5), wm = {}; wks.forEach(w => (wm[monOf(w.end)] = wm[monOf(w.end)] || []).push(sum(w.open, n => n.hours || 0)));
+    const wr = Object.entries(wm).filter(q => ms.some(z => z[0] === q[0])).sort(([a], [b]) => a < b ? -1 : 1);
+    return paint(host, nav + headHTML(`${monName(last[0])}: ${m0(lv)} sold for every staff hour${isFlat(lv, ov, m) ? ', about average' : lv > ov ? ', better than average' : ', below average'}`, `Best in ${monName(hi[0][0])} (${m0(m.f(hi[0][1]))}), lowest in ${monName(hi[hi.length - 1][0])} (${m0(m.f(hi[hi.length - 1][1]))}).`)
+      + `<h4>Sold per staff hour</h4>${columns(ms.map(([k, ns]) => ({ t: MS(k), v: m.f(ns), dim: ns.length < 12, go: 'month:' + k, tp: tp(monName(k) + ' ' + k.slice(0, 4), [['Sold per staff hour', m0(m.f(ns))], ['Nights', String(ns.length)]]) })), m, { line: ov, W: 924, H: 190, bw: 40, label: 'Sold per staff hour each month' })}<div class="keyrow lk-keys">${LINE_KEY('Average')}</div>`
+      + `<h4 class="lk-h">Staff hours in a week</h4>${wr.length ? columns(wr.map(([k, a]) => ({ t: MS(k), v: avg(a), tp: tp(monName(k) + ' ' + k.slice(0, 4), [['A week', comma(avg(a)) + ' hours'], ['Weeks', String(a.length)]]) })), M.hours, { W: 924, H: 190, bw: 40, label: 'Staff hours in a week, each month' }) : none('No whole weeks yet.')}`, tp);
+  }
+  if (dk.hours === 'nights') {
+    const ns = all.slice(-310), fit = {}; for (const wd of new Set(ns.map(n => n.weekday))) { const a = ns.filter(n => n.weekday === wd); if (a.length >= 8) fit[wd] = lineFit(a.map(n => n.sold), a.map(n => n.hours)); }
+    const ex = ns.filter(n => fit[n.weekday]).map(n => { const f = fit[n.weekday], e = f.i + f.s * n.sold; return { n, d: n.hours - e, e }; }), off = ex.filter(x => Math.abs(x.d) > x.e * .1), over = off.filter(x => x.d > 0).sort((a, b) => b.d - a.d).slice(0, 5), short = off.filter(x => x.d < 0).sort((a, b) => a.d - b.d).slice(0, 5), eo = Object.fromEntries(ex.map(x => [x.n.night, x]));
+    const W = 924, H = 290, L = 52, hx0 = Math.floor(Math.min(...ns.map(n => n.hours)) / 10) * 10, hx1 = Math.ceil(Math.max(...ns.map(n => n.hours)) / 10) * 10, vy1 = Math.max(...ns.map(n => n.sold)) * 1.05, vy0 = Math.min(...ns.map(n => n.sold)) * .9, x = h => L + (h - hx0) / (hx1 - hx0 || 1) * (W - L - 14), y = v => 252 - (v - vy0) / (vy1 - vy0) * 240, grp = n => n.weekday === 5 ? '--c2' : n.weekday === 6 ? '--c3' : n.weekday === 0 ? '--c4' : '--c1';
+    let g = ''; const st = niceStep(vy1 - vy0, 5); for (let v = Math.ceil(vy0 / st) * st; v <= vy1; v += st) g += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="ax-g"/><text x="${L - 8}" y="${y(v) + 4}" class="ax-t" text-anchor="end">${tick1(v)}</text>`;
+    const hs = niceStep(hx1 - hx0, 6); for (let h = Math.ceil(hx0 / hs) * hs; h <= hx1; h += hs) g += `<text x="${x(h)}" y="272" class="ax-t" text-anchor="middle">${h} hours</text>`;
+    const mark = new Set([...over.slice(0, 1), ...short.slice(0, 1)].map(q => q.n.night));
+    ns.forEach(n => { const q = eo[n.night]; g += `<circle cx="${x(n.hours).toFixed(1)}" cy="${y(n.sold).toFixed(1)}" r="5" class="lk-dot" style="fill:var(${grp(n)})" data-go="night:${n.night}"${tp(ddm(n.night), [['Sold', m0(n.sold)], ['Staff hours', comma(n.hours)], ...(q ? [['Nights like it have', comma(q.e)]] : [])], noteOf(n.night) ? '“' + noteOf(n.night) + '”' : 'Click to see the night')}/>`; });
+    ns.filter(n => mark.has(n.night)).forEach(n => { const r = x(n.hours) > W * .66; g += `<circle cx="${x(n.hours)}" cy="${y(n.sold)}" r="8" class="lk-ring"/><text x="${x(n.hours) + (r ? -13 : 13)}" y="${y(n.sold) + 4}" class="cap-t lk-halo" text-anchor="${r ? 'end' : 'start'}">${esc(ddm(n.night))}</text>`; });
+    const li = (a, w) => a.map(q => ({ k: q.n.night, v: comma(Math.abs(q.d)) + ' ' + w, s: noteOf(q.n.night) || (specialOf(q.n.night) || {}).name }));
+    return paint(host, nav + headHTML(off.length ? `Most nights are staffed about right. ${off.length} of ${ex.length} weren’t` : 'Every night was staffed about right', 'Every night is a dot. Higher up: we sold more. Further right: more staff hours. About right is within 10% of the hours nights like it had.')
+      + `<svg viewBox="0 0 ${W} ${H - 8}" role="group" aria-label="Every night: staff hours and what we sold">${g}</svg><div class="keyrow lk-keys">${[['--c1', 'Mon to Thu'], ['--c2', 'Fri'], ['--c3', 'Sat'], ['--c4', 'Sun']].map(([c, t]) => `<span><i class="k-dot" style="background:var(${c})"></i>${t}</span>`).join('')}</div>`
+      + `<div class="lk-two lk-gap">${topList('More hours than nights like it', li(over, 'over'), 'None.')}${topList('Flat out', li(short, 'short'), 'None.')}</div><p class="lk-nt">Hours over or short are against other nights of the same day that sold about as much.</p>`, tp);
+  }
+  // before and after 5pm. Sales by 5pm come only from a photo of the 5pm reading: until there are enough, card tips stand in for them
+  const upTo = all[all.length - 1].night, ns = all.filter(n => n.night > addD(upTo, -56)), sales = ns.filter(n => n.lunch != null).length >= 10, a = ns.filter(n => sales ? n.lunch != null : n.tipsAm != null && n.tipsCard), am = n => sales ? n.lunch : n.tipsAm, pm = n => sales ? n.evening : n.tipsCard - n.tipsAm, what = sales ? 'sales' : 'card tips', f = sales ? m0 : moneyP;
+  if (a.length < 6) return paint(host, nav + none('It needs the 5pm reading on more nights.'));
+  const ks = K7.filter(k => a.filter(n => kOf(n) === k).length >= 2), rows = ks.map(k => { const d = a.filter(n => kOf(n) === k); return { k, am: sum(d, am) / sum(d, n => n.amH), pm: sum(d, pm) / sum(d, n => n.pmH), h: share(sum(d, n => n.amH), sum(d, n => n.hours)), s: share(sum(d, am), sum(d, n => am(n) + pm(n))), n: d.length }; });
+  const hs = share(sum(a, n => n.amH), sum(a, n => n.hours)), ss = share(sum(a, am), sum(a, n => am(n) + pm(n))), W = 560, H = 224, slot = W / Math.max(rows.length, 1), top = Math.max(...rows.flatMap(r => [r.am, r.pm])) || 1, y = v => Math.round(188 - v / top * 158);
+  let g = ''; rows.forEach((r, i) => { const cx = slot * (i + .5); [[r.am, '--c1', -35], [r.pm, '--c2', 1]].forEach(([v, c, o]) => g += `<path d="${vbar(cx + o, 34, 188, y(v), 5)}" style="fill:var(${c})"/><text x="${cx + o + 17}" y="${y(v) - 7}" class="cap-t" text-anchor="middle">${f(v)}</text>`);
+    g += `<text x="${cx}" y="210" class="x-t" text-anchor="middle">${WK[r.k]}</text><rect x="${slot * i}" y="0" width="${slot}" height="${H}" class="colhit lk-nogo"${tp(WKN[r.k] + 's', [['Before 5pm', f(r.am) + ' an hour', '--c1'], ['After 5pm', f(r.pm) + ' an hour', '--c2'], ['Hours before 5pm', Math.round(r.h) + '%'], [cap(what) + ' before 5pm', Math.round(r.s) + '%']], r.n + ' nights')}/>`; });
+  const sh = (t, v) => `<div class="lk-sh"><span>${t}</span><div class="tr-stack"><i style="flex:${v};background:var(--c1)"></i><i style="flex:${100 - v};background:var(--c2)"></i></div><small><b>${Math.round(v)}%</b> before 5pm</small></div>`;
+  const worst = [...rows].sort((x, z) => (z.h - z.s) - (x.h - x.s))[0];
+  paint(host, nav + headHTML(`${Math.round(hs)}% of our hours are before 5pm, and ${Math.round(ss)}% of our ${what}`, `${cap(what)} for every staff hour, before and after 5pm. The last 8 weeks${upTo < addD(tonight(), -14) ? ' with staff hours' : ''}.`)
+    + `<div class="lk-two lk-wide"><div><div class="keyrow lk-keys lk-top0">${swatch('--c1', 'Before 5pm')}${swatch('--c2', 'After 5pm')}</div><svg viewBox="0 0 ${W} ${H - 8}" role="group" aria-label="Each day, before and after 5pm">${g}</svg></div><div><h4>All week</h4>${sh('Staff hours', hs)}${sh(cap(what), ss)}<p class="lk-nt">Some hours before 5pm are prep, so it’s never even.${worst && worst.h - worst.s > 5 ? ` The biggest gap is ${WKN[worst.k]}: ${Math.round(worst.h)}% of the hours, ${Math.round(worst.s)}% of the ${what}.` : ''}</p></div></div>`
+    + (sales ? '' : '<p class="lk-nt">Card tips stand in for sales here. Photos of the 5pm reading will switch this to real sales.</p>'), tp);
+}
+
+/* are we growing? the same nights a year before (364 days, so a Friday against a Friday) */
+function viewGrow(){
+  const host = $('trLook'), c = cashed(), tp = tipper(); if (!c.length) return paint(host, none('Nothing cashed up yet.'));
+  const by = new Map(c.map(n => [n.night, n])), pairs = c.map(n => ({ n, p: by.get(addD(n.night, -364)) })).filter(q => q.p && q.n.night > addD(tonight(), -365)), kn = id => WKN[id];
+  const change = (now, then) => K7.map(k => { const a = now.filter(n => kOf(n) === k).map(n => n.gross), b = then.filter(n => kOf(n) === k).map(n => n.gross); return a.length >= 3 && b.length >= 3 ? { k, a: median(a), b: median(b) } : null; }).filter(Boolean);
+  if (pairs.length < 20) {
+    const from = c[19] ? addD(c[19].night, 364) : null, last = c[c.length - 1].night, now = c.filter(n => n.night > addD(last, -56) && !specialOf(n.night)), then = c.filter(n => n.night > addD(last, -238) && n.night <= addD(last, -182) && !specialOf(n.night)), ch = change(now, then);
+    const d = sum(ch, x => x.a - x.b), b = sum(ch, x => x.b);
+    return paint(host, headHTML(`${pairs.length ? 'Only a little' : 'No'} last year to compare with yet`, `The numbers here start on ${esc(ddm(c[0].night))} ${yr(c[0].night)}${from && from > tonight() ? `, so this gets going around ${esc(dm(from))} ${yr(from)}` : ''}. Older years’ sheets can be brought in too: Settings → Cash-up → Old weeks from Excel.`)
+      + (ch.length ? `<div class="lk-two"><div><h4>Until then: a usual night now, against six months ago</h4>${sides(ch.map(x => ({ t: kn(x.k), v: x.a - x.b })), Math.max(...ch.map(x => Math.abs(x.a - x.b)), b / ch.length * .2))}</div><div><h4>A usual week</h4><div class="lk-kv"><span>Six months ago</span><b>${m0(b)}</b><span>Now</span><b>${m0(b + d)}</b><span>Change</span><b>${signed(Math.round(pct(b + d, b)), x => x + '%')}</b></div><p class="lk-nt">That’s mostly the time of year, not growth.</p></div></div>` : ''));
+  }
+  const ms = {}; pairs.forEach(q => { const k = monOf(q.n.night); (ms[k] = ms[k] || []).push(q); });
+  const keys = Object.keys(ms).filter(k => ms[k].length >= 6).sort().slice(-12), a = sum(pairs, q => q.n.gross), b = sum(pairs, q => q.p.gross), p = pct(a, b), last = pairs[pairs.length - 1].n.night, rec = pairs.filter(q => q.n.night > addD(last, -91)), ch = change(rec.map(q => q.n), rec.map(q => q.p)), rp = pct(sum(rec, q => q.n.gross), sum(rec, q => q.p.gross));
+  paint(host, headHTML(Math.abs(p) < 1 ? 'About level with last year' : `${p > 0 ? 'Up' : 'Down'} ${Math.abs(p).toFixed(Math.abs(p) < 10 ? 1 : 0)}% on last year`, `${m0(a)} against ${m0(b)}, over the ${pairs.length} nights we can compare. The last 3 months: ${Math.abs(rp) < 1 ? 'level' : (rp > 0 ? 'up ' : 'down ') + Math.abs(rp).toFixed(1) + '%'}.`)
+    + `<div class="lk-two lk-wide"><div><h4>Each month</h4>${columns(keys.map(k => { const q = ms[k], v = sum(q, x => x.n.gross), u = sum(q, x => x.p.gross); return { t: MS(k), v, u, go: 'month:' + k, tp: tp(monName(k) + ' ' + k.slice(0, 4), [['Takings', m0(v)], ['The same nights a year before', m0(u)], ['Difference', pcDiff(v, u, M.gross)]], q.length + ' nights') }; }), M.gross, { W: 560, bw: 28, whole: true, label: 'Takings each month against the year before' })}<div class="keyrow lk-keys">${LINE_KEY('Last year')}${swatch('--c-extra', 'More')}${swatch('--c-short', 'Short')}</div></div>`
+    + `<div><h4>Which nights are changing</h4>${ch.length ? sides(ch.map(x => ({ t: kn(x.k), v: x.a - x.b })), Math.max(...ch.map(x => Math.abs(x.a - x.b)), 100)) : '<p class="help">Not enough nights yet.</p>'}<p class="lk-nt">A usual night in the last 3 months, against the same time last year.</p></div></div><p class="lk-nt">Prices going up counts as growth here. Covers would show it, but walk-ins get missed.</p>`, tp);
+}
+
+/* what are we giving away? */
+function viewGive(){
+  const host = $('trLook'), c = cashed().filter(n => n.night > addD(tonight(), -365)), tp = tipper(), ms = months(c).slice(-12); if (!ms.length) return paint(host, none('Nothing cashed up yet.'));
+  const itOf = n => -(n.it || 0), dOf = n => n.disc || 0, pick = dk.give !== 'months' && ms.some(q => q[0] === dk.give) ? dk.give : null, W = 560, H = 224, slot = W / Math.max(ms.length, 6), bw = Math.min(34, slot * .6), top = Math.max(...ms.map(([, ns]) => sum(ns, n => itOf(n) + dOf(n)))) || 1, h = v => v / top * 158;
+  let g = ''; ms.forEach(([k, ns], i) => { const a = Math.max(0, sum(ns, itOf)), d = Math.max(0, sum(ns, dOf)), cx = slot * (i + .5), x = cx - bw / 2, ya = 188 - h(a), dim = pick && pick !== k ? ' opacity=".4"' : '';
+    if (a > 0) g += `<path d="${d > 0 ? `M${x} 188V${ya}H${x + bw}V188Z` : vbar(x, bw, 188, ya, 5)}" style="fill:var(--c1)"${dim}/>`;
+    if (d > 0) g += `<path d="${vbar(x, bw, a > 0 ? ya - 2 : 188, Math.min(ya - 3, ya - h(d)), 5)}" style="fill:var(--c2)"${dim}/>`;
+    g += `<text x="${cx}" y="${ya - h(d) - 8}" class="cap-t" text-anchor="middle">${short1(a + d, M.gross)}</text><text x="${cx}" y="210" class="x-t${pick === k ? ' on' : ''}" text-anchor="middle">${MS(k)}</text>`
+      + `<rect x="${slot * i}" y="0" width="${slot}" height="${H}" class="colhit"${goAttr('set:give:' + (pick === k ? 'months' : k), monName(k) + ': ' + m0(a + d))}${tp(monName(k) + ' ' + k.slice(0, 4), [['itison, after what it pays us', m0(a), '--c1'], ['Other discounts', m0(d), '--c2'], ['Of what we sold', pct1(share(a + d, sum(ns, n => n.sold || 0)))]], pick === k ? 'Click to go back to every month' : 'Click for this month’s nights')}/>`; });
+  const full = ms.filter(q => q[1].length >= 12 && q[0] < monOf(tonight())), cur = ms.find(q => q[0] === pick) || full[full.length - 1] || ms[ms.length - 1], tot = ns => sum(ns, n => itOf(n) + dOf(n)), others = full.filter(q => q[0] !== cur[0]), typ = others.length ? median(others.map(q => tot(q[1]))) : null, v = tot(cur[1]), r = typ ? v / typ : null;
+  const scope = pick ? cur[1] : c.filter(n => n.night > addD(tonight(), -92)), usualD = wd => median(c.filter(n => n.weekday === wd).map(dOf)) || 0;
+  const odd = [...scope.map(n => ({ n, u: usualD(n.weekday), v: dOf(n) })).filter(q => q.v - q.u >= 60 && q.v >= q.u * 2.5).map(q => ({ k: q.n.night, amt: q.v - q.u, v: m0(q.v) + ' off', s: noteOf(q.n.night) || `A usual ${WKN[kOf(q.n)]}: ${m0(q.u)}` })), ...scope.filter(n => n.over != null && Math.abs(n.over) > 20).map(n => ({ k: n.night, amt: Math.abs(n.over), v: m0(Math.abs(n.over)) + (n.over > 0 ? ' over' : ' short'), s: noteOf(n.night) || 'Cash' }))].sort((a, b) => b.amt - a.amt).slice(0, 6);
+  paint(host, headHTML(`${m0(v)} off bills in ${monName(cur[0])}${r == null ? '' : r > 1.15 ? `, more than a usual month (${m0(typ)})` : r < .85 ? `, less than a usual month (${m0(typ)})` : ', about usual'}`, `That’s ${pct1(share(v, sum(cur[1], n => n.sold || 0)))} of what we sold. itison is counted after what it pays us back.`)
+    + `<div class="lk-two lk-wide"><div><div class="keyrow lk-keys lk-top0">${swatch('--c1', 'itison')}${swatch('--c2', 'Other discounts')}</div><svg viewBox="0 0 ${W} ${H - 8}" role="group" aria-label="Money off each month">${g}</svg></div>${topList(pick ? 'Worth a look in ' + monName(pick) : 'Worth a look', odd, 'Nothing stands out.')}</div><p class="lk-nt">Worth a look: a lot more off than that day usually has, or cash out by more than £20. A typing slip on the sheet looks the same.</p>`, tp);
+}
+
+/* the whole year, then a month */
+function viewYear(){
+  const host = $('trLook'), m = M[dk.m], c = cashed(), tp = tipper(); if (!c.length) return paint(host, none('Nothing cashed up yet.'));
+  const years = [...new Set(c.map(n => yr(n.night)))].filter(y => c.filter(n => yr(n.night) === y).length > 20), y0 = years.includes(+dk.year) ? +dk.year : null, ns = c.filter(n => y0 ? yr(n.night) === y0 : n.night > addD(tonight(), -365)).map(n => ({ n, v: m.f([n]) })).filter(q => q.v != null);
+  const cr0 = y0 ? String(y0) : 'The last 12 months';
+  if (dk.month) return viewMonth(cr0);
+  const pickY = years.length > 1 ? segHTML('year', [['', 'Last 12 months'], ...years.map(y => [String(y), String(y)])], y0 ? String(y0) : '', 'Which year') : '', bar = `<div class="lk-bar">${pickHTML()}${pickY}</div>`;
+  if (ns.length < 10) return paint(host, bar + none(dk.m === 'hours' || dk.m === 'soldHr' || dk.m === 'tipsHour' ? 'It needs staff hours, from the DAILY TIPS sheet.' : 'Not enough nights with this yet.'));
+  const day = {}, often = {}; ns.forEach(q => often[q.n.weekday] = (often[q.n.weekday] || 0) + 1); for (const q of ns) (day[q.n.weekday] = day[q.n.weekday] || []).push(q.v); for (const k in day) day[k] = avg(day[k]);
+  const last = y0 ? (y0 === yr(tonight()) ? tonight() : y0 + '-12-31') : tonight(), first = ns[0].n.night, w0 = weekOf(first), w1 = Math.max(w0, weekOf(ns[ns.length - 1].n.night > last ? last : ns[ns.length - 1].n.night)), nw = Math.max(26, w1 - w0 + 1), cw = 890 / nw, ks = K7.filter(k => often[(k + 1) % 7] >= 3), ch = 23;
+  let s = '', pm = ''; ks.forEach((k, r) => s += `<text x="0" y="${36 + r * ch}" class="ax-t">${WK[k]}</text>`);
+  for (let i = w0; i <= w1; i++) { const t = weeks[i].end.slice(0, 7); if (t !== pm && (i > w0 || weeks[i + 2] && weeks[i + 2].end.slice(0, 7) === t)) { const lx = 34 + (i - w0) * cw, e = lx > 890; s += `<text x="${e ? 924 : lx}" y="12" class="ax-t"${e ? ' text-anchor="end"' : ''}>${MS(t)}</text>`; } pm = t; }
+  ns.forEach(q => { const i = weekOf(q.n.night), r = ks.indexOf(kOf(q.n)); if (r >= 0) s += `<rect x="${(34 + (i - w0) * cw).toFixed(1)}" y="${22 + r * ch}" width="${(cw - 2.4).toFixed(1)}" height="20" rx="4" style="fill:${heat(q.v, day[q.n.weekday], m)}" class="lk-dot" data-go="night:${q.n.night}"${tp(ddm(q.n.night) + ' ' + yr(q.n.night), [[m.name, m.fmt(q.v)], ['An average ' + WKN[kOf(q.n)], m.fmt(day[q.n.weekday])], ['Difference', pcDiff(q.v, day[q.n.weekday], m)]], noteOf(q.n.night) ? '“' + noteOf(q.n.night) + '”' : (specialOf(q.n.night) || {}).name || 'Click to see the night')}/>`; });
+  // a month against what the same days would have been in an average month, so five Saturdays isn't an advantage
+  const all = m.f(ns.map(q => q.n)), mo = months(ns.map(q => q.n)).filter(q => q[1].length >= 6).map(([k, a]) => { const v = m.f(a), u = m.kind === 'sum' ? sum(a, n => day[n.weekday]) : all; return { k, v, u, n: a.length, d: v - u, p: m.pts ? v - u : pct(v, u) }; }).slice(-12), mx = Math.max(...mo.map(q => Math.abs(q.p)), m.pts ? 1 : 5), sl = 924 / Math.max(12, mo.length);
+  let b = ''; mo.forEach((q, i) => { const x = i * sl + 4, w = sl - 8, h = Math.max(2, Math.abs(q.p) / mx * 44), up = q.d >= 0; b += `<rect x="${x}" y="${up ? 64 - h : 64}" width="${w}" height="${h}" rx="4" style="fill:var(${up !== !!m.bad ? '--c-extra' : '--c-short'})"/><text x="${x + w / 2}" y="${up ? 57 - h : 79 + h}" class="cap-t" text-anchor="middle">${m.pts ? signed(q.d, z => z.toFixed(1)) : signed(Math.round(q.p), z => z + '%')}</text><text x="${x + w / 2}" y="144" class="x-t" text-anchor="middle">${MS(q.k)}</text><rect x="${i * sl}" y="0" width="${sl}" height="150" class="colhit"${goAttr('month:' + q.k, monName(q.k))}${tp(monName(q.k) + ' ' + q.k.slice(0, 4), [[m.name, m.fmt(q.v)], ['The same days, on average', m.fmt(q.u)]], q.n + ' nights. Click to go in')}/>`; });
+  const big = mo.filter(q => q.n >= 12).sort((a, z) => z.p - a.p), w = heatWords(m), byV = [...ns].sort((a, z) => z.v - a.v), byP = ns.filter(q => often[q.n.weekday] >= 3).map(q => ({ ...q, p: offBy(q.v, day[q.n.weekday], m) })).sort((a, z) => z.p - a.p), sub = q => noteOf(q.n.night) || (specialOf(q.n.night) || {}).name, li = (a, f) => a.slice(0, 3).map(q => ({ k: q.n.night, v: f(q), s: sub(q) })), pf = q => pcDiff(q.v, day[q.n.weekday], m), many = w[0] === 'Quieter';
+  const say = big.length >= 2 ? (many ? `${monName(big[0].k)} was the strongest month, ${monName(big[big.length - 1].k)} the quietest` : `Highest in ${monName(big[0].k)}, lowest in ${monName(big[big.length - 1].k)}`) : m.kind === 'sum' ? m.fmt(all) + ' so far' : m.fmt(all) + ' on average';
+  paint(host, `<div class="lk-bar">${crumbs([[cr0, '']])}${pickHTML()}${pickY}</div>` + headHTML(esc(say), `${esc(m.name)}, every night against the average for that day. Click a month or a night to go in.`)
+    + `<svg viewBox="0 0 924 ${24 + ks.length * ch}" role="group" aria-label="Every night of the year">${s}</svg><div class="keyrow lk-keys">${heatKeys(m)}</div>`
+    + `<h4 class="lk-h">Each month, against the same days in an average month</h4><svg viewBox="0 0 924 150" role="group" aria-label="Each month">${b}<line x1="0" x2="924" y1="64" y2="64" class="tr-base"/></svg>`
+    + `<div class="lk-tri">${topList(many ? 'Best nights' : 'Highest nights', li(byV, q => m.fmt(q.v)))}${topList(many ? 'Best for that day' : 'Highest for that day', li(byP, pf))}${topList(many ? 'Quietest for that day' : 'Lowest for that day', li([...byP].reverse(), pf))}</div>`, tp);
+}
+function viewMonth(cr0){
+  const host = $('trLook'), m = M[dk.m], ym = dk.month, tp = tipper(), c = cashed(), have = [...new Set(c.map(n => monOf(n.night)))].sort(), at = have.indexOf(ym), ns = c.filter(n => monOf(n.night) === ym), yrN = c.filter(n => n.night > addD(ym + '-28', -182) && n.night < addD(ym + '-01', 213)), day = {};
+  for (const wd of [0, 1, 2, 3, 4, 5, 6]) { const a = yrN.filter(n => n.weekday === wd).map(n => m.f([n])).filter(v => v != null); day[wd] = a.length >= 3 ? avg(a) : null; }
+  const val = ns.map(n => ({ n, v: m.f([n]) })).filter(q => q.v != null), v = m.f(ns), like = val.filter(q => day[q.n.weekday] != null), lv = like.length ? m.f(like.map(q => q.n)) : null, u = like.length ? (m.kind === 'sum' ? sum(like, q => day[q.n.weekday]) : m.f(yrN)) : null;
+  const ws = weeks.filter(w => w.nights.some(n => monOf(n.night) === ym)), ks = K7.filter(k => ws.some(w => monOf(w.nights[k].night) === ym && w.nights[k].gross != null));
+  const cell = (w, k) => { const n = w.nights[k]; if (monOf(n.night) !== ym) return '<span></span>'; const x = n.empty || n.gross == null ? null : m.f([n]), b = day[n.weekday], d = pd(n.night).getDate();
+    if (x == null) return `<span class="lk-cell off"><small>${d}</small>${n.night >= tonight() ? '' : '<em>–</em>'}</span>`;
+    const tag = noteOf(n.night) || (specialOf(n.night) || {}).name; return `<button type="button" class="lk-cell" style="--h:${b == null ? 'var(--c-before)' : heat(x, b, m)}" data-go="night:${n.night}"${tp(ddm(n.night), [[m.name, m.fmt(x)], ...(b != null ? [['An average ' + WKN[k], m.fmt(b)], ['Difference', pcDiff(x, b, m)]] : [])], tag || 'Click to see the night')}><small>${d}${tag ? ' <i>★</i>' : ''}</small><b>${esc(short1(x, m))}</b></button>`; };
+  const say = v == null ? 'Nothing in for this month' : `${m.fmt(v)}${{ gross: ' taken', tips: ' in tips', hours: ' staff hours', covers: ' covers', away: ' off bills' }[m.id] || ''} in ${monName(ym)}` + (u == null ? '' : isFlat(lv, u, m) ? ', about average' : `, ${m.pts ? Math.abs(lv - u).toFixed(1) + ' points' : Math.abs(Math.round(pct(lv, u))) + '%'} ${lv > u ? 'above' : 'below'} average`);
+  paint(host, `<div class="lk-bar">${crumbs([[cr0, 'year:'], [monName(ym) + (yr(ym) === yr(tonight()) ? '' : ' ' + ym.slice(0, 4)), '']])}${pickHTML()}<span class="lk-step"><button class="btn sm" type="button"${at > 0 ? ` data-go="month:${have[at - 1]}"` : ' disabled'} aria-label="Month before">${icon('left')}</button><button class="btn sm" type="button"${at >= 0 && at < have.length - 1 ? ` data-go="month:${have[at + 1]}"` : ' disabled'} aria-label="Month after">${icon('right')}</button></span></div>`
+    + headHTML(esc(say), `Against the average for each day over the year around it. ${val.length} ${val.length === 1 ? 'night' : 'nights'}.`)
+    + `<div class="lk-cal" style="grid-template-columns:repeat(${ks.length},minmax(0,1fr)) 132px"><span class="lk-ch">${ks.map(k => WK[k]).join('</span><span class="lk-ch">')}</span><span class="lk-ch">The week</span>${ws.map(w => { const o = w.open.filter(n => monOf(n.night) === ym && n.gross != null), x = o.length ? m.f(o) : null; return ks.map(k => cell(w, k)).join('') + (x == null ? '<span></span>' : `<button type="button" class="lk-cell wk" data-go="week:${w.end}"${tp('Week ending ' + ddm(w.end), [[m.name + ' in ' + monName(ym), m.fmt(x)]], 'Click to see why it was up or down')}><small>To ${dm(w.end)}</small><b>${esc(short1(x, m))}</b></button>`); }).join('')}</div><div class="keyrow lk-keys">${heatKeys(m)}<span>★ Special date or a note</span></div>`, tp);
+}
+
+/* one day of the week */
+function viewDay(){
+  const host = $('trLook'), m = M[dk.m], c = cashed(), tp = tipper(), openK = K7.filter(k => c.filter(n => kOf(n) === k).length >= 4); if (!openK.length) return paint(host, none('It needs at least 4 of the same night.'));
+  const lastN = c[c.length - 1], k = openK.includes(dk.wd) ? dk.wd : openK.includes(kOf(lastN)) ? kOf(lastN) : openK[0], day = WKN[k], pts = c.filter(n => kOf(n) === k).map(n => ({ n, v: m.f([n]) })).filter(q => q.v != null).slice(-56);
+  const bar = `<div class="lk-bar">${segHTML('wd', openK.map(j => [j, WK[j]]), k, 'Which day')}${pickHTML()}</div>`; if (pts.length < 4) return paint(host, bar + none('Not enough ' + day + 's with this yet.'));
+  const pl = pts.map(q => specialOf(q.n.night) ? null : q.v), run = pts.map((_, i) => { const a = pl.slice(Math.max(0, i - 7), i + 1).filter(v => v != null); return a.length ? median(a) : pts[i].v; }), vs = pts.map(q => q.v), W = 924, H = 256, L = 52, lo = Math.min(...vs), hi = Math.max(...vs), y0 = Math.max(0, lo - (hi - lo) * .12), y1 = hi + (hi - lo) * .1 || 1, x = i => pts.length > 1 ? L + 12 + i * (W - L - 28) / (pts.length - 1) : W / 2, y = v => 220 - (v - y0) / (y1 - y0 || 1) * 206;
+  let g = ''; const st = niceStep(y1 - y0, 4); for (let v = Math.ceil(y0 / st) * st; v <= y1; v += st) g += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="ax-g"/><text x="${L - 8}" y="${y(v) + 4}" class="ax-t" text-anchor="end">${esc(m.fmt === m0 ? tick1(v) : m.tick(+v.toFixed(2)))}</text>`;
+  let pm = '', px = -99; pts.forEach((q, i) => { const t = monOf(q.n.night); if (t !== pm && x(i) - px > 34) { g += `<text x="${x(i)}" y="244" class="ax-t" text-anchor="middle">${MS(t)}</text>`; px = x(i); } pm = t; });
+  g += `<path d="M${run.map((v, i) => x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('L')}" class="lk-run"/>`;
+  const dev = pts.map((q, i) => ({ q, i, p: offBy(q.v, run[i], m) })), out = [...dev].sort((a, b) => Math.abs(b.p) - Math.abs(a.p)).filter(d => Math.abs(d.p) > .15).slice(0, 5);
+  pts.forEach((q, i) => g += `<circle cx="${x(i).toFixed(1)}" cy="${y(q.v).toFixed(1)}" r="5" class="lk-dot" data-go="night:${q.n.night}"${tp(ddm(q.n.night) + ' ' + yr(q.n.night), [[m.name, m.fmt(q.v)], ['Usual at the time', m.fmt(run[i])]], noteOf(q.n.night) ? '“' + noteOf(q.n.night) + '”' : (specialOf(q.n.night) || {}).name || 'Click to see the night')}/>`);
+  const put = [], dots = pts.map((q, i) => [x(i), y(q.v)]);
+  for (const d of out) { const note = noteOf(d.q.n.night), sp = specialOf(d.q.n.night), s = note ? dm(d.q.n.night) + ': “' + (note.length > 22 ? note.slice(0, 21) + '…' : note) + '”' : sp ? sp.name : dm(d.q.n.night), w = s.length * 6.4 + 4, X = x(d.i), Y = y(d.q.v);
+    const at = [[X + 10, Y, 'start', X + 10], [X - 10 - w, Y, 'end', X - 10], [X - w / 2, Y - 15, 'middle', X], [X - w / 2, Y + 16, 'middle', X]].find(([l, yy]) => l > L && l + w < W && yy > 8 && yy < 226 && !put.some(p => Math.abs(p.y - yy) < 16 && l < p.x + p.w && p.x < l + w) && !dots.some(([a, b], i) => i !== d.i && Math.abs(b - yy) < 13 && a > l - 5 && a < l + w + 5));
+    if (at) { put.push({ x: at[0], w, y: at[1] }); g += `<text x="${at[3]}" y="${at[1] + 4}" class="ref-t lk-halo" text-anchor="${at[2]}">${esc(s)}</text>`; } }
+  const recent = pts.slice(-8), now = median(recent.map(q => q.v)), old = pts.filter(q => q.n.night <= addD(lastN.night, -182)).slice(-8), was = old.length >= 4 ? median(old.map(q => q.v)) : null, r26 = pts.slice(-26).map(q => q.v), rn = recent.map(q => q.n), md = id => { const a = rn.map(n => M[id].f([n])).filter(v => v != null); return a.length ? M[id].fmt(median(a)) : null; };
+  const wks = c.filter(n => n.night > addD(lastN.night, -56)), sh = id => { const t = wks.filter(n => n[id] != null), a = sum(t, n => n[id]); return a ? Math.round(share(sum(t.filter(n => kOf(n) === k), n => n[id]), a)) + '%' : null; };
+  const swing = j => { const a = c.filter(n => kOf(n) === j).slice(-26).map(n => n.gross); return a.length >= 8 ? (quant(a, .9) - quant(a, .1)) / median(a) : null; }, sw = openK.map(j => [j, swing(j)]).filter(q => q[1] != null).sort((a, b) => b[1] - a[1]), si = sw.findIndex(q => q[0] === k), best = [...pts].sort((a, b) => b.v - a.v), lun = rn.filter(n => n.lunch != null);
+  const say = was == null ? `A usual ${day} is ${m.fmt(now)}` : isFlat(now, was, m) ? `${day}s are about where they were six months ago` : `${day}s are ${m.pts ? Math.abs(now - was).toFixed(1) + ' points' : m.fmt(Math.abs(now - was))} ${now > was ? 'up' : 'down'} on six months ago`;
+  paint(host, bar + headHTML(esc(say), `${esc(m.name)}, every ${day}${pts.length > 50 ? ' for a year' : ''}. The line is what’s usual at the time. Click a dot to see the night.`)
+    + `<svg viewBox="0 0 ${W} ${H - 8}" role="group" aria-label="Every ${day}">${g}</svg>`
+    + `<div class="lk-tri">${kv('A usual ' + day + ' now', [['Takings', md('gross')], ['Staff hours', md('hours')], ['Sold per staff hour', md('soldHr')], ['Tips per hour', md('tipsHour')], ['Drinks share', md('drinkShare')]])}${kv('How far it moves', [['4 in 5 are above', m.fmt(quant(r26, .2))], ['4 in 5 are below', m.fmt(quant(r26, .8))], ['Highest', m.fmt(best[0].v)], ['Lowest', m.fmt(best[best.length - 1].v)]])}${kv('Against the other days', [['Share of the week’s takings', sh('gross')], ['Share of the staff hours', sh('hours')], ...(lun.length ? [['Taken before 5pm', Math.round(share(sum(lun, n => n.lunch), sum(lun, n => n.gross))) + '%']] : []), ['How much it swings', si < 0 ? null : si === 0 ? 'The most' : si === sw.length - 1 ? 'The least' : 'In the middle']])}</div>`, tp);
+}
+
+/* one night in full */
+const NIGHT_MS = ['gross', 'food', 'drinks', 'covers', 'spend', 'tips', 'tipsHour', 'hours', 'soldHr', 'away'], ROW_NAME = { gross: 'Takings', away: 'Discounts', tipsHour: 'Tips per hour' };
+const usualOf = (n, m) => baseNight(weekOf(n.night), kOf(n), x => x.empty ? null : m.f([x]));
+const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const onScreen = () => { const k = shownK(), n = k >= 0 ? weeks[wi].nights[k] : null, c = cashed(); return (dk.night && byNight(dk.night) && byNight(dk.night).gross != null ? byNight(dk.night) : null) || (n && n.gross != null ? n : null) || c[c.length - 1]; };
+function viewNight(){
+  const host = $('trLook'), n = onScreen(), tp = tipper(); if (!n) return paint(host, none('Nothing cashed up yet.'));
+  const day = WKN[kOf(n)], same = cashed().filter(q => q.weekday === n.weekday), at = same.indexOf(n), others = same.filter(q => q !== n && Math.abs(pd(q.night) - pd(n.night)) < 366 * 864e5), w = weeks[weekOf(n.night)], sp = specialOf(n.night);
+  const rk = [...others, n].filter(q => q.sold != null).sort((a, b) => b.sold - a.sold), r = rk.indexOf(n) + 1, say = rk.length < 5 ? `${longD(n.night)}: ${m0(n.gross)}` : r === 1 ? `The busiest ${day} of ${rk.length}` : r <= rk.length / 3 ? `${ord(r)} busiest ${day} of ${rk.length}` : r === rk.length ? `The quietest ${day} of ${rk.length}` : r > rk.length * 2 / 3 ? `${ord(rk.length - r + 1)} quietest ${day} of ${rk.length}` : `An ordinary ${day}`;
+  const ub = usualOf(n, M.gross), rows = NIGHT_MS.map(id => { const m = M[id], v = m.f([n]); if (v == null) return `<div class="lk-ln off"><span>${ROW_NAME[id] || m.name}</span><b>–</b><span class="lk-m">${id === 'hours' || id === 'soldHr' || id === 'tipsHour' ? 'No staff hours yet' : 'Not typed'}</span><span></span></div>`;
+    const o = others.map(q => m.f([q])).filter(z => z != null), b = usualOf(n, m), u = b.v != null ? b.v : o.length >= 4 ? median(o) : null, lo = Math.min(v, u ?? v, o.length ? quant(o, .02) : v), hi = Math.max(v, u ?? v, o.length ? quant(o, .98) : v), px = z => (3 + 94 * Math.max(0, Math.min(1, hi > lo ? (z - lo) / (hi - lo) : .5))).toFixed(1);
+    return `<div class="lk-ln"${tp(ROW_NAME[id] || m.name, [[ddm(n.night), m.fmt(v)], ...(u != null ? [[b.v != null ? nightShort(b) : 'The middle ' + day, m.fmt(u)]] : []), ...(o.length ? [['Lowest', m.fmt(Math.min(...o))], ['Highest', m.fmt(Math.max(...o))]] : [])])}><span>${ROW_NAME[id] || m.name}</span><b>${esc(m.fmt(v))}</b><span class="lk-strip">${o.map(z => `<i style="left:${px(z)}%"></i>`).join('')}${u != null ? `<u style="left:${px(u)}%"></u>` : ''}<b style="left:${px(v)}%"></b></span><span class="r">${diffHTML(v, u, m)}</span></div>`; }).join('');
+  const like = others.filter(q => q.sold != null && n.sold).map(q => ({ q, d: Math.abs(q.sold / n.sold - 1) + (q.hours && n.hours ? Math.abs(q.hours / n.hours - 1) : 0) })).sort((a, b) => a.d - b.d).slice(0, 3);
+  const five = n.lunch != null ? `<div><h4>Before and after 5pm</h4><div class="tr-stack"><i style="flex:${Math.max(0, n.lunch)};background:var(--c1)"></i><i style="flex:${Math.max(0, n.evening)};background:var(--c2)"></i></div><div class="lk-kv"><span>${swatch('--c1', 'Before 5pm')}</span><b>${m0(n.lunch)}</b><span>${swatch('--c2', 'After 5pm')}</span><b>${m0(n.evening)}</b>${n.amH ? `<span>Staff hours</span><b>${comma(n.amH)} and ${comma(n.pmH)}</b>` : ''}</div></div>`
+    : n.amH ? `<div><h4>Before and after 5pm</h4><div class="tr-stack"><i style="flex:${n.amH};background:var(--c1)"></i><i style="flex:${n.pmH};background:var(--c2)"></i></div><div class="lk-kv"><span>${swatch('--c1', 'Hours before 5pm')}</span><b>${comma(n.amH)}</b><span>${swatch('--c2', 'Hours after 5pm')}</span><b>${comma(n.pmH)}</b></div><p class="lk-nt">Sales by 5pm need a photo of the 5pm reading.</p></div>` : `<div><h4>Before and after 5pm</h4><p class="help">Needs a photo of the 5pm reading.</p></div>`;
+  const deals = Object.entries(n.itDeals || {}).sort((a, b) => b[1] - a[1]).slice(0, 4), it = deals.length ? kv('itison', deals.map(([d, q]) => [d, String(q)])) : kv('Money off', [['itison, after what it pays us', m0(-(n.it || 0))], ['Other discounts', m0(n.disc || 0)], ['Cash', n.over == null ? null : overWords(n.over)]]);
+  const step = (q, t, i) => `<button class="btn sm" type="button"${q ? ` data-go="night:${q.night}"` : ' disabled'} aria-label="${t}">${icon(i)}</button>`;
+  paint(host, `<div class="lk-bar">${crumbs([[String(yr(n.night)), 'year:' + yr(n.night)], [monName(monOf(n.night)), 'month:' + monOf(n.night)], ['Week ending ' + dm(w.end), 'week:' + w.end], [WKN[kOf(n)] + ' ' + pd(n.night).getDate(), '']])}<label class="lk-pick"><span class="lbl">Night</span><input class="input" type="date" data-set="night" value="${n.night}" min="${open[0].night}" max="${tonight()}"></label><span class="lk-step">${step(same[at - 1], 'The ' + day + ' before', 'left')}${step(same[at + 1], 'The ' + day + ' after', 'right')}</span></div>`
+    + headHTML(esc(say) + (sp ? `<em class="lk-tag">${esc(sp.name)}</em>` : ''), `${rk.length < 5 ? '' : 'Going by what we sold. '}The big dot is this night, the small dots are the other ${day}s, and the line is ${ub.v != null ? esc(nightName(ub)) : 'the middle one'}.`)
+    + rows + `<div class="lk-tri">${five}${it}${topList('Nights most like it', like.map(({ q }) => ({ k: q.night, v: m0(q.gross), s: noteOf(q.night) || (specialOf(q.night) || {}).name })))}</div>` + noteBox(n.night)
+    + `<p class="lk-acts"><button type="button" class="btn sm" data-go="pair:${n.night}">Put it next to another night</button></p>`, tp);
+}
+
+/* two nights side by side */
+function viewPair(){
+  const host = $('trLook'), c = cashed(); if (c.length < 2) return paint(host, none('It needs two nights cashed up.'));
+  const ok = k => { const n = k && byNight(k); return n && n.gross != null ? n : null; }, b = ok(dk.b) || onScreen(), same = c.filter(n => n.weekday === b.weekday && n !== b), a = ok(dk.a) || same.filter(n => n.night < b.night).pop() || same[0] || c.find(n => n !== b);
+  const inp = (id, n) => `<input class="input" type="date" data-set="${id}" value="${n.night}" min="${c[0].night}" max="${tonight()}" aria-label="${id === 'a' ? 'First night' : 'Second night'}">`;
+  const row = (t, x, z, X, Z, scale) => { const mx = scale || Math.max(Math.abs(x || 0), Math.abs(z || 0)) || 1; return `<div class="lk-vs"><b class="r">${X}</b><div><i style="right:0;width:${x == null ? 0 : 100 * Math.abs(x) / mx}%;background:var(--c1)"></i></div><span>${esc(t)}</span><div><i style="left:0;width:${z == null ? 0 : 100 * Math.abs(z) / mx}%;background:var(--c2)"></i></div><b>${Z}</b></div>`; };
+  const raw = ['gross', 'lunch', 'evening', 'food', 'drinks', 'covers', 'spend', 'tips', 'tipsHour', 'hours', 'soldHr', 'away'].map(id => { const m = M[id], x = m.f([a]), z = m.f([b]); return x == null && z == null ? '' : row({ lunch: 'Before 5pm', evening: 'After 5pm' }[id] || ROW_NAME[id] || m.name, x, z, x == null ? '–' : esc(m.fmt(x)), z == null ? '–' : esc(m.fmt(z))); }).join('');
+  const vsU = (n, m) => { const v = m.f([n]), u = v == null ? null : usualOf(n, m).v; return { v, u, p: v == null || u == null ? null : pct(v, u) }; }, ur = ['gross', 'covers', 'tips', 'hours', 'soldHr'].map(id => ({ m: M[id], x: vsU(a, M[id]), z: vsU(b, M[id]) })).filter(q => q.x.p != null || q.z.p != null), us = ur.map(({ m, x, z }) => row(ROW_NAME[m.id] || m.name, x.p, z.p, diffHTML(x.v, x.u, m), diffHTML(z.v, z.u, m), Math.max(15, ...ur.flatMap(q => [Math.abs(q.x.p || 0), Math.abs(q.z.p || 0)])))).join('');
+  const na = ddm(a.night), nb = ddm(b.night), sa = M.soldHr.f([a]), sb = M.soldHr.f([b]), more = a.gross > b.gross ? [na, nb] : [nb, na], busy = sa == null || sb == null ? null : sa > sb ? na : nb;
+  const say = a === b ? 'Pick two different nights' : (isFlat(a.gross, b.gross, M.gross) ? 'They took about the same' : `${more[0]} took ${m0(Math.abs(a.gross - b.gross))} more`) + (busy == null ? '' : isFlat(sa, sb, M.soldHr) ? ', and both were as busy for the staff on' : busy === more[0] && !isFlat(a.gross, b.gross, M.gross) ? ', and was busier for the staff on' : `, but ${busy} was busier for the staff on`);
+  paint(host, headHTML(esc(say), 'Busier for the staff on means more sold for every hour worked.')
+    + `<div class="lk-vs lk-vh"><span></span>${inp('a', a)}<span>against</span>${inp('b', b)}<span></span></div>` + raw + (us ? `<h4 class="lk-h">Against a usual night for that day</h4>` + us : '')
+    + `<div class="lk-two lk-gap"><div>${noteBox(a.night, noteOf(a.night) ? 'x' : `<b>${esc(na)}</b>`)}</div><div>${noteBox(b.night, noteOf(b.night) ? 'x' : `<b>${esc(nb)}</b>`)}</div></div><p class="lk-acts"><button type="button" class="btn sm" data-go="night:${a.night}">${esc(na)} in full</button> <button type="button" class="btn sm" data-go="night:${b.night}">${esc(nb)} in full</button></p>`);
+}
+
+/* the menu, and where clicks lead */
+const VIEW = { coming: viewComing, why: viewWhy, hours: viewHours, grow: viewGrow, give: viewGive, year: viewYear, day: viewDay, night: viewNight, pair: viewPair };
+function renderLook(){
+  const b = (id, t) => `<button type="button" data-look="${id}" aria-current="${id === look}">${esc(t)}</button>`;
+  $('trLookNav').innerHTML = QS.map(q => b(...q)).join('') + '<span class="lk-nh">Look closer</span>' + CLOSER.map(q => b(...q)).join('') + '<span class="lk-nh"></span>' + b('all', 'All the numbers');
+  const all = look === 'all'; $('trAll').hidden = $('trTopicNav').hidden = !all; $('trLook').hidden = all;
+  if (all) renderTopic(); else VIEW[look]();
+}
+function showLook(id, again){
+  const was = look; look = id; pref('trLook', id);
+  if (id === 'all' && was !== 'all') { const t = TOPICS.find(x => x.ms.includes(pickM)); if (t && t.id !== topic) { topic = t.id; tset[t.id].m = pickM; keep(); } }   // opens on the number picked at the top
+  $('trDeep').open = true; renderLook();
+  if (was !== id || again) { fadeIn($(id === 'all' ? 'trAll' : 'trLook')); const y = $('trDeep').getBoundingClientRect().top; if (y < 0 || y > innerHeight * .7) $('trDeep').scrollIntoView({ block: 'start' }); }
+}
+function go(to){
+  const i = to.indexOf(':'), k = to.slice(0, i), v = to.slice(i + 1), top = () => { if ($('trMain').getBoundingClientRect().top < 0) $('trMain').scrollIntoView({ block: 'start' }); };
+  if (k === 'top') { goWeek(+v); return top(); }
+  if (k === 'topnight') { wi = weekOf(v); pickK = kOf(byNight(v)); renderAll(); return top(); }
+  dk.edit = null;
+  if (k === 'night') { dk.night = v; return showLook('night', true); }
+  if (k === 'pair') { dk.b = v; dk.a = null; return showLook('pair'); }
+  if (k === 'month') { dk.month = v; if (dk.year && +dk.year !== yr(v)) dk.year = null; return showLook('year', true); }
+  if (k === 'year') { dk.month = null; if (v) dk.year = +v === yr(tonight()) ? null : v; return showLook('year', true); }
+  if (k === 'week') { wi = weekOf(v); dk.why = null; if (pickK !== -1) pickK = null; look = 'why'; renderAll(); return showLook('why', true); }
+  if (k === 'why') dk.why = v === '' ? null : +v;
+  if (k === 'note') dk.edit = v || null;
+  if (k === 'set') { const [a, z] = v.split(':'); dk[a] = a === 'wd' ? +z : z || null; }
+  renderLook();
+  if (dk.edit) { const x = $('trLook').querySelector('.lk-note input'); if (x) { x.focus(); x.select(); } }
+  else { const x = [...$('trLook').querySelectorAll('[data-go]')].find(q => q.dataset.go === to); if (x) x.focus({ preventScroll: true }); }
+}
+
 // "Compared with": an average (4 weeks to 6 months), the week before, the same week last year, or any week with figures
 function renderCmp(){
   const sel = $('trCmp'), opt = (v, t) => `<option value="${esc(v)}"${v === cmpSel ? ' selected' : ''}>${esc(t)}</option>`;
@@ -4017,22 +4523,26 @@ function renderHead(){
 function renderAll(){
   if (!weeks.length) { $('trBody').hidden = true; $('trNone').hidden = false; $('trDemo').checked = demo; $('trDemoNote').hidden = true; return; }
   $('trBody').hidden = false; $('trNone').hidden = true;
-  renderHead(); renderBoard();
-  if ($('trDeep').open) renderTopic();
+  renderHead(); renderBoard(); render12();
+  if ($('trDeep').open) renderLook();
 }
-function render(){ if (!tset) { loadPrefs(); if (PICKS.some(p => p[0] === pref('trPick'))) pickM = pref('trPick'); } build(); renderAll(); }
+function render(){ if (!tset) { loadPrefs(); if (PICKS.some(p => p[0] === pref('trPick'))) pickM = pref('trPick'); if (LOOKS.some(l => l[0] === pref('trLook'))) look = pref('trLook'); if (pref('trDeep') === '0') $('trDeep').open = false; } build(); renderAll(); }
 
 $('trPrev').onclick = () => { if (wi > 0) goWeek(wi - 1); };
 $('trNext').onclick = () => { if (wi < lastDone) goWeek(wi + 1); };
 $('trCmp').addEventListener('change', e => { cmpSel = e.target.value; pref('trCmp', cmpSel); renderAll(); });
 $('trDemo').addEventListener('change', () => { pref('trDemo', $('trDemo').checked ? '1' : '0'); wi = -1; pickK = null; render(); });
-$('trDeep').addEventListener('toggle', () => { if (!$('trDeep').open || !weeks.length) return untip();
-  const t = TOPICS.find(x => x.ms.includes(pickM)); if (t && t.id !== topic) { topic = t.id; tset[t.id].m = pickM; keep(); }   // opens on the number picked above
-  renderTopic(); });
+$('trDeep').addEventListener('toggle', () => { pref('trDeep', $('trDeep').open ? '1' : '0'); if (!$('trDeep').open || !weeks.length) return untip(); renderLook(); });
+$('trLookNav').addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (!b) return; if (b.dataset.look === look) { dk.month = null; dk.night = null; dk.why = null; } dk.edit = null; showLook(b.dataset.look); $('trLookNav').querySelector(`[data-look="${look}"]`).focus({ preventScroll: true }); });
+wire($('tr12')); wire($('trLook'));
+$('trLook').addEventListener('change', e => { const k = e.target.dataset.set; if (!k) return; const v = e.target.value;
+  if (k !== 'm') { const n = v && byNight(v); if (!n || n.gross == null) { if (v) toast('No cash-up on ' + ddm(v) + '.', 'warn'); return renderLook(); } }
+  dk[k] = v; renderLook(); const x = $('trLook').querySelector(`[data-set="${k}"]`); if (x) x.focus({ preventScroll: true }); });
+$('trLook').addEventListener('submit', e => { const f = e.target.closest('[data-note]'); if (!f) return; e.preventDefault(); saveNote(f.dataset.note, f.querySelector('input').value); dk.edit = null; renderLook(); render12(); toast(demo ? 'Saved for now: example nights are never kept.' : 'Note saved.', 'ok'); });
 $('trMain').addEventListener('click', picked);
 $('trMain').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-night]')) { e.preventDefault(); picked(e); } });
 let rt = 0;
-addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (tabOn === 'trends' && weeks.length) { drawn = null; renderChart(); if ($('trDeep').open) renderTopic(); } }, 150); });
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (tabOn === 'trends' && weeks.length) { drawn = null; renderChart(); if ($('trDeep').open) renderLook(); } }, 150); });
 return { render };
 })();
 
@@ -4162,14 +4672,16 @@ async function bkUnlock(lock, pass){   // no pass: try this laptop's own key (wo
   } catch(e){ return null; }
 }
 // A backup's cash-ups: add nights this laptop hasn't got; for one it has, keep whichever was changed last.
-function cuMergeIn(nights){
-  let n = 0;
+function cuMergeIn(nights, notes){
+  let n = 0, nt = 0;
+  // the notes on nights (Trends): the newest of each
+  for (const [k, x] of Object.entries(notes || {})) if (/^\d{4}-\d\d-\d\d$/.test(k) && x && typeof x.t === 'string' && (x.at || 0) > (((cu.notes || {})[k] || {}).at || 0)) { (cu.notes = cu.notes || {})[k] = { t: x.t.slice(0, 140), at: x.at }; nt++; }
   for (const [k, r] of Object.entries(nights || {})) {
     if (!/^\d{4}-\d\d-\d\d$/.test(k) || !r || typeof r.f !== 'object') continue;
     const mine = cu.nights[k];
     if (!mine || (r.at || 0) > (mine.at || 0)) { cu.nights[k] = r; n++; }
   }
-  if (n) { cuStore(); if (tabOn === 'cashup') renderCashup(); if (tabOn === 'trends') renderTrends(); if (tabOn === 'history') renderHistory(); }
+  if (n || nt) { cuStore(); if (tabOn === 'cashup') renderCashup(); if (tabOn === 'trends') renderTrends(); if (tabOn === 'history') renderHistory(); }
   return n;
 }
 let bkPending = null;   // a restored backup's cash-ups, locked with another password, waiting for it
@@ -4230,7 +4742,7 @@ $('restoreFile').addEventListener('change', async e => {
     let msg = `Restored ${added.length} ${plural(added.length,'voucher')}` + (giftsAdded ? ` and ${giftsAdded} gift ${plural(giftsAdded,'voucher')}` : '');
     if (data.cashups && data.cashups.data) {
       const got = await bkUnlock(data.cashups);
-      if (got) { const n = cuMergeIn(got.nights); msg += `, and ${n} ${plural(n,'cash-up')}`; }
+      if (got) { const n = cuMergeIn(got.nights, got.notes); msg += `, and ${n} ${plural(n,'cash-up')}`; }
       else { bkPending = data.cashups; msg += ". The cash-ups need that backup's password"; }
     }
     renderSettings(); toast(msg + '.', bkPending ? 'warn' : 'ok');
@@ -4244,7 +4756,7 @@ $('bkUnlockBtn').addEventListener('click', async () => {
   const got = await bkUnlock(bkPending, $('bkUnlockPass').value);
   btn.disabled = false;
   if (!got) { toast("That password doesn't open these cash-ups.", 'bad'); $('bkUnlockPass').select(); return; }
-  const n = cuMergeIn(got.nights); bkPending = null; $('bkUnlockPass').value = '';
+  const n = cuMergeIn(got.nights, got.notes); bkPending = null; $('bkUnlockPass').value = '';
   renderBackup(); toast(`Restored ${n} ${plural(n,'cash-up')}.`);
 });
 $('bkUnlockPass').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('bkUnlockBtn').click(); } });
