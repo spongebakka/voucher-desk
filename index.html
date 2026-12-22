@@ -1592,7 +1592,8 @@ body{transition:--accent .3s ease,--accent-hover .3s ease,--accent-soft .3s ease
             <li><div>Click a night's bar. The numbers at the top change to that night.</div></li>
             <li><div>Press <span class="ui">Week so far</span> to add up the week instead.<small>It compares the same days. On a Thursday, Mon–Thu against a usual Mon–Thu.</small></div></li>
             <li><div>The line on each bar is what that night usually is.<small>Green past the line: more than usual. Red up to the line: short. Pale bars are nights still to come.</small></div></li>
-            <li><div><b>Guests per staff hour</b> shows how busy it was for the staff on.<small>It's the covers ÷ all the hours staff worked. 240 guests with 160 staff hours is 1.50. High: a busy night for the staff on. Low: a quiet one. The hours come from the DAILY TIPS sheet.</small></div></li>
+            <li><div><b>Sold per staff hour</b> shows how busy it was for the staff on.<small>It's all the food and drinks sold, before discounts, ÷ all the hours staff worked. £8,000 sold with 100 staff hours is £80. High: a busy night for the staff on. Low: a quiet one. The hours come from the DAILY TIPS sheet.</small></div></li>
+            <li><div><b>Covers</b> can read low.<small>Walk-ins sometimes don't get put into SevenRooms. Then Spend a head reads too high.</small></div></li>
             <li><div><b>Where it came from</b> shows food and drinks, how people paid, and the tips.</div></li>
             <li><div>Press the left arrow for <b>Last week</b>. Press again for the weeks before.</div></li>
             <li><div>Change what it compares with in <b>Compared with</b> at the top.<small>A usual week (4 weeks to 6 months), the week before, the same week last year, or any week you pick.</small></div></li>
@@ -3310,6 +3311,7 @@ function realNights(){
   Object.entries(cu.nights).forEach(([n, r]) => {
     const c = cuCalc(r.f), z = k => cuNum(r.f[k]), o = get(n);
     if (z('foodNet') != null || z('drinksNet') != null) {
+      o.sold = cents(((z('foodNet') || 0) + (z('drinksNet') || 0)) * 1.2);   // before discounts: itison food is still cooked and served
       o.gross = c.gross; o.food = cents((z('foodNet') || 0) * 1.2 - (z('discount') || 0) - (z('itDisc') || 0)); o.drinks = cents((z('drinksNet') || 0) * 1.2);
     }
     if (c.covers != null) o.covers = c.covers;
@@ -3352,7 +3354,7 @@ function demoNights(){
     for (let k = 0; k < itCount; k++) { const r = rnd(), dl = rnd() < (wd === 0 || wd === 6 ? 0.35 : 0.2) ? DEMO_DEALS[2] : r < 0.5 ? DEMO_DEALS[0] : r < 0.72 ? DEMO_DEALS[3] : DEMO_DEALS[1]; itDeals[dl] = (itDeals[dl] || 0) + 1; itValue += vals[dl]; }
     const giftCount = rnd() < 0.35 ? (rnd() < 0.8 ? 1 : 2) : 0, giftValue = giftCount * [25, 50, 50, 100][Math.floor(rnd() * 4)];
     const lunch = cents(gross * Math.max(0.12, (wd === 0 ? 0.42 : wd === 6 ? 0.36 : wd === 5 ? 0.24 : 0.2) + gauss() * 0.03)), evening = cents(gross - lunch);
-    out.set(d, { night: d, gross, food, drinks, covers, tips, tipsCard, tipsCash, over, pay, itCount, itValue, itDeals, giftCount, giftValue, lunch, evening, hours: Math.round(gross * 0.0105 + 32 + Math.sin(i * 7) * 4) });
+    out.set(d, { night: d, gross, sold: cents(gross * 1.01 + itValue), food, drinks, covers, tips, tipsCard, tipsCash, over, pay, itCount, itValue, itDeals, giftCount, giftValue, lunch, evening, hours: Math.round(gross * 0.0105 + 32 + Math.sin(i * 7) * 4) });
   }
   return out;
 }
@@ -3389,7 +3391,7 @@ const M = {
                { name: 'Our gift vouchers', f: n => (n.pay && n.pay.giftRedeemed) || 0, c: '--c4' }], fmt: m0, tick: T },
   cashShare: { topic: 'pay', name: 'Paid in cash', kind: 'ratio', pts: true, f: o => { const ok = o.filter(n => n.pay && n.pay.tillCash != null); const t = sum(ok, payTot); return t ? share(sum(ok, n => n.pay.tillCash), t) : null; }, fmt: pct1, help: () => 'Cash ÷ everything paid, tips included', tick: v => v + '%' },
   over:      { topic: 'cash', name: 'Overs and unders', kind: 'over' },
-  gph:       { topic: 'staff', name: 'Guests per staff hour', kind: 'ratio', f: o => ratio(o, 'covers', 'hours'), fmt: v => v.toFixed(2), help: () => 'Covers ÷ all the hours staff worked', tick: v => v.toFixed(2) },
+  soldHr:    { topic: 'staff', name: 'Sold per staff hour', kind: 'ratio', whole: true, f: o => ratio(o, 'sold', 'hours'), fmt: m0, help: () => 'Food and drinks before discounts ÷ all the hours staff worked', tick: m0 },
   hour:      { topic: 'staff', name: 'Takings per staff hour', kind: 'ratio', f: o => ratio(o, 'gross', 'hours'), fmt: moneyP, help: () => 'Takings ÷ all the hours staff worked', tick: v => '£' + v.toFixed(2) },
   hours:     { topic: 'staff', name: 'Staff hours', kind: 'sum', f: o => tv(o, 'hours'), fmt: comma, help: () => 'From the DAILY TIPS sheet', tick: comma },
   itCount:   { topic: 'vouch', name: 'itison vouchers', kind: 'sum', f: o => cnt(o, 'itCount'), fmt: comma, help: o => m0(sum(o, n => n.itValue || 0)) + ' in vouchers', tick: comma },
@@ -3403,7 +3405,7 @@ const TOPICS = [
   { id: 'covers', name: 'Covers', ms: ['covers', 'spend'] },
   { id: 'sell', name: 'What we sell', ms: ['sellSplit', 'food', 'drinks'] },
   { id: 'tips', name: 'Tips', ms: ['tips', 'tipsSplit', 'tipsHead', 'tipsPct'] },
-  { id: 'staff', name: 'Staff hours', ms: ['gph', 'hour', 'hours'] },
+  { id: 'staff', name: 'Staff hours', ms: ['soldHr', 'hour', 'hours'] },
   { id: 'pay', name: 'How people pay', ms: ['paySplit'] },
   { id: 'cash', name: 'Is the cash right?', ms: ['over'] },
   { id: 'vouch', name: 'itison and gift vouchers', ms: ['itCount', 'itSplit', 'itValue', 'gift'] },
@@ -3475,7 +3477,6 @@ function noFigs(m){
   if (!w.open.some(n => n.gross != null) && m.topic !== 'vouch') return isPartial(w) ? 'Nothing in yet this week.' : 'No cash-ups this week.';
   if (m.topic === 'pay') return 'Not known for this week. It comes from photos of the final reading: the Excel sheets don’t have it.';
   if (['daySplit', 'lunch', 'evening'].includes(m.id)) return 'Not known for this week. It comes from a photo of the 5pm reading.';
-  if (m.id === 'gph' && w.open.some(n => n.hours != null)) return 'No covers typed this week. It needs the covers and the staff hours.';
   if (m.topic === 'staff') return 'No staff hours for this week. They come from the DAILY TIPS sheet: Settings → Cash-up → Old weeks from Excel.';
   if (m.topic === 'vouch') return 'None logged in Voucher Desk by then.';
   return 'Not typed this week.';
@@ -3559,7 +3560,9 @@ const wkSay = i => { const h = wkHead(i); return h.startsWith('Week') ? 'the wee
 /* ---------- the dashboard: pick a number, pick a night ---------- */
 const overWords = v => Math.abs(v) < 0.005 ? 'Spot on' : moneyP(Math.abs(v)) + (v > 0 ? ' over' : ' under');
 // within this it's "about the same": no red or green, ≈ instead of ▲▼
-const isFlat = (v, base, m) => m.pts ? Math.abs(v - base) < 0.5 : Math.abs(pct(v, base) || 0) < 2;
+// shown in whole pounds: the difference is between the numbers as shown, so £60 against £61 never says £2
+const gapOf = (m, a, b) => m.whole ? Math.round(a) - Math.round(b) : a - b;
+const isFlat = (v, base, m) => (m.whole && Math.round(v) === Math.round(base)) || (m.pts ? Math.abs(v - base) < 0.5 : Math.abs(pct(v, base) || 0) < 2);
 // a number against its comparison: "▲ 9%" on the page, "9% more than a usual Mon–Thu (£x)" on hover
 function vsWords(v, base, m, name){
   const d = v - base, p = pct(v, base), flat = isFlat(v, base, m), amt = m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(p)) + '%';
@@ -3573,7 +3576,7 @@ function vsWeek(m){
   return { v: m.f(onDays(wk, ks)), base: b.v, n: b.n, ks, name: cmpName(ks, b.n) };   // on the same nights as what it's compared with
 }
 // The numbers along the top. Clicking one charts it for the week; clicking a night's bar shows that night's numbers.
-const PICKS = [['gross', 'Takings'], ['covers', 'Covers'], ['spend', 'Spend a head'], ['tips', 'Tips'], ['gph', 'Guests per staff hour'], ['over', 'Cash']];
+const PICKS = [['gross', 'Takings'], ['covers', 'Covers'], ['spend', 'Spend a head'], ['tips', 'Tips'], ['soldHr', 'Sold per staff hour'], ['over', 'Cash']];
 const CHART_NAME = { gross: 'Takings', over: 'Cash over or under' };
 let pickM = 'gross', pickK = null;   // pickK: a night (0 = Monday), -1 = the whole week, null = the latest night cashed up
 const hasCu = n => !n.empty && ['gross', 'covers', 'tips', 'over', 'hours'].some(k => n[k] != null);
@@ -3583,8 +3586,7 @@ const shownNights = () => { const w = weeks[wi], k = shownK(); return k < 0 ? on
 const calledNight = n => n.night === tonight() ? 'Tonight' : n.night === addD(tonight(), -1) ? 'Last night' : WKN[(n.weekday + 6) % 7];
 const calledWeek = () => isPartial(weeks[wi]) ? 'Week so far' : 'Whole week';
 const goWeek = i => { wi = i; if (pickK !== -1) pickK = null; renderAll(); };
-const hourSum = o => { const ok = o.filter(n => n.covers != null && n.hours != null); return ok.length ? comma(sum(ok, n => n.covers)) + ' guests ÷ ' + comma(sum(ok, n => n.hours)) + ' staff hours' : ''; };
-const noGph = o => o.some(n => n.hours != null) ? 'Covers not typed' : 'No staff hours yet';   // it needs both
+const hourSum = o => { const ok = o.filter(n => n.sold != null && n.hours != null); return ok.length ? m0(sum(ok, n => n.sold)) + ' sold ÷ ' + comma(sum(ok, n => n.hours)) + ' staff hours' : ''; };
 
 function renderTiles(){
   const wk = weeks[wi], k = shownK(), n = k < 0 ? null : wk.nights[k], o = shownNights(), done = daysOf(wk), base = baseOf(M.gross, wi);
@@ -3602,9 +3604,10 @@ function renderTiles(){
       else { const net = cents(sum(ns, x => x.over)); val = Math.abs(net) < 0.005 && n ? 'Spot on' : overWords(net); cls = n && Math.abs(net) > 5 ? ' ' + overCls(net) : ''; sub = n ? (Math.abs(net) <= 5 ? 'Within £5' : Math.abs(net) <= 20 ? 'Out by more than £5' : 'Out by more than £20') : within(ns) + ' of ' + ns.length + ' within £5'; }
     } else {
       const f = x => x.empty ? null : m.f([x]), r = n ? (() => { const b = baseNight(wi, k, f); return { v: f(n), base: b.v, name: b.v != null ? nightName(b) : '' }; })() : vsWeek(m);
-      if (r.v == null) sub = id === 'gph' ? noGph(o) : 'Not typed';
+      if (r.v == null) sub = id === 'soldHr' ? 'No staff hours yet' : 'Not typed';
       else { val = m.fmt(r.v); cls = ''; const gp = gaps(m, o); sub = (r.base == null ? '' : vsWords(r.v, r.base, m, r.name)) + (!n && gp.some ? ` <em>${r.base == null ? '' : '· '}${gp.text}</em>` : ''); }
-      if (id === 'gph') title = r.v != null ? hourSum(o) : 'Staff hours come from the DAILY TIPS sheet: Settings → Cash-up → Old weeks from Excel';
+      if ((id === 'covers' || id === 'spend') && r.v != null) title = 'Walk-ins sometimes aren’t put into SevenRooms, so ' + (id === 'covers' ? 'this can read low' : 'covers can be low and this can read high');
+      if (id === 'soldHr') title = r.v != null ? hourSum(o) : 'Staff hours come from the DAILY TIPS sheet: Settings → Cash-up → Old weeks from Excel';
     }
     return `<button type="button" data-pick="${id}" aria-pressed="${id === pickM}"${title ? ` title="${esc(title)}"` : ''}><span class="t-lab">${label}</span><span class="t-val${cls}">${esc(val)}</span><span class="t-sub">${sub || '&nbsp;'}</span></button>`;
   }).join('');
@@ -3618,12 +3621,12 @@ function weekSay(m){
     return [`Cash within £5 on ${within(ns)} of ${ns.length} ${ns.length === 1 ? 'night' : 'nights'}`, Math.abs(net) < 0.005 ? 'Spot on in all' : overWords(net) + ' in all'];
   }
   const gp = gaps(m, o); if (gp.some) so = ' on ' + gp.text;
-  const r = vsWeek(m), unit = { covers: ' covers', spend: ' a head', tips: ' in tips', gph: ' guests for every staff hour' }[m.id] || '';
-  if (r.v == null) return m.id === 'gph' && !o.some(n => n.hours != null) ? ['No staff hours for this week', 'They come from the DAILY TIPS sheet. Settings → Cash-up → Old weeks from Excel'] : m.id === 'gph' ? ['No covers typed for this week', 'It needs the covers and the staff hours'] : [part ? 'Nothing in yet this week' : 'No figures this week', ''];
-  const how = m.id === 'gph' ? hourSum(o) + '. ' : '';
+  const r = vsWeek(m), unit = { covers: ' covers', spend: ' a head', tips: ' in tips', soldHr: ' sold for every staff hour' }[m.id] || '';
+  if (r.v == null) return m.id === 'soldHr' ? ['No staff hours for this week', 'They come from the DAILY TIPS sheet. Settings → Cash-up → Old weeks from Excel'] : [part ? 'Nothing in yet this week' : 'No figures this week', ''];
+  const how = m.id === 'soldHr' ? hourSum(o) + '. ' : '';
   if (r.base == null) return [m.fmt(r.v) + unit + so, how + r.none];
   const usual = AVGS[cmpSel] && r.n >= 3 ? 'usual' : cmpSel === 'year' ? 'last year' : cmpSel === 'prev' ? 'the week before' : AVGS[cmpSel] ? 'before' : 'that week';
-  const d = r.v - r.base, h = m.id === 'gross' ? heading(m, wi) : null;
+  const d = gapOf(m, r.v, r.base), h = m.id === 'gross' ? heading(m, wi) : null;
   return [m.fmt(r.v) + unit + so + (isFlat(r.v, r.base, m) ? ', about the same as ' + usual : ', ' + m.fmt(Math.abs(d)) + (d > 0 ? ' up on ' : ' down on ') + usual),
     how + (h && h.est != null ? 'Heading for about ' + about(m, h.est) + '. ' + cap(cmpName(K7, h.n)) + ': ' + m0(h.whole) : cap(r.name) + ': ' + m.fmt(r.base))];
 }
@@ -3671,17 +3674,17 @@ function renderChart(){
         if (was && was.t != null && !same) tick.animate([{ transform: `translateY(${was.t - now[r.k].t}px)` }, { transform: 'none' }], ease);
       }
       txt(g, cx, y(top) - (b.v != null && r.v > b.v && !flat ? Math.max(0, 8 - (y(b.v) - y(r.v))) : 0) - 10, m.fmt(r.v), 'cap-t', 'middle');
-      if (b.v != null) { const d = r.v - b.v; under(flat ? '≈ Same' : (d > 0 ? '▲ ' : '▼ ') + m.fmt(Math.abs(m.fmt === m0 ? Math.round(d) : d)), 'dt' + (flat ? '' : d > 0 ? ' up' : ' dn')); }
+      if (b.v != null) { const d = gapOf(m, r.v, b.v); under(flat ? '≈ Same' : (d > 0 ? '▲ ' : '▼ ') + m.fmt(Math.abs(m.fmt === m0 ? Math.round(d) : d)), 'dt' + (flat ? '' : d > 0 ? ' up' : ' dn')); }
       rowsT.push([m.name, m.fmt(r.v)]); if (b.v != null) rowsT.push([nightShort(b), m.fmt(b.v)]);
       if (pickM === 'gross' && n.lunch != null) rowsT.push(['Lunch (to 5pm)', m0(n.lunch)], ['Evening', m0(n.evening)]);
-      if (pickM === 'gph') rowsT.push(['Guests', comma(n.covers)], ['Staff hours', comma(n.hours)]);
+      if (pickM === 'soldHr') rowsT.push(['Sold, before discounts', m0(n.sold)], ['Staff hours', comma(n.hours)]);
     } else if (r.todo && b.v != null) {
       anyG = true;
       el('path', {d: vbar(x0, bw, y(0), y(b.v), 7), class: 'b-ghost'}, g);
       txt(g, cx, y(b.v) - 10, m.fmt(b.v), 'ax-t', 'middle');
       under(isNow ? 'Tonight' : 'To come', 'ax-t' + (isNow ? ' now' : ''));
       rowsT.push([m.name, 'Not yet'], [nightShort(b), m.fmt(b.v)]);
-    } else txt(g, cx, y(0) - 10, r.todo ? 'Not yet' : can ? (pickM === 'gph' && n.hours == null ? 'No hours' : pickM === 'gph' ? 'No covers' : 'Not typed') : demo ? 'Shut' : 'No cash-up', 'ax-t', 'middle');
+    } else txt(g, cx, y(0) - 10, r.todo ? 'Not yet' : can ? (pickM === 'soldHr' ? 'No hours' : 'Not typed') : demo ? 'Shut' : 'No cash-up', 'ax-t', 'middle');
     const hit = el('rect', {x: slot * r.k, y: 0, width: slot, height: H, class: 'en-hit'}, g);
     if (can) for (const [a, v] of Object.entries({ tabindex: 0, role: 'button', 'data-night': r.k, 'aria-pressed': r.k === sel, 'aria-label': ddm(n.night) + (rowsT.length ? ': ' + rowsT.map(t => t.join(' ')).join(', ') : '') })) hit.setAttribute(a, v);
     hit.addEventListener('mousemove', ev => tip(ev, ddm(n.night), rowsT.length ? rowsT : [[CHART_NAME[pickM] || m.name, r.todo ? 'Not yet' : can ? 'Not typed' : 'No cash-up']], [b.v != null ? nightNote(b) : '', can && r.k !== sel ? "Click for this night's numbers." : ''].filter(Boolean).join(' ')));
@@ -3803,7 +3806,7 @@ function chartNights(host, m, wk, out){
   if (!info.some(r => r.v != null)) return empty(host, box, m);
   const allV = info.flatMap(r => [r.v, r.b.v].filter(v => v != null));
   let min = 0, max = niceMax(Math.max(m.fmt === comma ? 4 : 0, ...allV) * 1.04), step = whole1(m, niceStep(max, 5));
-  if (dot) { const [lo, hi] = spanFix(Math.min(...allV), Math.max(...allV), m); step = niceStep(hi - lo || 1, 5); min = Math.floor(lo / step) * step; max = Math.ceil(hi / step) * step; if (max === min) max = min + step; }
+  if (dot) { const [lo, hi] = spanFix(Math.min(...allV), Math.max(...allV), m); step = whole1(m, niceStep(hi - lo || 1, 5)); min = Math.floor(lo / step) * step; max = Math.ceil(hi / step) * step; if (max === min) max = min + step; }
   const { W, x } = axisRow(box, min, max, step, m.tick);
   let anyB = false, anyG = false, anyUp = false, anyDn = false;
   for (const r of info) {
@@ -3829,12 +3832,12 @@ function chartNights(host, m, wk, out){
     if (b.v != null) { anyB = true; if (!dot && !flat) (r.v > b.v ? anyUp = true : anyDn = true); el('rect', {x: x(b.v) - 1, y: 4, width: 2, height: 26, rx: 1, class: 'b-tick'}, svg); }
     if (dot) el('circle', {cx: x(r.v), cy: 17, r: 5.5, class: 'b-dot'}, svg);
     s.row.addEventListener('mousemove', ev => tip(ev, s.dayName, [[m.name, m.fmt(r.v)], ...(b.v != null ? [[nightShort(b), m.fmt(b.v)]] : []), ...(b.n > 1 ? [['Lowest to highest', m.fmt(b.lo) + ' – ' + m.fmt(b.hi)]] : [])], b.v != null ? nightNote(b) : null));
-    out.push([s.dayName, m.fmt(r.v), b.v != null ? m.fmt(b.v) : '–', b.v != null ? (m.pts ? signed(r.v - b.v, a => a.toFixed(1)) + ' points' : signed(r.v - b.v, m.fmt)) : '–']);
+    out.push([s.dayName, m.fmt(r.v), b.v != null ? m.fmt(b.v) : '–', b.v != null ? (m.pts ? signed(r.v - b.v, a => a.toFixed(1)) + ' points' : signed(gapOf(m, r.v, b.v), m.fmt)) : '–']);
   }
   const what = AVGS[cmpSel] ? 'A usual night for that weekday (average of ' + AVGS[cmpSel][1] + ')' : 'The same night, ' + cmpName(K7, 1);
   return { keys: `<span><i class="${dot ? 'k-dot' : 'k-bar'}"></i>This night</span>` + (anyB || anyG ? `<span><i class="k-tick"></i>${esc(what)}</span>` : `<span class="na">${esc(cmpNone(i))}</span>`) + (anyDn ? '<span><i class="k-short"></i>Short</span>' : '') + (anyUp ? '<span><i class="k-extra"></i>More</span>' : '') + (anyG ? '<span><i class="k-ghost"></i>Still to come: ' + (AVGS[cmpSel] ? 'what it usually is' : 'what it was then') + '</span>' : ''), head: ['Night', m.name, AVGS[cmpSel] ? 'Usual night' : cmpShort(), 'Difference'] };
 }
-const whole1 = (m, step) => m.fmt === comma ? Math.max(1, Math.ceil(step)) : step;
+const whole1 = (m, step) => m.fmt === comma || m.whole ? Math.max(1, Math.ceil(step)) : step;
 function spanFix(lo, hi, m){ const need = m.pts ? 6 : Math.abs(hi) * 0.12; if (hi - lo < need) { const mid = (hi + lo) / 2; lo = mid - need / 2; hi = mid + need / 2; if (lo < 0) { hi -= lo; lo = 0; } } return [lo, hi]; }
 function empty(host, box, m){ box.remove(); host.innerHTML = `<div class="tr-empty">${noFigs(m)}</div>`; return { keys: '', head: [] }; }
 
@@ -3907,7 +3910,7 @@ function chartWeeks(host, m, range, out){
   const ub = baseOf(m, wi, K7, true), u = ub.v, hd = heading(m, wi);   // the line: a whole week of what it's compared with
   const est = hd && hd.est != null ? hd.est : null;
   let min = 0, max = niceMax(Math.max(m.fmt === comma ? 4 : 0, ...have, u || 0, est || 0) * 1.08), step = whole1(m, niceStep(max, 4));
-  if (rat) { const [lo, hi] = spanFix(Math.min(...have, u ?? Infinity), Math.max(...have, u ?? -Infinity), m); step = niceStep((hi - lo) || 1, 4); min = Math.floor(lo / step) * step; max = Math.ceil(hi / step) * step; if (max === min) max += step; }
+  if (rat) { const [lo, hi] = spanFix(Math.min(...have, u ?? Infinity), Math.max(...have, u ?? -Infinity), m); step = whole1(m, niceStep((hi - lo) || 1, 4)); min = Math.floor(lo / step) * step; max = Math.ceil(hi / step) * step; if (max === min) max += step; }
   const y = v => Tp + ph - (v - min) / (max - min) * ph;
   for (let t = min; t <= max + 1e-9; t += step) { el('line', {x1: L, x2: L + pw, y1: Math.round(y(t)) + .5, y2: Math.round(y(t)) + .5, class: t === min && !rat ? 'tr-base' : 'ax-g'}, svg); txt(svg, L - 10, y(t) + 4, m.tick(+t.toFixed(2)), 'ax-t', 'end'); }
   const bw = Math.min(22, slot * .42), colName = AVGS[cmpSel] ? 'Its usual week' : cmpSel === 'prev' ? 'Its week before' : cmpSel === 'year' ? 'Same week last year' : cmpShort();
@@ -3956,7 +3959,7 @@ function answer(m){
   const v = m.f(o); if (v == null) return noFig;
   const b = baseOf(m, wi, ks), h = heading(m, wi), head = h && h.est != null ? ` Heading for about <b>${about(m, h.est)}</b>.` : '';
   if (b.v == null) return `${esc(m.name)}, ${say}: <b>${m.fmt(v)}</b>. ${esc(cmpNone(wi))}.` + head;
-  const name = esc(cmpName(b.ks, b.n)), d = v - b.v, flat = m.pts ? Math.abs(d) < 0.5 : Math.abs(pct(v, b.v)) < 2;
+  const name = esc(cmpName(b.ks, b.n)), d = v - b.v, flat = isFlat(v, b.v, m);
   return `${esc(m.name)}, ${say}: <b>${m.fmt(v)}</b>, ` + (flat ? `about the same as ${name} (${m.fmt(b.v)}).` : `${m.pts ? Math.abs(d).toFixed(1) + ' points' : Math.abs(Math.round(pct(v, b.v))) + '%'} ${d > 0 ? 'higher' : 'lower'} than ${name} (${m.fmt(b.v)}).`) + head;
 }
 
