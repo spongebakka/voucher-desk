@@ -3384,8 +3384,9 @@ const M = {
   tips:      { topic: 'tips', name: 'Tips', kind: 'sum', f: o => tv(o, 'tips'), fmt: m0, help: o => { const r = ratio(o, 'tips', 'gross', 100); return r == null ? '' : pct1(r) + ' of takings'; }, tick: T },
   tipsSplit: { topic: 'tips', name: 'Card and cash', kind: 'split', parts: () => [{ name: 'Card tips', f: n => n.tipsCard || 0, c: '--c1' }, { name: 'Cash tips', f: n => n.tipsCash || 0, c: '--c2' }], fmt: m0, tick: T },
   tipsCashPct:{ topic: 'tips', name: 'Cash share of tips', kind: 'ratio', pts: true, f: o => { const ok = o.filter(n => n.tipsCard != null && n.tipsCash != null); const t = sum(ok, n => n.tipsCard + n.tipsCash); return t ? share(sum(ok, n => n.tipsCash), t) : null; }, fmt: pct1, help: () => 'Cash tips ÷ all tips', tick: v => v + '%' },
-  tipsHead:  { topic: 'tips', name: 'Tips a cover', kind: 'ratio', f: o => ratio(o, 'tips', 'covers'), fmt: moneyP, help: () => 'Tips ÷ covers', tick: v => '£' + v.toFixed(2) },
-  tipsPct:   { topic: 'tips', name: 'Tips as % of takings', kind: 'ratio', pts: true, f: o => ratio(o, 'tips', 'gross', 100), fmt: pct1, help: () => 'Tips ÷ gross takings', tick: v => v + '%' },
+  tipsHead:  { topic: 'tips', name: 'Tips a cover', btn: 'Per cover', kind: 'ratio', f: o => ratio(o, 'tips', 'covers'), fmt: moneyP, help: () => 'Tips ÷ covers', tick: v => '£' + v.toFixed(2) },
+  tipsHour:  { topic: 'tips', name: 'Tips per hour worked', btn: 'Per hour', kind: 'ratio', f: o => ratio(o, 'tips', 'hours'), fmt: moneyP, help: () => 'All the tips ÷ all the hours staff worked. An average, not what each person gets', tick: v => '£' + v.toFixed(2) },
+  tipsPct:   { topic: 'tips', name: 'Tips as % of takings', btn: '% of takings', kind: 'ratio', pts: true, f: o => ratio(o, 'tips', 'gross', 100), fmt: pct1, help: () => 'Tips ÷ gross takings', tick: v => v + '%' },
   paySplit:  { topic: 'pay', name: 'Each way to pay', kind: 'split', parts: () => [
                { name: 'Card', f: n => n.pay ? (n.pay.visa || 0) + (n.pay.mastercard || 0) + (n.pay.amex || 0) : 0, c: '--c1' },
                { name: 'Offline card', f: n => (n.pay && n.pay.offline) || 0, c: '--c2' },
@@ -3396,17 +3397,17 @@ const M = {
   soldHr:    { topic: 'staff', name: 'Sold per staff hour', kind: 'ratio', whole: true, f: o => ratio(o, 'sold', 'hours'), fmt: m0, help: () => 'Food and drinks before discounts ÷ all the hours staff worked', tick: m0 },
   hour:      { topic: 'staff', name: 'Takings per staff hour', kind: 'ratio', f: o => ratio(o, 'gross', 'hours'), fmt: moneyP, help: () => 'Takings ÷ all the hours staff worked', tick: v => '£' + v.toFixed(2) },
   hours:     { topic: 'staff', name: 'Staff hours', kind: 'sum', f: o => tv(o, 'hours'), fmt: comma, help: () => 'From the DAILY TIPS sheet', tick: comma },
-  itCount:   { topic: 'vouch', name: 'itison vouchers', kind: 'sum', f: o => cnt(o, 'itCount'), fmt: comma, help: o => m0(sum(o, n => n.itValue || 0)) + ' in vouchers', tick: comma },
+  itCount:   { topic: 'vouch', name: 'itison vouchers', btn: 'itison', kind: 'sum', f: o => cnt(o, 'itCount'), fmt: comma, help: o => m0(sum(o, n => n.itValue || 0)) + ' in vouchers', tick: comma },
   itSplit:   { topic: 'vouch', name: 'itison by deal', kind: 'split', count: true, parts: () => deals, fmt: comma, tick: comma },
   itValue:   { topic: 'vouch', name: 'itison value', kind: 'sum', f: o => cnt(o, 'itValue'), fmt: m0, help: o => { const r = ratio(o, 'itValue', 'gross', 100); return r == null ? '' : r.toFixed(1) + '% of takings'; }, tick: T },
-  gift:      { topic: 'vouch', name: 'Gift vouchers sold', kind: 'sum', f: o => cnt(o, 'giftValue'), fmt: m0, help: o => { const c = sum(o, n => n.giftCount || 0); return c + (c === 1 ? ' voucher' : ' vouchers'); }, tick: T },
+  gift:      { topic: 'vouch', name: 'Gift vouchers sold', btn: 'Gift vouchers', kind: 'sum', f: o => cnt(o, 'giftValue'), fmt: m0, help: o => { const c = sum(o, n => n.giftCount || 0); return c + (c === 1 ? ' voucher' : ' vouchers'); }, tick: T },
 };
 for (const id in M) M[id].id = id;
 const TOPICS = [
   { id: 'takings', name: 'Takings', ms: ['gross', 'daySplit', 'lunch', 'evening'] },
   { id: 'covers', name: 'Covers', ms: ['covers', 'spend'] },
   { id: 'sell', name: 'What we sell', ms: ['sellSplit', 'food', 'drinks'] },
-  { id: 'tips', name: 'Tips', ms: ['tips', 'tipsSplit', 'tipsHead', 'tipsPct'] },
+  { id: 'tips', name: 'Tips', ms: ['tips', 'tipsHour', 'tipsSplit', 'tipsHead', 'tipsPct'] },
   { id: 'staff', name: 'Staff hours', ms: ['soldHr', 'hour', 'hours'] },
   { id: 'pay', name: 'How people pay', ms: ['paySplit'] },
   { id: 'cash', name: 'Is the cash right?', ms: ['over'] },
@@ -3479,7 +3480,7 @@ function noFigs(m){
   if (!w.open.some(n => n.gross != null) && m.topic !== 'vouch') return isPartial(w) ? 'Nothing in yet this week.' : 'No cash-ups this week.';
   if (m.topic === 'pay') return 'Not known for this week. It comes from photos of the final reading: the Excel sheets don’t have it.';
   if (['daySplit', 'lunch', 'evening'].includes(m.id)) return 'Not known for this week. It comes from a photo of the 5pm reading.';
-  if (m.topic === 'staff') return 'No staff hours for this week. They come from the DAILY TIPS sheet: Settings → Cash-up → Old weeks from Excel.';
+  if (m.topic === 'staff' || m.id === 'tipsHour') return 'No staff hours for this week. They come from the DAILY TIPS sheet: Settings → Cash-up → Old weeks from Excel.';
   if (m.topic === 'vouch') return 'None logged in Voucher Desk by then.';
   return 'Not typed this week.';
 }
@@ -3985,7 +3986,7 @@ function renderTopic(){
   $('trTAnswer').innerHTML = answer(m);
   const ctl = $('trTCtl'); ctl.replaceChildren();
   const set = (k, v) => { st[k] = v; keep(); renderTopic(); };
-  if (t.ms.length > 1) ctl.appendChild(seg('Show', t.ms.map(id => [id, M[id].name]), st.m, v => set('m', v)));
+  if (t.ms.length > 1) ctl.appendChild(seg('Show', t.ms.map(id => [id, M[id].btn || M[id].name]), st.m, v => set('m', v)));
   ctl.appendChild(seg('How', [['night', 'Night by night'], ['weeks', 'Week by week']], st.view, v => set('view', v)));
   if (st.view === 'weeks') ctl.appendChild(seg('Over', [[12, '12 weeks'], [26, '6 months']], st.range, v => set('range', v)));
   const host = $('trTChart'); host.replaceChildren();
