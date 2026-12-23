@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d11" media="(prefers-color-scheme: dark)">
+<title>Cash-up photos</title>
+<style>
+/* The phone page for the cash-up: takes photos of the Maitre'D reading and the card slips and sends them to be read.
+   Same colours and pieces as Voucher Desk (blue pages). Works on any phone, iPhone or Android. */
+:root{
+  --bg:#f3f4f6; --surface:#fff; --surface-2:#f8f9fa; --line:#e4e7eb; --line-2:#d1d6dc; --ink:#101318; --ink-2:#4b5361; --ink-3:#848c99;
+  --accent:#365be1; --accent-hover:#2c4cc2; --accent-soft:#eceff9; --ok:#0f7a55; --ok-soft:#e2f4ec; --warn:#9a5b00; --warn-soft:#fff2dc; --bad:#c42b2b; --bad-soft:#fdeaea;
+  --shadow:0 1px 2px rgba(16,19,24,.04);
+  --sans:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0d11; --surface:#14171d; --surface-2:#1a1e25; --line:#252a33; --line-2:#323845; --ink:#eef1f5; --ink-2:#a9b0bd; --ink-3:#6c7482;
+  --accent:#4b68e0; --accent-hover:#6680e8; --accent-soft:#1a1f33; --ok:#42cf98; --ok-soft:#0f2a20; --warn:#f3b450; --warn-soft:#2b2110; --bad:#ff7b7b; --bad-soft:#341819; --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0d11; --surface:#14171d; --surface-2:#1a1e25; --line:#252a33; --line-2:#323845; --ink:#eef1f5; --ink-2:#a9b0bd; --ink-3:#6c7482;
+  --accent:#4b68e0; --accent-hover:#6680e8; --accent-soft:#1a1f33; --ok:#42cf98; --ok-soft:#0f2a20; --warn:#f3b450; --warn-soft:#2b2110; --bad:#ff7b7b; --bad-soft:#341819; --shadow:none; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--sans);-webkit-font-smoothing:antialiased;border-top:3px solid var(--accent);min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:20px 16px calc(32px + env(safe-area-inset-bottom))}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.head{display:flex;align-items:center;gap:12px;margin:4px 0 20px}
+.ptile{width:40px;height:40px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+h1{font-size:21px;line-height:1.2;margin:0;letter-spacing:-.3px}
+.head p{margin:2px 0 0;font-size:14px;color:var(--ink-3)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin:0 0 16px;overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.panel-head h2{font-size:15px;font-weight:600;margin:0}
+.panel-head small{font-size:13px;color:var(--ink-3)}
+.panel-body{padding:16px}
+/* Numbered steps, like Voucher Desk's */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.steps li{display:flex;gap:12px;align-items:flex-start}
+.steps i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 13px/26px var(--sans);text-align:center;font-style:normal}
+.steps b{display:block;font-weight:600}
+.steps span{color:var(--ink-2);font-size:14px}
+label{display:block;font-weight:600;margin-bottom:6px;font-size:14px}
+input[type=password]{width:100%;height:48px;border:1px solid var(--line-2);border-radius:8px;padding:0 12px;font:inherit;background:var(--surface);color:var(--ink)}
+input[type=password]:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:0 16px;border:1px solid var(--line-2);border-radius:10px;font:500 16px var(--sans);background:var(--surface);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.primary:active{background:var(--accent-hover)}
+.btn.big{min-height:64px;font-size:18px}
+.btn.plain{border-color:transparent;background:transparent;color:var(--ink-2);font-size:14px;min-height:40px;margin-top:8px}
+.more{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
+.btns{display:grid;gap:10px;margin:0 0 10px}
+.tip{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink-3);margin:0 2px 20px}
+.tip .ic{width:16px;height:16px;margin-top:1px}
+.foot{font-size:13px;color:var(--ink-3);text-align:center;margin:8px 0 0}
+/* What was sent, newest first */
+.sent{list-style:none;margin:0;padding:0}
+.sent li{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.sent li:first-child{border-top:0}
+.sent img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none;background:var(--surface-2)}
+.sent div{min-width:0;flex:1}
+.sent b{display:block;font-weight:600;font-size:15px}
+.sent small{display:block;color:var(--ink-3);font-size:13px}
+.sent .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--line-2)}
+.sent .wait .dot{animation:pulse 1s ease-in-out infinite alternate}
+.ok .dot{background:var(--ok)} .ok b{color:var(--ok)}
+.bad .dot{background:var(--bad)} .bad b{color:var(--bad)}
+.redo .dot{background:var(--warn)} .redo b{color:var(--warn)} .redo small{color:var(--warn)}
+@keyframes pulse{from{opacity:.25}to{opacity:1}}
+/* The in-page camera (Android Chrome): full screen, flash on */
+.cam{position:fixed;inset:0;z-index:10;background:#000;color:#fff;display:flex;flex-direction:column}
+.cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.cam-top,.cam-bot{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.cam-top{top:0;padding-top:calc(12px + env(safe-area-inset-top));background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.cam-bot{bottom:0;padding-bottom:calc(20px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.cam-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:rgba(255,255,255,.16);color:#fff;font:600 15px var(--sans)}
+.cam-btn[aria-pressed="true"]{background:#ffd54a;color:#1b1400}
+.shutter{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.25);padding:0;flex:none;transition:transform .08s}
+.shutter::after{content:'';display:block;width:58px;height:58px;margin:auto;border-radius:50%;background:#fff}
+.shutter:active{transform:scale(.94)}
+.shutter:disabled{opacity:.5}
+.cam-count{min-width:96px;font-size:14px;color:rgba(255,255,255,.85)}
+.cam-side{min-width:96px;display:flex;justify-content:flex-end}
+.cam-msg{position:absolute;left:16px;right:16px;top:calc(68px + env(safe-area-inset-top));padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.7);font-size:15px;text-align:center}
+.cam-msg.redo{background:#ffd54a;color:#1b1400;font-weight:600}
+.cam-msg.bad{background:#ff7b7b;color:#1b0000;font-weight:600}
+.cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.cam-flash.on{opacity:.8;transition:none}
+.cam-fail{margin:auto;max-width:320px;padding:24px;text-align:center;display:grid;gap:12px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h1.5l1.5-2h6l1.5 2H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></symbol>
+  <symbol id="i-flash" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></symbol>
+</svg>
+<main>
+  <div class="head">
+    <span class="ptile"><svg class="ic"><use href="#i-camera"/></svg></span>
+    <div><h1>Cash-up photos</h1><p>They show up on the laptop's Cash-up page.</p></div>
+  </div>
+
+  <section class="panel" id="scan" hidden>
+    <div class="panel-head"><h2>Connect this phone</h2></div>
+    <div class="panel-body">
+      <ol class="steps">
+        <li><i>1</i><div><b>Open Cash-up on the laptop</b><span>The QR code is in step 1, Photos.</span></div></li>
+        <li><i>2</i><div><b>Point this phone's camera at it</b><span>Then tap the link that pops up.</span></div></li>
+      </ol>
+      <button class="btn plain" id="usePass" type="button">Use the sync passcode instead</button>
+    </div>
+  </section>
+
+  <section class="panel" id="setup" hidden>
+    <div class="panel-head"><h2>Sync passcode</h2></div>
+    <div class="panel-body">
+      <label for="pass">The same as on the laptops</label>
+      <input id="pass" type="password" autocomplete="off">
+      <div class="btns" style="margin:12px 0 0"><button class="btn primary" id="save" type="button">Save</button></div>
+    </div>
+  </section>
+
+  <div id="ready" hidden>
+    <section class="panel">
+      <div class="panel-head"><h2>What to take</h2><small>2 photos</small></div>
+      <div class="panel-body">
+        <ol class="steps">
+          <li><i>1</i><div><b>Both readings</b><span>The 5pm and the final one, side by side.</span></div></li>
+          <li><i>2</i><div><b>The 6 card slips</b><span>Side by side, in one photo.</span></div></li>
+        </ol>
+        <p class="more">All 7 in one photo works too, if every number is sharp. At 5pm? Take the 5pm reading on its own and it's saved for tonight.</p>
+      </div>
+    </section>
+    <input id="file" type="file" accept="image/*" capture="environment" hidden>
+    <input id="pick" type="file" accept="image/*" multiple hidden>
+    <div class="btns">
+      <button class="btn primary big" id="take" type="button"><svg class="ic"><use href="#i-camera"/></svg>Take a photo</button>
+      <button class="btn" id="upload" type="button"><svg class="ic"><use href="#i-image"/></svg>Upload from the phone's photos</button>
+    </div>
+    <p class="tip" id="tip"><svg class="ic"><use href="#i-flash"/></svg><span id="tipText">Fill the photo with the paper. Hold the phone straight and still. Dark? Tap ⚡ in the camera and choose On.</span></p>
+    <section class="panel" id="list" hidden>
+      <div class="panel-head"><h2>Sent</h2><small id="count"></small></div>
+      <ul class="sent" id="sent"></ul>
+    </section>
+    <p class="foot"><svg class="ic" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-laptop"/></svg> Check the numbers on the laptop.</p>
+  </div>
+</main>
+
+<div class="cam" id="cam" hidden>
+  <video id="video" playsinline muted autoplay></video>
+  <div class="cam-flash" id="camFlash"></div>
+  <div class="cam-fail" id="camFail" hidden>
+    <p>Couldn't open the camera here.</p>
+    <button class="btn primary" id="camNative" type="button">Use the phone's camera</button>
+    <button class="btn" id="camFailClose" type="button">Back</button>
+  </div>
+  <div class="cam-top">
+    <button class="cam-btn" id="torch" type="button" aria-pressed="true" hidden><svg class="ic" style="width:16px;height:16px"><use href="#i-flash"/></svg><span>Flash on</span></button>
+    <span></span>
+    <button class="cam-btn" id="camDone" type="button">Done</button>
+  </div>
+  <p class="cam-msg" id="camMsg" hidden></p>
+  <div class="cam-bot">
+    <span class="cam-count" id="camCount"></span>
+    <button class="shutter" id="shutter" type="button" aria-label="Take the photo"></button>
+    <span class="cam-side"></span>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  // This phone's link from the laptop's QR code (12 hours), or the sync passcode. Nothing else is kept on the phone.
+  const KEY = 'voucherDesk.phone';
+  const $ = id => document.getElementById(id);
+  const get = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } };
+  const put = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} };
+  let saved = get();
+  let asking = false;   // typing the passcode instead
+  function fromQR(){   // the key is after the # in the QR code's link, then taken out of the address bar
+    const t = (location.hash.match(/[#&]t=([\w-]{20,64})/) || [])[1];
+    if (t) { saved = { ...saved, pair: t }; put(saved); history.replaceState(null, '', location.pathname); asking = false; }
+  }
+  fromQR();
+  addEventListener('hashchange', () => { fromQR(); show(); });   // the link opened again in a tab already on this page
+
+  function show(){
+    const has = !!(saved.pair || saved.pass);
+    $('scan').hidden = has || asking; $('setup').hidden = has || !asking; $('ready').hidden = !has;
+    if (asking && !has) $('pass').focus();
+  }
+  $('usePass').onclick = () => { asking = true; show(); };
+  $('save').onclick = () => { const p = $('pass').value.trim(); if (!p) return; saved = { pass: p }; put(saved); asking = false; show(); };
+  $('pass').onkeydown = e => { if (e.key === 'Enter') $('save').click(); };
+  const forget = () => { saved = {}; put({}); asking = false; closeCam(); show(); };
+
+  // Taking a photo. Where the browser can work the flash itself (Chrome on Android), the camera opens on this page
+  // with the flash on as a light, and several photos can be taken in a row. Elsewhere (iPhone) the phone's own camera
+  // opens, and its ⚡ button is the flash.
+  const inPage = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && 'ImageCapture' in window;
+  if (inPage) $('tipText').textContent = 'Fill the photo with the paper. Hold the phone straight and still. The flash stays on while the camera is open.';
+  $('take').onclick = () => inPage ? openCam() : $('file').click();
+  $('upload').onclick = () => $('pick').click();
+  $('file').onchange = $('pick').onchange = e => { [...e.target.files].forEach(f => send(f)); e.target.value = ''; };
+
+  let stream = null, track = null, grab = null, torch = false, shots = 0;
+  async function openCam(){
+    $('cam').hidden = false; $('camFail').hidden = true; $('camMsg').hidden = true; $('torch').hidden = true;
+    shots = 0; $('camCount').textContent = ''; $('shutter').disabled = true;
+    document.body.style.overflow = 'hidden';
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 4096 }, height: { ideal: 3072 } } });
+    } catch(e){ stream = null; $('camFail').hidden = false; return; }
+    if ($('cam').hidden) return closeCam();   // closed while asking
+    track = stream.getVideoTracks()[0];
+    $('video').srcObject = stream;
+    try { grab = new ImageCapture(track); } catch(e){ grab = null; }
+    const caps = (track.getCapabilities && track.getCapabilities()) || {};
+    if (caps.torch) { $('torch').hidden = false; await setTorch(true); }
+    $('shutter').disabled = false;
+  }
+  async function setTorch(on){
+    torch = on;
+    $('torch').setAttribute('aria-pressed', on); $('torch').querySelector('span').textContent = on ? 'Flash on' : 'Flash off';
+    try { await track.applyConstraints({ advanced: [{ torch: on }] }); } catch(e){}
+  }
+  function closeCam(){
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = track = grab = null;
+    $('video').srcObject = null; $('cam').hidden = true; document.body.style.overflow = '';
+  }
+  $('torch').onclick = () => setTorch(!torch);
+  $('camDone').onclick = $('camFailClose').onclick = closeCam;
+  $('camNative').onclick = () => { closeCam(); $('file').click(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && stream) closeCam(); });   // no flash left on in a pocket
+
+  $('shutter').onclick = async () => {
+    if (!track) return;
+    $('shutter').disabled = true;
+    $('camFlash').classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => $('camFlash').classList.remove('on')));
+    let blob = null;
+    try {
+      // A full-size photo. With the flash already on as a light, no extra flash; otherwise the real flash if it has one.
+      let opts = {};
+      if (!torch) { const pc = await grab.getPhotoCapabilities().catch(() => null); if (pc && (pc.fillLightMode || []).includes('flash')) opts = { fillLightMode: 'flash' }; }
+      blob = await grab.takePhoto(opts);
+    } catch(e){ blob = null; }
+    if (!blob) {   // the picture on screen instead
+      const v = $('video'), c = document.createElement('canvas');
+      c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+      blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.92));
+    }
+    if (track && torch) setTorch(true);   // some phones turn it off for the photo
+    $('shutter').disabled = false;
+    if (!blob) return;
+    shots++; $('camCount').textContent = `${shots} taken`;
+    camSay('Sending…');
+    send(blob, (cls, msg) => { if (!$('cam').hidden) camSay(msg, cls); });
+  };
+  let camTimer = 0;
+  function camSay(text, cls = ''){
+    const m = $('camMsg'); m.textContent = text; m.className = 'cam-msg ' + cls; m.hidden = false;
+    clearTimeout(camTimer); if (cls !== 'redo' && cls !== 'bad') camTimer = setTimeout(() => { m.hidden = true; }, 4000);
+  }
+
+  // Phone photos are big. Claude reads a photo at up to about 3.7 million pixels (2576 px on the long side), so shrink
+  // to exactly that as JPEG (about 1 MB): anything bigger would only be shrunk again at the other end.
+  async function shrink(file){
+    const MAX = 2576, AREA = 4784 * 28 * 28 * 0.95;   // a little under, as Claude counts part-filled 28 px squares as whole ones
+    let img;
+    try { img = await createImageBitmap(file); }
+    catch(e){ img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); }); }
+    const w = img.width, h = img.height, k = Math.min(1, MAX / Math.max(w, h), Math.sqrt(AREA / (w * h)));
+    const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
+  }
+
+  const WHY = {
+    passcode: 'Wrong passcode. Scan the QR code on the laptop instead.',
+    pair: "This phone's link has run out. Scan the QR code on the laptop's Cash-up page again.",
+    'no-key': "Photo reading isn't switched on yet (the manager adds it in Netlify).",
+    'not-set-up': "Photo reading isn't switched on yet (the manager adds it in Netlify).",
+    'too-big': 'The photo is too big. Try again.',
+    type: "That isn't a photo this can read. Use a JPEG or PNG.",
+    full: 'The laptop has not picked up the last photos. Open the Cash-up page on the laptop.',
+    refused: "Couldn't read this photo. Try again, or type the numbers by hand.",
+    'too-long': "Couldn't read this photo. Try again, or type the numbers by hand.",
+    'bad-answer': "Couldn't read this photo. Try again, or type the numbers by hand.",
+    credit: "Photo reading has run out of credit. The manager needs to top up the account (Anthropic or Google).",
+    'bad-key': "Photo reading's key was refused. The manager needs to check the key in Netlify.",
+    busy: 'The photo reader is busy right now. Wait a minute and try again.',
+    slow: 'The photo reader took too long. Try again.',
+    model: "Photo reading is set up wrong (the model wasn't found). Tell the manager.",
+    read: "Couldn't read this photo. Try again, or type the numbers by hand."
+  };
+  const NET = "Couldn't send the photo. Check the phone's internet and try again.";
+  let sentCount = 0;
+  // Photos go one at a time, in the order taken or picked, so several picked at once don't all wait together.
+  let queue = Promise.resolve();
+  function send(file, tell){
+    $('list').hidden = false;
+    const li = document.createElement('li'); li.className = 'wait';
+    li.innerHTML = '<img alt=""><div><b>Waiting…</b><small></small></div><span class="dot"></span>';
+    $('sent').prepend(li);
+    const [b, small] = [li.querySelector('b'), li.querySelector('small')];
+    queue = queue.then(async () => {
+      b.textContent = 'Reading the photo…'; small.textContent = 'This takes a few seconds';
+      try {
+        const blob = await shrink(file);
+        li.querySelector('img').src = URL.createObjectURL(blob);
+        const headers = { 'content-type': 'image/jpeg' };
+        if (saved.pair) headers['x-vd-pair'] = saved.pair; else headers['x-vd-passcode'] = saved.pass;
+        const res = await fetch('/api/photo', { method: 'POST', headers, body: blob });
+        const d = await res.json().catch(() => ({}));
+        if (res.status === 401) { const why = WHY[d.error]; forget(); throw new Error(why); }
+        if (!res.ok) { const e = new Error(WHY[d.error] || NET); e.why = d.why || d.error || ('error ' + res.status); throw e; }
+        li.className = d.retake ? 'redo' : 'ok';
+        b.textContent = d.retake ? 'Take this one again' : (d.summary || 'Sent');
+        small.textContent = d.retake || 'On the laptop now';
+        if (!d.retake) { sentCount++; $('count').textContent = `${sentCount} on the laptop`; }
+        if (tell) tell(d.retake ? 'redo' : '', d.retake ? `Take it again: ${d.retake}` : `Read: ${d.summary || 'sent'}`);
+      } catch(e){
+        li.className = 'bad';
+        b.textContent = e.message && !/fetch|network|load/i.test(e.message) ? e.message : NET;
+        small.textContent = e.why ? 'Reason: ' + e.why : '';
+        if (tell) tell('bad', b.textContent);
+      }
+    });
+  }
+  show();
+})();
+</script>
+</body>
+</html>
